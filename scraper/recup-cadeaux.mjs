@@ -96,15 +96,25 @@ debug.pageTitle = await page.title();
 debug.htmlStart = (await page.content()).slice(0, 3000);
 
 let gifts = [];
-if (jsonGifts.length) {
+// 1) Cartes de cadeaux de la page : <img alt="Rose TikTok gift"> + prix en dessous
+const cards = dom.filter(d => / TikTok gift$/i.test(d.alt));
+if (cards.length) {
+  debug.used = 'dom-alt';
+  gifts = cards.map(d => {
+    const nom = d.alt.replace(/ TikTok gift$/i, '').trim();
+    const nums = d.text.split('\n').map(l => l.replace(/[\s,.\u202f]/g, '')).filter(l => /^\d+$/.test(l));
+    return { nom, pieces: nums.length ? Number(nums[nums.length - 1]) : null, url: d.src };
+  });
+} else if (jsonGifts.some(o => pickCost(o) !== null)) {
+  // 2) Données JSON contenant un prix
   debug.used = 'json';
-  gifts = jsonGifts.map(o => ({ nom: pickName(o), pieces: pickCost(o), url: pickImage(o) }));
+  gifts = jsonGifts.filter(o => pickCost(o) !== null).map(o => ({ nom: pickName(o), pieces: pickCost(o), url: pickImage(o) }));
 } else {
+  // 3) Dernier recours : images hébergées chez TikTok
   debug.used = 'dom';
-  const likely = dom.filter(d => /tiktokcdn|byteimg|webcast|gift/i.test(d.src));
-  gifts = (likely.length ? likely : dom.filter(d => d.text)).map(d => {
+  gifts = dom.filter(d => /tiktokcdn|byteimg|webcast/i.test(d.src)).map(d => {
     const lines = d.text.split('\n').map(s => s.trim()).filter(Boolean);
-    const nom = (d.alt && !/^(gift|image|icon)$/i.test(d.alt)) ? d.alt : (lines.find(l => /[a-zà-ÿ]/i.test(l) && l.length < 60) || '');
+    const nom = d.alt || lines.find(l => /[a-zà-ÿ]/i.test(l) && l.length < 60) || '';
     const num = (d.text.replace(/[\s,.](?=\d{3}\b)/g, '').match(/\d+/) || [])[0];
     return { nom, pieces: num ? Number(num) : null, url: d.src };
   });
@@ -150,7 +160,11 @@ const queue = [...list];
 await Promise.all(Array.from({ length: 8 }, async () => { while (queue.length) await handle(queue.shift()); }));
 
 result.sort((a, b) => (a.pieces ?? 1e9) - (b.pieces ?? 1e9) || a.nom.localeCompare(b.nom, 'fr'));
-if (result.length) await fs.writeFile(`${OUT}/cadeaux.json`, JSON.stringify(result, null, 1));
+if (result.length) {
+  await fs.writeFile(`${OUT}/cadeaux.json`, JSON.stringify(result, null, 1));
+  const keep = new Set(result.map(r => r.fichier).concat('cadeaux.json'));
+  for (const f of await fs.readdir(OUT)) if (!keep.has(f)) { await fs.unlink(`${OUT}/${f}`); debug.removed = (debug.removed || 0) + 1; }
+}
 debug.jsonUrls = debug.jsonUrls.slice(0, 60);
 debug.failed = debug.failed.slice(0, 30);
 await fs.writeFile('scraper/debug.json', JSON.stringify(debug, null, 2));
