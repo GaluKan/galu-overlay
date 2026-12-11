@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galu Overlay – Cadeaux</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--accent:#ff2d55;--bg:#0f0f14;--panel:#191922;--line:#2c2c3a;--txt:#ececf3;--mut:#9a9ab0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Poppins,system-ui,sans-serif;background:var(--bg);color:var(--txt)}
+body.display{background:transparent;overflow:hidden}
+[hidden]{display:none!important}
+
+/* ===== Overlay (scène 1920x1080) ===== */
+.stage{width:1920px;height:1080px;position:relative;transform-origin:0 0;overflow:hidden}
+.panel{position:absolute;border-radius:28px;display:flex;flex-direction:column;padding:24px}
+.panel h1{color:#fff;text-align:center;font-weight:800;text-transform:uppercase;letter-spacing:2px;line-height:1.1;text-shadow:0 4px 18px rgba(0,0,0,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cards{flex:1;min-height:0;display:flex;flex-wrap:wrap;justify-content:center;align-content:center}
+.card{background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:3px solid var(--accent);border-radius:20px;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#fff;transition:transform .45s,box-shadow .45s;flex-shrink:0}
+.card.v{flex-direction:column;text-align:center}
+.card.h{flex-direction:row;text-align:left;justify-content:flex-start}
+.ico{display:flex;align-items:center;justify-content:center;flex-shrink:0;line-height:1}
+.ico img{width:100%;height:100%;object-fit:contain}
+.txt{min-width:0;max-width:100%;display:flex;flex-direction:column}
+.nom{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.act{font-weight:500;opacity:.92;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.2}
+.card.focus{transform:scale(1.07);box-shadow:0 0 42px var(--accent)}
+.anim .card{animation:pop .6s backwards}
+.anim h1{animation:pop .5s backwards}
+@keyframes pop{from{opacity:0;transform:translateY(30px) scale(.85)}}
+.empty{color:#fff;opacity:.6;font-size:40px;margin:auto}
+
+/* ===== Éditeur ===== */
+header{display:flex;align-items:baseline;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line)}
+header b{font-size:20px;color:#fff}
+header b span{color:var(--accent)}
+header small{color:var(--mut)}
+main{display:grid;grid-template-columns:400px 1fr;gap:20px;padding:20px;align-items:start}
+aside{display:flex;flex-direction:column;gap:16px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+section h2{font-size:15px;margin-bottom:10px;color:#fff;display:flex;justify-content:space-between}
+section h2 span{color:var(--mut);font-weight:500}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut);margin-bottom:10px}
+label.chk{flex-direction:row;align-items:center;gap:8px;font-size:13px;color:var(--txt)}
+input,select{font:inherit;font-size:14px;background:#111118;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+input[type=color]{padding:2px;height:38px}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+input[type=range]{padding:0;accent-color:var(--accent);margin-top:12px}
+.row{display:flex;gap:8px;margin-bottom:10px}
+.row>*{flex:1}
+button,.btn{font:inherit;font-size:13px;font-weight:700;background:#262633;color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:9px 12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;flex-direction:row;margin:0}
+button:hover,.btn:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.wide{width:100%}
+#savedList{display:flex;flex-direction:column;gap:6px;margin-bottom:10px;max-height:260px;overflow:auto}
+.saved{display:flex;align-items:center;gap:8px;background:#111118;border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer}
+.saved.on{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.saved div{flex:1;min-width:0}
+.saved b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.saved small{color:var(--mut);font-size:11px}
+.saved button{padding:5px 9px}
+.none{color:var(--mut);font-size:13px;padding:4px 2px}
+.gift{display:flex;gap:8px;background:#111118;border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:8px}
+.g-ico{width:52px;flex-shrink:0;font-size:24px;text-align:center;padding:4px}
+.g-main{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}
+.g-main input{padding:6px 8px;font-size:13px}
+.g-btns{display:flex;flex-direction:column;gap:4px}
+.g-btns button{padding:3px 8px;font-size:12px}
+.right{position:sticky;top:20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+#pv{width:100%;border-radius:12px;overflow:hidden;border:1px solid var(--line);
+ background:repeating-conic-gradient(#2a2a33 0 25%,#1d1d25 0 50%) 0 0/32px 32px}
+#linkOut{font-size:12px;color:var(--mut)}
+.hint{font-size:12px;color:var(--mut);line-height:1.5}
+.g-imgrow{display:flex;gap:5px}
+.g-imgrow button{padding:4px 9px;flex-shrink:0}
+.g-thumb{width:52px;height:52px;flex-shrink:0;border:1px solid var(--line);border-radius:8px;object-fit:contain;background:#0b0b10;padding:3px}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:8;padding:16px}
+#modal .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:min(760px,100%);max-height:88vh;display:flex;flex-direction:column;padding:14px;gap:10px}
+#modal .top{display:flex;gap:8px;align-items:center}
+#modal .top b{flex:1}
+#galGrid{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.gal{background:#111118;border:1px solid var(--line);border-radius:10px;padding:8px;cursor:pointer;text-align:center;font-size:11px;color:var(--mut)}
+.gal:hover{border-color:var(--accent);color:#fff}
+.gal img{width:64px;height:64px;object-fit:contain;display:block;margin:0 auto 4px}
+#galMsg{font-size:13px;color:var(--mut);line-height:1.5}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:#fff;color:#111;font-weight:700;padding:10px 18px;border-radius:30px;transition:transform .3s;z-index:9;font-size:14px}
+#toast.show{transform:translateX(-50%) translateY(0)}
+@media (max-width:900px){
+ main{grid-template-columns:1fr;padding:12px}
+ .right{position:static;order:-1}
+}
+</style>
+</head>
+<body>
+
+<div id="editor">
+ <header><b>Galu <span>Overlay</span></b><small>Cadeaux &amp; jeux · 1920×1080</small></header>
+ <main>
+  <aside>
+   <section>
+    <h2>Mes overlays <span id="nbSaved"></span></h2>
+    <div id="savedList"></div>
+    <div class="row"><button id="bNew">➕ Nouveau</button><button id="bDup">⧉ Dupliquer</button></div>
+    <div class="row"><button id="bExport">⬇ Exporter</button><label class="btn">⬆ Importer<input type="file" id="fImport" accept=".json,application/json" hidden></label></div>
+   </section>
+
+   <section>
+    <h2>Réglages</h2>
+    <label>Nom de l'overlay (pour toi)<input id="iNom"></label>
+    <label>Titre affiché à l'écran (vide = pas de titre)<input id="iTitre"></label>
+    <label>Disposition
+     <select id="iDisp">
+      <option value="grille">Plein écran (grille)</option>
+      <option value="bas">Bandeau en bas</option>
+      <option value="haut">Bandeau en haut</option>
+      <option value="droite">Colonne à droite</option>
+      <option value="gauche">Colonne à gauche</option>
+     </select>
+    </label>
+    <div class="row">
+     <label>Couleur<input type="color" id="iAccent"></label>
+     <label>Opacité du fond<input type="range" id="iFond" min="0" max="0.9" step="0.05"></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="iAnim"> Animation d'apparition</label>
+    <label class="chk"><input type="checkbox" id="iFocus"> Mise en avant tournante</label>
+   </section>
+
+   <section>
+    <h2>Cadeaux <span id="nbGifts"></span></h2>
+    <div id="giftList"></div>
+    <button id="bAdd" class="wide">➕ Ajouter un cadeau</button>
+   </section>
+  </aside>
+
+  <div class="right">
+   <div class="actions">
+    <button id="bSave" class="primary">💾 Sauvegarder</button>
+    <button id="bLink">🔗 Copier le lien Live Studio</button>
+    <button id="bOpen">↗ Plein écran</button>
+    <button id="bReplay">▶ Rejouer l'anim</button>
+   </div>
+   <div id="pv"><div class="stage" id="pvStage"></div></div>
+   <input id="linkOut" readonly placeholder="Le lien pour TikTok Live Studio apparaîtra ici">
+   <p class="hint">Dans TikTok Live Studio : ajoute une source <b>Lien / Navigateur</b>, colle le lien et règle-la en 1920×1080. Le lien contient tout l'overlay : si tu le modifies, sauvegarde puis recopie le lien.</p>
+  </div>
+ </main>
+</div>
+
+<div class="stage" id="dispStage" hidden></div>
+<div id="toast"></div>
+<div id="modal" hidden>
+ <div class="box">
+  <div class="top"><b>🖼 Images des cadeaux</b><button id="galReload">↻</button><button id="galClose">✕</button></div>
+  <input id="galSearch" placeholder="Rechercher (rose, lion…)">
+  <div id="galMsg"></div>
+  <div id="galGrid"></div>
+ </div>
+</div>
+
+<script>
+/* ---------- Données ---------- */
+const KEY='galu-overlays', KEY_LAST='galu-overlay-last';
+const AREAS={grille:[40,40,1840,1000],bas:[40,770,1840,270],haut:[40,40,1840,270],droite:[1440,40,440,1000],gauche:[40,40,440,1000]};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const defaut=()=>({id:uid(),nom:'Cadeaux jeux',titre:'Les cadeaux du live',disposition:'grille',accent:'#ff2d55',fond:0.55,animation:true,miseEnAvant:true,cadeaux:[
+ {icone:'🌹',nom:'Rose',action:'Merci + shout-out',image:''},
+ {icone:'💖',nom:'Cœur',action:'Je fais un défi',image:''},
+ {icone:'🍩',nom:'Donut',action:'Je relance une partie',image:''},
+ {icone:'🎤',nom:'Micro',action:'Je chante 30 secondes',image:''},
+ {icone:'🚀',nom:'Fusée',action:'Tu choisis le prochain jeu',image:''}]});
+
+function loadAll(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return []}}
+function saveAll(a){try{localStorage.setItem(KEY,JSON.stringify(a));return true}catch(e){return false}}
+function setLast(id){try{localStorage.setItem(KEY_LAST,id)}catch(e){}}
+function getLast(){try{return localStorage.getItem(KEY_LAST)}catch(e){return null}}
+
+/* Encodage du lien (gère les emojis/accents) */
+function enc(o){const b=new TextEncoder().encode(JSON.stringify(o));let s='';b.forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function dec(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const bin=atob(s);return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0))))}
+
+/* ---------- Rendu de l'overlay ---------- */
+let focusTimer=null;
+function render(stage,cfg,animate){
+ clearInterval(focusTimer);
+ stage.innerHTML='';
+ stage.style.setProperty('--accent',cfg.accent||'#ff2d55');
+ const [x,y,w,h]=AREAS[cfg.disposition]||AREAS.grille;
+ const pad=24, p=document.createElement('div');
+ p.className='panel'+(cfg.animation&&animate?' anim':'');
+ Object.assign(p.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px',background:`rgba(0,0,0,${cfg.fond})`});
+ let titleH=0;
+ if(cfg.titre){
+  const fs=h<400?34:Math.min(64,w/11), t=document.createElement('h1');
+  t.textContent=cfg.titre;t.style.fontSize=fs+'px';t.style.marginBottom=fs*.35+'px';
+  p.appendChild(t);titleH=fs*1.1+fs*.35;
+ }
+ const list=cfg.cadeaux||[], n=list.length, wrap=document.createElement('div');
+ wrap.className='cards';p.appendChild(wrap);stage.appendChild(p);
+ if(!n){wrap.innerHTML='<div class="empty">Ajoute des cadeaux</div>';return}
+
+ const gap=n>12?12:20, W=w-pad*2, H=h-pad*2-titleH;
+ let best=null;
+ for(let c=1;c<=n;c++){
+  const r=Math.ceil(n/c), cw=(W-gap*(c-1))/c, ch=(H-gap*(r-1))/r;
+  if(cw<=0||ch<=0)continue;
+  const s=Math.min(cw,ch*1.2);
+  if(!best||s>best.s)best={s,cw,ch};
+ }
+ const {cw,ch}=best, horiz=cw>ch*1.35;
+ wrap.style.gap=gap+'px';
+ list.forEach((g,i)=>{
+  const c=document.createElement('div');
+  c.className='card '+(horiz?'h':'v');
+  Object.assign(c.style,{width:cw+'px',height:ch+'px',animationDelay:(i*0.07)+'s'});
+  let icoS,nfs,afs,inner;
+  if(horiz){icoS=Math.min(ch*.7,cw*.3);nfs=Math.min(ch*.24,cw*.085);inner=icoS*.22}
+  else{icoS=Math.min(cw*.5,ch*.42);nfs=Math.min(cw*.12,ch*.11);inner=ch*.04}
+  afs=nfs*.72;
+  c.style.padding=Math.max(6,Math.min(cw,ch)*.07)+'px';c.style.gap=inner+'px';
+  const ico=document.createElement('div');ico.className='ico';
+  Object.assign(ico.style,{width:icoS+'px',height:icoS+'px',fontSize:icoS*.88+'px'});
+  if(g.image){const im=document.createElement('img');im.src=g.image;im.alt='';im.onerror=()=>{ico.textContent=g.icone||'🎁'};ico.appendChild(im)}
+  else ico.textContent=g.icone||'🎁';
+  const t=document.createElement('div');t.className='txt';
+  const nm=document.createElement('div');nm.className='nom';nm.textContent=g.nom||'';nm.style.fontSize=nfs+'px';
+  const ac=document.createElement('div');ac.className='act';ac.textContent=g.action||'';ac.style.fontSize=afs+'px';
+  t.append(nm,ac);c.append(ico,t);wrap.appendChild(c);
+ });
+ if(cfg.miseEnAvant&&n>1){
+  const cards=[...wrap.children];let k=0;
+  const step=()=>{cards.forEach(e=>e.classList.remove('focus'));cards[k%n].classList.add('focus');k++};
+  focusTimer=setInterval(step,2500);setTimeout(step,animate?1200:300);
+ }
+}
+function fit(stage,box,fill){
+ const s=fill?Math.min(innerWidth/1920,innerHeight/1080):box.clientWidth/1920;
+ stage.style.transform=`scale(${s})`;
+ if(box)box.style.height=1080*s+'px';
+}
+
+/* ---------- Mode affichage (Live Studio) ---------- */
+const m=location.hash.match(/^#o=(.+)$/);
+if(m){
+ document.body.classList.add('display');
+ document.getElementById('editor').hidden=true;
+ const st=document.getElementById('dispStage');st.hidden=false;
+ let cfg;try{cfg=dec(m[1])}catch(e){cfg={...defaut(),titre:'Lien invalide',cadeaux:[]}}
+ render(st,cfg,true);
+ const f=()=>fit(st,null,true);f();addEventListener('resize',f);
+ addEventListener('hashchange',()=>location.reload());
+}else initEditor();
+
+/* ---------- Éditeur ---------- */
+function initEditor(){
+ const $=id=>document.getElementById(id);
+ const pv=$('pv'), st=$('pvStage');
+ let saved=loadAll();
+ let cur=clone(saved.find(o=>o.id===getLast())||saved[0]||defaut());
+ let t=null;
+
+ const toast=msg=>{const e=$('toast');e.textContent=msg;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1800)};
+ const preview=anim=>{render(st,cur,anim);fit(st,pv)};
+ const soon=()=>{clearTimeout(t);t=setTimeout(()=>preview(false),120)};
+ new ResizeObserver(()=>fit(st,pv)).observe(pv);
+
+ function fillSettings(){
+  $('iNom').value=cur.nom;$('iTitre').value=cur.titre;$('iDisp').value=cur.disposition;
+  $('iAccent').value=cur.accent;$('iFond').value=cur.fond;$('iAnim').checked=cur.animation;$('iFocus').checked=cur.miseEnAvant;
+  document.documentElement.style.setProperty('--accent',cur.accent);
+ }
+ function drawSaved(){
+  const L=$('savedList');L.innerHTML='';
+  $('nbSaved').textContent=saved.length?saved.length:'';
+  if(!saved.length){L.innerHTML='<div class="none">Aucun overlay sauvegardé pour l\'instant.</div>';return}
+  saved.forEach(o=>{
+   const d=document.createElement('div');d.className='saved'+(o.id===cur.id?' on':'');
+   const lbl={grille:'plein écran',bas:'bandeau bas',haut:'bandeau haut',droite:'colonne droite',gauche:'colonne gauche'}[o.disposition]||'';
+   d.innerHTML=`<div><b></b><small>${o.cadeaux.length} cadeau${o.cadeaux.length>1?'x':''} · ${lbl}</small></div><button title="Supprimer">🗑</button>`;
+   d.querySelector('b').textContent=o.nom||'Sans nom';
+   d.onclick=()=>{cur=clone(o);setLast(o.id);refreshAll(true);toast('« '+(o.nom||'Sans nom')+' » chargé')};
+   d.querySelector('button').onclick=e=>{
+    e.stopPropagation();
+    if(!confirm('Supprimer « '+(o.nom||'Sans nom')+' » ?'))return;
+    saved=saved.filter(x=>x.id!==o.id);saveAll(saved);drawSaved();toast('Supprimé');
+   };
+   L.appendChild(d);
+  });
+ }
+ function drawGifts(){
+  const L=$('giftList');L.innerHTML='';
+  $('nbGifts').textContent=cur.cadeaux.length;
+  cur.cadeaux.forEach((g,i)=>{
+   const d=document.createElement('div');d.className='gift';
+   d.innerHTML=`<input class="g-ico" title="Emoji"><div class="g-main"><input class="g-nom" placeholder="Nom du cadeau"><input class="g-act" placeholder="Ce que ça déclenche"><div class="g-imgrow"><input class="g-img" placeholder="Image : lien ou images/rose.png"><button data-a="gal" title="Choisir dans la galerie">🖼</button></div></div><div class="g-btns"><button data-a="up">↑</button><button data-a="down">↓</button><button data-a="del">✕</button></div>`;
+   const f={'g-ico':'icone','g-nom':'nom','g-act':'action','g-img':'image'};
+   for(const cls in f){const inp=d.querySelector('.'+cls);inp.value=g[f[cls]]||'';inp.oninput=()=>{g[f[cls]]=inp.value;soon();if(cls==='g-img')thumb()}}
+   const icoIn=d.querySelector('.g-ico'), th=document.createElement('img');th.className='g-thumb';th.alt='';
+   th.title='Image utilisée (vide le champ image pour revenir à l\'emoji)';
+   const thumb=()=>{if(g.image){th.src=g.image;th.hidden=false;icoIn.hidden=true}else{th.hidden=true;icoIn.hidden=false}};
+   th.onerror=()=>{th.hidden=true;icoIn.hidden=false};
+   d.prepend(th);thumb();
+   d.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    const a=b.dataset.a,arr=cur.cadeaux;
+    if(a==='gal'){openGallery(g);return}
+    if(a==='del')arr.splice(i,1);
+    if(a==='up'&&i>0)[arr[i-1],arr[i]]=[arr[i],arr[i-1]];
+    if(a==='down'&&i<arr.length-1)[arr[i+1],arr[i]]=[arr[i],arr[i+1]];
+    drawGifts();preview(false);
+   });
+   L.appendChild(d);
+  });
+ }
+ function refreshAll(anim){fillSettings();drawGifts();drawSaved();preview(anim);$('linkOut').value=''}
+
+ /* Réglages */
+ const bind=(id,key,conv)=>{$(id).oninput=$(id).onchange=e=>{const el=e.target;cur[key]=el.type==='checkbox'?el.checked:(conv?conv(el.value):el.value);if(key==='accent')document.documentElement.style.setProperty('--accent',cur.accent);soon()}};
+ bind('iNom','nom');bind('iTitre','titre');bind('iDisp','disposition');bind('iAccent','accent');bind('iFond','fond',Number);bind('iAnim','animation');bind('iFocus','miseEnAvant');
+
+ $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''});drawGifts();preview(false);const ins=$('giftList').querySelectorAll('.g-nom');ins[ins.length-1].focus()};
+ $('bSave').onclick=()=>{
+  if(!cur.nom.trim()){toast('Donne un nom à ton overlay');$('iNom').focus();return}
+  const i=saved.findIndex(o=>o.id===cur.id), copy=clone(cur);copy.maj=Date.now();
+  if(i>=0)saved[i]=copy;else saved.unshift(copy);
+  if(saveAll(saved)){setLast(cur.id);drawSaved();toast(i>=0?'Overlay mis à jour ✔':'Overlay sauvegardé ✔')}
+  else toast('Sauvegarde impossible sur ce navigateur');
+ };
+ $('bNew').onclick=()=>{cur={...defaut(),nom:'Nouvel overlay',titre:'',cadeaux:[]};refreshAll(false);$('iNom').select()};
+ $('bDup').onclick=()=>{cur=clone(cur);cur.id=uid();cur.nom+=' (copie)';refreshAll(false);toast('Copie créée : pense à sauvegarder')};
+ const link=()=>location.href.split('#')[0]+'#o='+enc({...cur,id:undefined,maj:undefined});
+ $('bLink').onclick=async()=>{
+  const l=link();$('linkOut').value=l;
+  try{await navigator.clipboard.writeText(l);toast('Lien copié ✔')}catch(e){$('linkOut').select();toast('Copie le lien ci-dessous')}
+ };
+ $('bOpen').onclick=()=>window.open(link(),'_blank');
+ $('bReplay').onclick=()=>preview(true);
+ $('linkOut').onclick=e=>e.target.select();
+
+ /* Export / import */
+ $('bExport').onclick=()=>{
+  if(!saved.length){toast('Rien à exporter');return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(saved,null,2)],{type:'application/json'}));
+  a.download='galu-overlays.json';a.click();URL.revokeObjectURL(a.href);
+ };
+ $('fImport').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  f.text().then(txt=>{
+   let arr=JSON.parse(txt);if(!Array.isArray(arr))arr=[arr];
+   let nb=0;arr.forEach(o=>{if(!o||!Array.isArray(o.cadeaux))return;o.id=o.id||uid();const i=saved.findIndex(x=>x.id===o.id);if(i>=0)saved[i]=o;else saved.push(o);nb++});
+   saveAll(saved);drawSaved();toast(nb+' overlay'+(nb>1?'s':'')+' importé'+(nb>1?'s':''));
+  }).catch(()=>toast('Fichier invalide'));
+  e.target.value='';
+ };
+
+ /* Galerie : lit automatiquement le dossier images/ du dépôt GitHub */
+ let galCache=null, galTarget=null;
+ function repoInfo(){
+  const m=location.hostname.match(/^([^.]+)\.github\.io$/i);if(!m)return null;
+  const seg=location.pathname.split('/').filter(Boolean)[0];
+  return {owner:m[1],repo:(seg&&!seg.includes('.'))?seg:m[1]+'.github.io'};
+ }
+ const prettify=f=>f.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').replace(/^\w/,c=>c.toUpperCase());
+ async function loadGallery(force){
+  if(galCache&&!force)return galCache;
+  try{
+   const res=await fetch('images/cadeaux.json?t='+Date.now());
+   if(res.ok){const arr=await res.json();galCache=arr.map(x=>({nom:x.nom,pieces:x.pieces,path:'images/'+x.fichier}));return galCache}
+  }catch(e){}
+  const r=repoInfo();
+  if(!r)throw new Error('local');
+  const res=await fetch(`https://api.github.com/repos/${r.owner}/${r.repo}/contents/images?t=${Date.now()}`);
+  if(res.status===404){galCache=[];return galCache}
+  if(!res.ok)throw new Error('api');
+  const arr=await res.json();
+  galCache=arr.filter(x=>x.type==='file'&&/\.(png|jpe?g|webp|gif|svg)$/i.test(x.name))
+   .map(x=>({nom:prettify(x.name),path:'images/'+x.name})).sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));
+  return galCache;
+ }
+ function drawGallery(){
+  const q=$('galSearch').value.trim().toLowerCase(), G=$('galGrid');G.innerHTML='';
+  const found=(galCache||[]).filter(x=>!q||x.nom.toLowerCase().includes(q));
+  if(found.length>300)$('galMsg').textContent=found.length+' cadeaux : tape un nom pour filtrer (300 affichés).';else if(q)$('galMsg').textContent=found.length+' résultat'+(found.length>1?'s':'');
+  found.slice(0,300).forEach(x=>{
+   const d=document.createElement('div');d.className='gal';
+   const im=document.createElement('img');im.src=x.path;im.alt='';im.loading='lazy';
+   d.append(im,document.createTextNode(x.nom));
+   if(x.pieces!=null){const s=document.createElement('div');s.textContent=x.pieces+' 🪙';s.style.color='#ffd84d';d.appendChild(s)}
+   d.onclick=()=>{
+    galTarget.image=x.path;if(!galTarget.nom)galTarget.nom=x.nom;
+    $('modal').hidden=true;drawGifts();preview(false);toast(x.nom+' ajouté ✔');
+   };
+   G.appendChild(d);
+  });
+ }
+ async function openGallery(g,force){
+  galTarget=g;$('modal').hidden=false;$('galMsg').textContent='Chargement…';$('galGrid').innerHTML='';
+  try{
+   await loadGallery(force);
+   $('galMsg').textContent=galCache.length?galCache.length+' image'+(galCache.length>1?'s':'')+' dans le dossier images/ du dépôt.'
+    :'Le dossier images/ du dépôt est vide. Dépose-y tes images de cadeaux (ex. rose.png) sur GitHub, puis appuie sur ↻.';
+   drawGallery();
+  }catch(e){
+   $('galMsg').innerHTML=e.message==='local'
+    ?'La galerie fonctionne une fois l\'overlay publié sur GitHub Pages. En attendant, colle un lien d\'image dans le champ « Image ».'
+    :'Impossible de lire le dépôt pour le moment (limite GitHub atteinte ?). Réessaie dans quelques minutes avec ↻.';
+  }
+ }
+ $('galClose').onclick=()=>$('modal').hidden=true;
+ $('modal').onclick=e=>{if(e.target.id==='modal')$('modal').hidden=true};
+ $('galReload').onclick=()=>openGallery(galTarget,true);
+ $('galSearch').oninput=drawGallery;
+
+ refreshAll(true);
+}
+</script>
+</body>
+</html>
