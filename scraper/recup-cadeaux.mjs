@@ -5,10 +5,13 @@ import { chromium } from 'playwright';
 import fs from 'node:fs/promises';
 
 const SOURCE = 'https://streamtoearn.io/gifts';
+const SOURCE_FR = 'https://streamtoearn.io/fr/gifts?region=FR';
 const OUT = 'images';
 const FORCE = process.env.FORCE === '1';
 const debug = { date: new Date().toISOString(), source: SOURCE, jsonUrls: [], jsonGifts: 0, domImages: 0, domSample: [], used: '', total: 0, downloaded: 0, skipped: 0, failed: [] };
 
+// Identifiant d'une icône TikTok (le code dans son adresse)
+const keyOf = u => { try { return new URL(u).pathname.split('/').pop().split('~')[0].replace(/\.(png|webp|jpe?g|gif)$/i, ''); } catch { return u; } };
 const slug = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
   .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'cadeau';
 
@@ -142,7 +145,7 @@ const EXT = { 'image/png': 'png', 'image/webp': 'webp', 'image/jpeg': 'jpg', 'im
 async function handle(g) {
   const prev = oldByName.get(g.nom.toLowerCase());
   if (prev && !FORCE) {
-    try { await fs.access(`${OUT}/${prev.fichier}`); result.push({ ...prev, pieces: g.pieces ?? prev.pieces }); debug.skipped++; return; } catch { }
+    try { await fs.access(`${OUT}/${prev.fichier}`); result.push({ ...prev, pieces: g.pieces ?? prev.pieces, cle: keyOf(g.url) }); debug.skipped++; return; } catch { }
   }
   try {
     const r = await ctx.request.get(g.url, { headers: { Referer: 'https://streamtoearn.io/' }, timeout: 30000 });
@@ -152,7 +155,7 @@ async function handle(g) {
     while (used.has(name) && prev?.fichier !== name) name = `${base}-${n++}.${ext}`;
     used.add(name);
     await fs.writeFile(`${OUT}/${name}`, await r.body());
-    result.push({ nom: g.nom, pieces: g.pieces, fichier: name });
+    result.push({ nom: g.nom, pieces: g.pieces, fichier: name, cle: keyOf(g.url) });
     debug.downloaded++;
   } catch (e) { debug.failed.push({ nom: g.nom, url: g.url, err: String(e).slice(0, 120) }); }
 }
@@ -160,13 +163,63 @@ const queue = [...list];
 await Promise.all(Array.from({ length: 8 }, async () => { while (queue.length) await handle(queue.shift()); }));
 
 result.sort((a, b) => (a.pieces ?? 1e9) - (b.pieces ?? 1e9) || a.nom.localeCompare(b.nom, 'fr'));
+if (result.length) await fs.writeFile(`${OUT}/cadeaux.json`, JSON.stringify(result, null, 1));
+
+// ===== Cadeaux disponibles en France (noms en français) =====
+const keepFr = new Set();
+try {
+  const p2 = await ctx.newPage();
+  await p2.goto(SOURCE_FR, { waitUntil: 'networkidle', timeout: 90000 }).catch(e => debug.frGotoError = String(e));
+  let h0 = 0;
+  for (let i = 0; i < 120; i++) {
+    const h = await p2.evaluate(() => { window.scrollTo(0, document.body.scrollHeight); return document.body.scrollHeight; });
+    await p2.waitForTimeout(700);
+    if (h === h0 && i > 5) break;
+    h0 = h;
+  }
+  await p2.waitForTimeout(1500);
+  const frDom = await p2.evaluate(() => [...document.querySelectorAll('img')].map(img => {
+    const src = img.currentSrc || img.src || '';
+    let el = img, txt = '';
+    for (let i = 0; i < 5 && el.parentElement; i++) { el = el.parentElement; txt = (el.innerText || '').trim(); if (txt && txt.length < 140) break; }
+    return { src, alt: img.alt || '', text: txt };
+  }).filter(d => /tiktokcdn|byteimg|webcast/i.test(d.src)));
+  debug.frImages = frDom.length;
+  debug.frSample = frDom.slice(0, 8);
+  const byKey = new Map(result.map(r => [r.cle, r]));
+  const fr = [], seenFr = new Set();
+  for (const d of frDom) {
+    const lines = d.text.split('\n').map(l => l.trim()).filter(Boolean);
+    let nom = d.alt.replace(/\s*(cadeau\s+tiktok|tiktok\s+gift|cadeau|gift)\s*$/i, '').replace(/^(cadeau\s+tiktok)\s*/i, '').trim()
+      || lines.find(l => /[a-zà-ÿ]/i.test(l)) || '';
+    const nums = lines.map(l => l.replace(/[\s,. ]/g, '')).filter(l => /^\d+$/.test(l));
+    const k = keyOf(d.src);
+    if (!nom || seenFr.has(k)) continue;
+    seenFr.add(k);
+    const cat = byKey.get(k);
+    let fichier = cat?.fichier;
+    if (!fichier) {
+      try {
+        const r = await ctx.request.get(d.src, { headers: { Referer: 'https://streamtoearn.io/' }, timeout: 30000 });
+        if (!r.ok()) throw new Error('HTTP ' + r.status());
+        const ext = EXT[(r.headers()['content-type'] || '').split(';')[0]] || 'webp';
+        fichier = `fr-${slug(nom)}-${k.slice(0, 6)}.${ext}`;
+        await fs.writeFile(`${OUT}/${fichier}`, await r.body());
+      } catch (e) { debug.failed.push({ nom, url: d.src, err: String(e).slice(0, 120) }); continue; }
+    }
+    keepFr.add(fichier);
+    fr.push({ nom, pieces: nums.length ? Number(nums[nums.length - 1]) : (cat?.pieces ?? null), fichier, nomEn: cat?.nom || null });
+  }
+  fr.sort((a, b) => (a.pieces ?? 1e9) - (b.pieces ?? 1e9) || a.nom.localeCompare(b.nom, 'fr'));
+  debug.france = fr.length;
+  if (fr.length) await fs.writeFile(`${OUT}/france.json`, JSON.stringify(fr, null, 1));
+} catch (e) { debug.frError = String(e).slice(0, 200); }
+
+// Nettoyage : ne touche jamais à mes-cadeaux.json, france.json ni au dossier perso/
 if (result.length) {
-  await fs.writeFile(`${OUT}/cadeaux.json`, JSON.stringify(result, null, 1));
-  // Ne touche jamais à mes-cadeaux.json ni au dossier perso/
-  const keep = new Set(result.map(r => r.fichier).concat('cadeaux.json', 'mes-cadeaux.json'));
-  let mine = [];
-  try { mine = JSON.parse(await fs.readFile(`${OUT}/mes-cadeaux.json`, 'utf8')).map(m => m.fichier); } catch { }
-  mine.forEach(f => keep.add(f));
+  const keep = new Set(result.map(r => r.fichier).concat('cadeaux.json', 'mes-cadeaux.json', 'france.json', ...keepFr));
+  try { JSON.parse(await fs.readFile(`${OUT}/mes-cadeaux.json`, 'utf8')).forEach(m => keep.add(m.fichier)); } catch { }
+  try { JSON.parse(await fs.readFile(`${OUT}/france.json`, 'utf8')).forEach(m => keep.add(m.fichier)); } catch { }
   for (const e of await fs.readdir(OUT, { withFileTypes: true })) {
     if (!e.isFile() || keep.has(e.name)) continue;
     await fs.unlink(`${OUT}/${e.name}`); debug.removed = (debug.removed || 0) + 1;
@@ -175,5 +228,5 @@ if (result.length) {
 debug.jsonUrls = debug.jsonUrls.slice(0, 60);
 debug.failed = debug.failed.slice(0, 30);
 await fs.writeFile('scraper/debug.json', JSON.stringify(debug, null, 2));
-console.log(`Source : ${debug.used} | trouvés : ${debug.total} | téléchargés : ${debug.downloaded} | déjà là : ${debug.skipped} | échecs : ${debug.failed.length}`);
+console.log(`Source : ${debug.used} | trouvés : ${debug.total} | France : ${debug.france ?? 0} | téléchargés : ${debug.downloaded} | déjà là : ${debug.skipped} | échecs : ${debug.failed.length}`);
 await browser.close();

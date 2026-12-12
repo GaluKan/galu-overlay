@@ -157,7 +157,7 @@ button.wide{width:100%}
 <div id="modal" hidden>
  <div class="box">
   <div class="top"><b>🖼 Images des cadeaux</b><button id="galReload">↻</button><button id="galClose">✕</button></div>
-  <div class="row" style="margin:0"><button class="galTab on" data-t="mine" id="tabMine">⭐ Mes cadeaux</button><button class="galTab" data-t="all" id="tabAll">Tous</button></div>
+  <div class="row" style="margin:0"><button class="galTab on" data-t="mine" id="tabMine">⭐ Mes cadeaux</button><button class="galTab" data-t="fr" id="tabFr" hidden>🇫🇷 France</button><button class="galTab" data-t="all" id="tabAll">Tous</button></div>
   <input id="galSearch" placeholder="Rechercher (rose, lion…)">
   <div id="galMsg"></div>
   <div id="galGrid"></div>
@@ -360,17 +360,18 @@ function initEditor(){
  };
 
  /* Galerie : lit automatiquement le dossier images/ du dépôt GitHub */
- let galCache=null, galMine=null, galTarget=null, galTab='mine';
+ let galCache=null, galMine=null, galFr=null, galTarget=null, galTab='mine';
  function repoInfo(){
   const m=location.hostname.match(/^([^.]+)\.github\.io$/i);if(!m)return null;
   const seg=location.pathname.split('/').filter(Boolean)[0];
   return {owner:m[1],repo:(seg&&!seg.includes('.'))?seg:m[1]+'.github.io'};
  }
  const prettify=f=>f.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').replace(/^\w/,c=>c.toUpperCase());
- const mapJson=arr=>arr.map(x=>({nom:x.nom,pieces:x.pieces,groupe:x.groupe||'',path:'images/'+x.fichier}));
+ const mapJson=arr=>arr.map(x=>({nom:x.nom,pieces:x.pieces,groupe:x.groupe||'',alias:(x.nomEn||'').toLowerCase(),path:'images/'+x.fichier}));
  async function loadGallery(force){
   if(galCache&&!force)return;
   try{const r=await fetch('images/mes-cadeaux.json?t='+Date.now());galMine=r.ok?mapJson(await r.json()):[]}catch(e){galMine=[]}
+  try{const r=await fetch('images/france.json?t='+Date.now());galFr=r.ok?mapJson(await r.json()):[]}catch(e){galFr=[]}
   try{
    const res=await fetch('images/cadeaux.json?t='+Date.now());
    if(res.ok){galCache=mapJson(await res.json());return}
@@ -398,9 +399,10 @@ function initEditor(){
   document.querySelectorAll('.galTab').forEach(t=>t.classList.toggle('on',t.dataset.t===galTab));
   $('tabMine').textContent='⭐ Mes cadeaux ('+(galMine||[]).length+')';
   $('tabAll').textContent='Tous ('+(galCache||[]).length+')';
+  $('tabFr').textContent='🇫🇷 France ('+(galFr||[]).length+')';$('tabFr').hidden=!(galFr||[]).length;
   const q=$('galSearch').value.trim().toLowerCase(), G=$('galGrid');G.innerHTML='';
-  const src=galTab==='mine'?(galMine||[]):(galCache||[]);
-  const found=src.filter(x=>!q||x.nom.toLowerCase().includes(q));
+  const src=galTab==='mine'?(galMine||[]):galTab==='fr'?(galFr||[]):(galCache||[]);
+  const found=src.filter(x=>!q||x.nom.toLowerCase().includes(q)||(x.alias&&x.alias.includes(q)));
   $('galMsg').textContent=!src.length?(galTab==='mine'?'Ta sélection est vide.':'Aucun cadeau dans le catalogue pour l\'instant.')
    :found.length>300?found.length+' cadeaux : tape un nom pour filtrer (300 affichés).'
    :q?found.length+' résultat'+(found.length>1?'s':''):'';
