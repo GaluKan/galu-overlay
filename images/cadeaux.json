@@ -20,11 +20,6 @@
   "fichier": "a-shard-of-hope.webp"
  },
  {
-  "nom": "Abejita chiquita",
-  "pieces": 1,
-  "fichier": "abejita-chiquita.webp"
- },
- {
   "nom": "Alex Family",
   "pieces": 1,
   "fichier": "alex-family.webp"
@@ -45,6 +40,11 @@
   "fichier": "arche-kraft.webp"
  },
  {
+  "nom": "Aullido Gm",
+  "pieces": 1,
+  "fichier": "aullido-gm.webp"
+ },
+ {
   "nom": "Baseball",
   "pieces": 1,
   "fichier": "baseball.webp"
@@ -63,6 +63,11 @@
   "nom": "Bibingka",
   "pieces": 1,
   "fichier": "bibingka.webp"
+ },
+ {
+  "nom": "Big W",
+  "pieces": 1,
+  "fichier": "big-w.webp"
  },
  {
   "nom": "Birthday Cake",
@@ -88,6 +93,11 @@
   "nom": "Brat",
   "pieces": 1,
   "fichier": "brat.webp"
+ },
+ {
+  "nom": "C D P FAMILY",
+  "pieces": 1,
+  "fichier": "c-d-p-family.webp"
  },
  {
   "nom": "Cake Slice",
@@ -128,6 +138,16 @@
   "nom": "Chilli Pepper",
   "pieces": 1,
   "fichier": "chilli-pepper.webp"
+ },
+ {
+  "nom": "Chimi",
+  "pieces": 1,
+  "fichier": "chimi.webp"
+ },
+ {
+  "nom": "chipis",
+  "pieces": 1,
+  "fichier": "chipis.webp"
  },
  {
   "nom": "Christmas Tree",
@@ -205,6 +225,11 @@
   "fichier": "cycling-is-life.webp"
  },
  {
+  "nom": "Czapka Kristofera",
+  "pieces": 1,
+  "fichier": "czapka-kristofera.webp"
+ },
+ {
   "nom": "Dates",
   "pieces": 1,
   "fichier": "dates.webp"
@@ -220,9 +245,9 @@
   "fichier": "diwali.webp"
  },
  {
-  "nom": "Dodisville",
+  "nom": "Dj FL Nuit",
   "pieces": 1,
-  "fichier": "dodisville.webp"
+  "fichier": "dj-fl-nuit.webp"
  },
  {
   "nom": "Dolce Vita",
@@ -495,6 +520,11 @@
   "fichier": "ka-pai.webp"
  },
  {
+  "nom": "Kamy Baby",
+  "pieces": 1,
+  "fichier": "kamy-baby.webp"
+ },
+ {
   "nom": "King Horns",
   "pieces": 1,
   "fichier": "king-horns.webp"
@@ -503,6 +533,11 @@
   "nom": "KSA",
   "pieces": 1,
   "fichier": "ksa.webp"
+ },
+ {
+  "nom": "La Posi",
+  "pieces": 1,
+  "fichier": "la-posi.webp"
  },
  {
   "nom": "Light",
@@ -590,11 +625,6 @@
   "fichier": "luvx-cheer.webp"
  },
  {
-  "nom": "Macha",
-  "pieces": 1,
-  "fichier": "macha.webp"
- },
- {
   "nom": "Mamma Mia",
   "pieces": 1,
   "fichier": "mamma-mia.webp"
@@ -620,6 +650,11 @@
   "fichier": "mate-melody.webp"
  },
  {
+  "nom": "May Пау",
+  "pieces": 1,
+  "fichier": "may.webp"
+ },
+ {
   "nom": "Metal Tulip",
   "pieces": 1,
   "fichier": "metal-tulip.webp"
@@ -630,11 +665,6 @@
   "fichier": "miaou.webp"
  },
  {
-  "nom": "Michael Piensa",
-  "pieces": 1,
-  "fichier": "michael-piensa.webp"
- },
- {
   "nom": "Mirwas Beat",
   "pieces": 1,
   "fichier": "mirwas-beat.webp"
@@ -643,11 +673,6 @@
   "nom": "Miss You",
   "pieces": 1,
   "fichier": "miss-you.webp"
- },
- {
-  "nom": "Monos Fuego",
-  "pieces": 1,
-  "fichier": "monos-fuego.webp"
  },
  {
   "nom": "Morning Bloom",
@@ -678,16 +703,6 @@
   "nom": "My First Rose",
   "pieces": 1,
   "fichier": "my-first-rose.webp"
- },
- {
-  "nom": "MyJustxnTeam",
-  "pieces": 1,
-  "fichier": "myjustxnteam.webp"
- },
- {
-  "nom": "Nanostreet",
-  "pieces": 1,
-  "fichier": "nanostreet.webp"
  },
  {
   "nom": "Nasi Lemak",
@@ -723,6 +738,16 @@
   "nom": "Parliyorsun!",
   "pieces": 1,
   "fichier": "parliyorsun.webp"
+ },
+ {
+  "nom": "PartyPOPCORN",
+  "pieces": 1,
+  "fichier": "partypopcorn.webp"
+ },
+ {
+  "nom": "Patrón Andrews",
+  "pieces": 1,
+  "fichier": "patron-andrews.webp"
  },
  {
   "nom": "Pink Heart",
@@ -890,6 +915,11 @@
   "fichier": "suprised-fish.webp"
  },
  {
+  "nom": "Team Montura",
+  "pieces": 1,
+  "fichier": "team-montura.webp"
+ },
+ {
   "nom": "Tennis Love",
   "pieces": 1,
   "fichier": "tennis-love.webp"
@@ -915,6 +945,11 @@
   "fichier": "tom-the-tomato.webp"
  },
  {
+  "nom": "Torres",
+  "pieces": 1,
+  "fichier": "torres.webp"
+ },
+ {
   "nom": "Tortilla",
   "pieces": 1,
   "fichier": "tortilla.webp"
@@ -923,6 +958,11 @@
   "nom": "Treasure Clover",
   "pieces": 1,
   "fichier": "treasure-clover.webp"
+ },
+ {
+  "nom": "Trio de Afine",
+  "pieces": 1,
+  "fichier": "trio-de-afine.webp"
  },
  {
   "nom": "Tulip",
@@ -980,9 +1020,19 @@
   "fichier": "you-re-awesome.webp"
  },
  {
+  "nom": "Yupidex",
+  "pieces": 1,
+  "fichier": "yupidex.webp"
+ },
+ {
   "nom": "Дикон за игрой",
   "pieces": 1,
   "fichier": "cadeau-4.webp"
+ },
+ {
+  "nom": "Кучерявка",
+  "pieces": 1,
+  "fichier": "cadeau-9.webp"
  },
  {
   "nom": "Сердце Лэда",
@@ -995,9 +1045,19 @@
   "fichier": "cadeau-3.webp"
  },
  {
-  "nom": "เกิดใหม่เป็นแสน",
+  "nom": "سلمى التوب",
   "pieces": 1,
-  "fichier": "cadeau.webp"
+  "fichier": "cadeau-8.webp"
+ },
+ {
+  "nom": "علاء الجيمر",
+  "pieces": 1,
+  "fichier": "cadeau-6.webp"
+ },
+ {
+  "nom": "เสือน้อยหอยสังข์",
+  "pieces": 1,
+  "fichier": "cadeau-7.webp"
  },
  {
   "nom": "원하트",
@@ -1358,6 +1418,11 @@
   "nom": "Black Paw",
   "pieces": 10,
   "fichier": "black-paw.webp"
+ },
+ {
+  "nom": "Carol Cookie",
+  "pieces": 10,
+  "fichier": "carol-cookie.webp"
  },
  {
   "nom": "Cherry Blossom Bunny",
@@ -2045,6 +2110,11 @@
   "fichier": "sending-strength.webp"
  },
  {
+  "nom": "Aries I",
+  "pieces": 99,
+  "fichier": "aries-i.webp"
+ },
+ {
   "nom": "Batik Bucket Hat",
   "pieces": 99,
   "fichier": "batik-bucket-hat.webp"
@@ -2083,6 +2153,11 @@
   "nom": "Bubble Gum",
   "pieces": 99,
   "fichier": "bubble-gum.webp"
+ },
+ {
+  "nom": "Cáncer I",
+  "pieces": 99,
+  "fichier": "cancer-i.webp"
  },
  {
   "nom": "Candy Blast",
@@ -2148,6 +2223,11 @@
   "nom": "Fiesta Accordion",
   "pieces": 99,
   "fichier": "fiesta-accordion.webp"
+ },
+ {
+  "nom": "Géminis I",
+  "pieces": 99,
+  "fichier": "geminis-i.webp"
  },
  {
   "nom": "Greeting Heart",
@@ -2338,6 +2418,11 @@
   "nom": "Sundae Bowl",
   "pieces": 99,
   "fichier": "sundae-bowl.webp"
+ },
+ {
+  "nom": "Tauro I",
+  "pieces": 99,
+  "fichier": "tauro-i.webp"
  },
  {
   "nom": "Throw Tomatoes",
@@ -4300,11 +4385,6 @@
   "fichier": "you-are-loved.webp"
  },
  {
-  "nom": "Bear with Rose",
-  "pieces": 400,
-  "fichier": "bear-with-rose.webp"
- },
- {
   "nom": "Bounce Speakers",
   "pieces": 400,
   "fichier": "bounce-speakers.webp"
@@ -4655,6 +4735,11 @@
   "fichier": "crystal-heart.webp"
  },
  {
+  "nom": "Escorpio II",
+  "pieces": 499,
+  "fichier": "escorpio-ii.webp"
+ },
+ {
   "nom": "Eye on the Ball",
   "pieces": 499,
   "fichier": "eye-on-the-ball.webp"
@@ -4690,6 +4775,16 @@
   "fichier": "key-master.webp"
  },
  {
+  "nom": "Leo II",
+  "pieces": 499,
+  "fichier": "leo-ii.webp"
+ },
+ {
+  "nom": "Libra II",
+  "pieces": 499,
+  "fichier": "libra-ii.webp"
+ },
+ {
   "nom": "Lollipop Gift Box",
   "pieces": 499,
   "fichier": "lollipop-gift-box.webp"
@@ -4723,6 +4818,11 @@
   "nom": "Snowglobe",
   "pieces": 499,
   "fichier": "snowglobe.webp"
+ },
+ {
+  "nom": "Virgo II",
+  "pieces": 499,
+  "fichier": "virgo-ii.webp"
  },
  {
   "nom": "Autumn Dog Camp",
@@ -5478,11 +5578,6 @@
   "nom": "Secret Tree",
   "pieces": 999,
   "fichier": "secret-tree.webp"
- },
- {
-  "nom": "Super Panda",
-  "pieces": 999,
-  "fichier": "super-panda.webp"
  },
  {
   "nom": "Superstriker Sage",
@@ -6395,6 +6490,11 @@
   "fichier": "santa-s-house.webp"
  },
  {
+  "nom": "Sleigh Serenade",
+  "pieces": 2200,
+  "fichier": "sleigh-serenade.webp"
+ },
+ {
   "nom": "Spooky Rock",
   "pieces": 2200,
   "fichier": "spooky-rock.webp"
@@ -6770,6 +6870,16 @@
   "fichier": "look-up.webp"
  },
  {
+  "nom": "Acuario III",
+  "pieces": 3999,
+  "fichier": "acuario-iii.webp"
+ },
+ {
+  "nom": "Capricornio III",
+  "pieces": 3999,
+  "fichier": "capricornio-iii.webp"
+ },
+ {
   "nom": "Giant",
   "pieces": 3999,
   "fichier": "giant.webp"
@@ -6788,6 +6898,16 @@
   "nom": "LIVE Ranking Party",
   "pieces": 3999,
   "fichier": "live-ranking-party.webp"
+ },
+ {
+  "nom": "Piscis III",
+  "pieces": 3999,
+  "fichier": "piscis-iii.webp"
+ },
+ {
+  "nom": "Sagitario III",
+  "pieces": 3999,
+  "fichier": "sagitario-iii.webp"
  },
  {
   "nom": "Snowball game",
