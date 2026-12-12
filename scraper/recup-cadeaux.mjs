@@ -162,8 +162,15 @@ await Promise.all(Array.from({ length: 8 }, async () => { while (queue.length) a
 result.sort((a, b) => (a.pieces ?? 1e9) - (b.pieces ?? 1e9) || a.nom.localeCompare(b.nom, 'fr'));
 if (result.length) {
   await fs.writeFile(`${OUT}/cadeaux.json`, JSON.stringify(result, null, 1));
-  const keep = new Set(result.map(r => r.fichier).concat('cadeaux.json'));
-  for (const f of await fs.readdir(OUT)) if (!keep.has(f)) { await fs.unlink(`${OUT}/${f}`); debug.removed = (debug.removed || 0) + 1; }
+  // Ne touche jamais à mes-cadeaux.json ni au dossier perso/
+  const keep = new Set(result.map(r => r.fichier).concat('cadeaux.json', 'mes-cadeaux.json'));
+  let mine = [];
+  try { mine = JSON.parse(await fs.readFile(`${OUT}/mes-cadeaux.json`, 'utf8')).map(m => m.fichier); } catch { }
+  mine.forEach(f => keep.add(f));
+  for (const e of await fs.readdir(OUT, { withFileTypes: true })) {
+    if (!e.isFile() || keep.has(e.name)) continue;
+    await fs.unlink(`${OUT}/${e.name}`); debug.removed = (debug.removed || 0) + 1;
+  }
 }
 debug.jsonUrls = debug.jsonUrls.slice(0, 60);
 debug.failed = debug.failed.slice(0, 30);

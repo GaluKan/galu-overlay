@@ -86,6 +86,8 @@ button.wide{width:100%}
 .gal{background:#111118;border:1px solid var(--line);border-radius:10px;padding:8px;cursor:pointer;text-align:center;font-size:11px;color:var(--mut)}
 .gal:hover{border-color:var(--accent);color:#fff}
 .gal img{width:64px;height:64px;object-fit:contain;display:block;margin:0 auto 4px}
+.galTab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.galH{grid-column:1/-1;font-weight:800;color:#fff;font-size:13px;margin-top:6px;border-bottom:1px solid var(--line);padding-bottom:4px}
 #galMsg{font-size:13px;color:var(--mut);line-height:1.5}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:#fff;color:#111;font-weight:700;padding:10px 18px;border-radius:30px;transition:transform .3s;z-index:9;font-size:14px}
 #toast.show{transform:translateX(-50%) translateY(0)}
@@ -155,6 +157,7 @@ button.wide{width:100%}
 <div id="modal" hidden>
  <div class="box">
   <div class="top"><b>🖼 Images des cadeaux</b><button id="galReload">↻</button><button id="galClose">✕</button></div>
+  <div class="row" style="margin:0"><button class="galTab on" data-t="mine" id="tabMine">⭐ Mes cadeaux</button><button class="galTab" data-t="all" id="tabAll">Tous</button></div>
   <input id="galSearch" placeholder="Rechercher (rose, lion…)">
   <div id="galMsg"></div>
   <div id="galGrid"></div>
@@ -357,62 +360,72 @@ function initEditor(){
  };
 
  /* Galerie : lit automatiquement le dossier images/ du dépôt GitHub */
- let galCache=null, galTarget=null;
+ let galCache=null, galMine=null, galTarget=null, galTab='mine';
  function repoInfo(){
   const m=location.hostname.match(/^([^.]+)\.github\.io$/i);if(!m)return null;
   const seg=location.pathname.split('/').filter(Boolean)[0];
   return {owner:m[1],repo:(seg&&!seg.includes('.'))?seg:m[1]+'.github.io'};
  }
  const prettify=f=>f.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').replace(/^\w/,c=>c.toUpperCase());
+ const mapJson=arr=>arr.map(x=>({nom:x.nom,pieces:x.pieces,groupe:x.groupe||'',path:'images/'+x.fichier}));
  async function loadGallery(force){
-  if(galCache&&!force)return galCache;
+  if(galCache&&!force)return;
+  try{const r=await fetch('images/mes-cadeaux.json?t='+Date.now());galMine=r.ok?mapJson(await r.json()):[]}catch(e){galMine=[]}
   try{
    const res=await fetch('images/cadeaux.json?t='+Date.now());
-   if(res.ok){const arr=await res.json();galCache=arr.map(x=>({nom:x.nom,pieces:x.pieces,path:'images/'+x.fichier}));return galCache}
+   if(res.ok){galCache=mapJson(await res.json());return}
   }catch(e){}
   const r=repoInfo();
-  if(!r)throw new Error('local');
+  if(!r){galCache=[];if(!galMine.length)throw new Error('local');return}
   const res=await fetch(`https://api.github.com/repos/${r.owner}/${r.repo}/contents/images?t=${Date.now()}`);
-  if(res.status===404){galCache=[];return galCache}
+  if(res.status===404){galCache=[];return}
   if(!res.ok)throw new Error('api');
-  const arr=await res.json();
-  galCache=arr.filter(x=>x.type==='file'&&/\.(png|jpe?g|webp|gif|svg)$/i.test(x.name))
+  galCache=(await res.json()).filter(x=>x.type==='file'&&/\.(png|jpe?g|webp|gif|svg)$/i.test(x.name))
    .map(x=>({nom:prettify(x.name),path:'images/'+x.name})).sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));
-  return galCache;
+ }
+ function tile(x){
+  const d=document.createElement('div');d.className='gal';
+  const im=document.createElement('img');im.src=x.path;im.alt='';im.loading='lazy';
+  d.append(im,document.createTextNode(x.nom));
+  if(x.pieces!=null){const s=document.createElement('div');s.textContent=x.pieces+' 🪙';s.style.color='#ffd84d';d.appendChild(s)}
+  d.onclick=()=>{
+   galTarget.image=x.path;if(!galTarget.nom)galTarget.nom=x.nom;
+   $('modal').hidden=true;drawGifts();preview(false);toast(x.nom+' ajouté ✔');
+  };
+  return d;
  }
  function drawGallery(){
+  document.querySelectorAll('.galTab').forEach(t=>t.classList.toggle('on',t.dataset.t===galTab));
+  $('tabMine').textContent='⭐ Mes cadeaux ('+(galMine||[]).length+')';
+  $('tabAll').textContent='Tous ('+(galCache||[]).length+')';
   const q=$('galSearch').value.trim().toLowerCase(), G=$('galGrid');G.innerHTML='';
-  const found=(galCache||[]).filter(x=>!q||x.nom.toLowerCase().includes(q));
-  if(found.length>300)$('galMsg').textContent=found.length+' cadeaux : tape un nom pour filtrer (300 affichés).';else if(q)$('galMsg').textContent=found.length+' résultat'+(found.length>1?'s':'');
-  found.slice(0,300).forEach(x=>{
-   const d=document.createElement('div');d.className='gal';
-   const im=document.createElement('img');im.src=x.path;im.alt='';im.loading='lazy';
-   d.append(im,document.createTextNode(x.nom));
-   if(x.pieces!=null){const s=document.createElement('div');s.textContent=x.pieces+' 🪙';s.style.color='#ffd84d';d.appendChild(s)}
-   d.onclick=()=>{
-    galTarget.image=x.path;if(!galTarget.nom)galTarget.nom=x.nom;
-    $('modal').hidden=true;drawGifts();preview(false);toast(x.nom+' ajouté ✔');
-   };
-   G.appendChild(d);
-  });
+  const src=galTab==='mine'?(galMine||[]):(galCache||[]);
+  const found=src.filter(x=>!q||x.nom.toLowerCase().includes(q));
+  $('galMsg').textContent=!src.length?(galTab==='mine'?'Ta sélection est vide.':'Aucun cadeau dans le catalogue pour l\'instant.')
+   :found.length>300?found.length+' cadeaux : tape un nom pour filtrer (300 affichés).'
+   :q?found.length+' résultat'+(found.length>1?'s':''):'';
+  if(galTab==='mine'&&!q){
+   let last=null;
+   found.forEach(x=>{if(x.groupe!==last){last=x.groupe;const h=document.createElement('div');h.className='galH';h.textContent=x.groupe;G.appendChild(h)}G.appendChild(tile(x))});
+  }else found.slice(0,300).forEach(x=>G.appendChild(tile(x)));
  }
  async function openGallery(g,force){
   galTarget=g;$('modal').hidden=false;$('galMsg').textContent='Chargement…';$('galGrid').innerHTML='';
   try{
    await loadGallery(force);
-   $('galMsg').textContent=galCache.length?galCache.length+' image'+(galCache.length>1?'s':'')+' dans le dossier images/ du dépôt.'
-    :'Le dossier images/ du dépôt est vide. Dépose-y tes images de cadeaux (ex. rose.png) sur GitHub, puis appuie sur ↻.';
+   if(galTab==='mine'&&!galMine.length)galTab='all';
    drawGallery();
   }catch(e){
    $('galMsg').innerHTML=e.message==='local'
     ?'La galerie fonctionne une fois l\'overlay publié sur GitHub Pages. En attendant, colle un lien d\'image dans le champ « Image ».'
-    :'Impossible de lire le dépôt pour le moment (limite GitHub atteinte ?). Réessaie dans quelques minutes avec ↻.';
+    :'Impossible de lire le dépôt pour le moment. Réessaie dans quelques minutes avec ↻.';
   }
  }
  $('galClose').onclick=()=>$('modal').hidden=true;
  $('modal').onclick=e=>{if(e.target.id==='modal')$('modal').hidden=true};
  $('galReload').onclick=()=>openGallery(galTarget,true);
  $('galSearch').oninput=drawGallery;
+ document.querySelectorAll('.galTab').forEach(t=>t.onclick=()=>{galTab=t.dataset.t;drawGallery()});
 
  refreshAll(true);
 }
