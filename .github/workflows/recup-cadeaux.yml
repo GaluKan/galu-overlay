@@ -43,5 +43,6 @@ jobs:
             echo "Rien de nouveau"
           else
             git commit -m "Cadeaux TikTok mis à jour"
+            git pull --rebase -X theirs origin main
             git push
           fi
