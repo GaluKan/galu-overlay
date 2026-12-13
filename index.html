@@ -115,11 +115,11 @@ button.wide{width:100%}
 .panel>.deco{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0}
 
 /* --- Tuiles carrées --- */
-.card.sq{display:block;padding:0!important;background:color-mix(in srgb,var(--tuile,#19b3ad) calc(var(--top,1)*100%),transparent);border:solid var(--accent);
+.card.sq{display:block;padding:0!important;background-clip:padding-box!important;background:color-mix(in srgb,var(--tuile,#19b3ad) calc(var(--top,1)*100%),transparent);border:solid var(--accent);
  box-shadow:inset 0 0 0 3px rgba(255,255,255,.75),0 0 18px var(--accent),0 6px 16px rgba(0,0,0,.45)}
 .card.sq>.ico{position:absolute;left:0;right:0;margin:auto;z-index:2}
 .lab{position:absolute;left:4%;right:4%;bottom:5%;z-index:4;text-align:center;font-family:'Lilita One',Poppins,sans-serif;font-weight:400;
- text-transform:uppercase;color:#fff;line-height:.98;letter-spacing:.01em;overflow-wrap:normal;word-break:normal;
+ text-transform:uppercase;color:var(--c1,#fff);line-height:.98;letter-spacing:.01em;overflow-wrap:normal;word-break:normal;
  text-shadow:-.06em -.06em 0 #141414,.06em -.06em 0 #141414,-.06em .06em 0 #141414,.06em .06em 0 #141414,.08em 0 0 #141414,-.08em 0 0 #141414,0 -.08em 0 #141414,0 .1em 0 #141414,0 .14em .1em rgba(0,0,0,.5)}
 .lab .l2{display:block;color:var(--c2,#ffd84d)}
 .card.nocadre{border-color:transparent!important;border-width:0!important;box-shadow:none!important}
@@ -296,12 +296,8 @@ button.wide{width:100%}
     <label>Titre affiché à l'écran (vide = pas de titre)<input id="iTitre"></label>
     <label>Thème<select id="iTheme"></select></label>
     <label>Forme des cadeaux<select id="iForme"><option value="carre">Tuiles carrées</option><option value="rect">Rectangles avec texte à côté</option></select></label>
-    <div class="row">
-     <label>Couleur des tuiles<input type="color" id="iTuile"></label>
-     <label>Couleur 2e ligne<input type="color" id="iC2"></label>
-    </div>
-    <label>Opacité du fond des tuiles<input type="range" id="iTop" min="0" max="1" step="0.05"></label>
-    <label class="chk"><input type="checkbox" id="iCadre"> Cadre autour des cadeaux</label>
+    <div class="lbl">Style de tous les cadeaux <span style="opacity:.7">(🎨 sur un cadeau pour le régler à part)</span></div>
+    <div id="gStyle" class="g-style" style="border:none;padding:0;margin:0 0 12px"></div>
     <label class="chk"><input type="checkbox" id="iPanneau"> Afficher un panneau de fond derrière les cadeaux</label>
     <label>Disposition
      <select id="iDisp">
@@ -312,10 +308,7 @@ button.wide{width:100%}
       <option value="gauche">Colonne à gauche</option>
      </select>
     </label>
-    <div class="row">
-     <label>Couleur du cadre<input type="color" id="iAccent"></label>
-     <label>Assombrir le panneau<input type="range" id="iFond" min="0" max="0.9" step="0.05"></label>
-    </div>
+    <label>Assombrir le panneau (si affiché)<input type="range" id="iFond" min="0" max="0.9" step="0.05"></label>
     <div class="lbl">Image de fond</div>
     <div class="g-imgrow" style="margin-bottom:8px"><input id="iBg" placeholder="Lien d'image, ou envoie la tienne →"><button id="bBgUp" title="Envoyer une image depuis ton PC">📁</button><button id="bBgPick" title="Mes fonds déjà envoyés">🖼</button><button id="bBgDel" title="Retirer le fond">✕</button></div>
     <input type="file" id="fBg" accept="image/*" hidden>
@@ -475,8 +468,8 @@ function render(stage,cfg,animate){
   Object.assign(wrap.style,{gap:gap+'px',width:(bc*S+gap*(bc-1)+2)+'px',alignSelf:'center',flex:'1'});
   const labs=[];
   list.forEach((g,i)=>{
-   const c=document.createElement('div');c.className='card sq';giftStyle(c,g,cfg);
-   Object.assign(c.style,{width:S+'px',height:S+'px',borderWidth:Math.max(3,S*.035)+'px',borderRadius:S*.13+'px',animationDelay:(i*0.07)+'s'});
+   const c=document.createElement('div');c.className='card sq';
+   Object.assign(c.style,{width:S+'px',height:S+'px',animationDelay:(i*0.07)+'s'});giftStyle(c,g,cfg,S);
    const txt=(g.action||'').trim(), k=txt?.74:.86;
    const ico=document.createElement('div');ico.className='ico';
    Object.assign(ico.style,{width:S*k+'px',height:S*k+'px',top:S*(txt?.04:.06)+'px',fontSize:S*k*.85+'px'});
@@ -485,6 +478,7 @@ function render(stage,cfg,animate){
    c.appendChild(ico);
    if(txt){
     const lab=document.createElement('div');lab.className='lab';
+    const rd=sv(g,cfg,'rad');lab.style.left=lab.style.right=(4+rd*34)+'%';lab.style.bottom=(5+rd*24)+'%';
     const [a,b]=txt.split('|').map(x=>x.trim());
     lab.appendChild(document.createTextNode(a||''));
     if(b){const l2=document.createElement('span');l2.className='l2';l2.textContent=b;lab.appendChild(l2)}
@@ -567,12 +561,29 @@ function render(stage,cfg,animate){
   focusTimer=setInterval(step,2500);setTimeout(step,animate?1200:300);
  }
 }
-function giftStyle(c,g,cfg){
- if(g.tuile)c.style.setProperty('--tuile',g.tuile);
- if(g.bord)c.style.setProperty('--accent',g.bord);
- if(g.c2)c.style.setProperty('--c2',g.c2);
- if(typeof g.op==='number')c.style.setProperty('--top',g.op);
- if(g.cadreOff===true||(g.cadreOff!==false&&cfg.sansCadre))c.classList.add('nocadre');
+const SKEYS={tuile:'tuile',tuile2:'tuile2',c1:'couleur1',c2:'couleur2',op:'tuileOp',bord:'accent',cstyle:'cstyle',ep:'ep',rad:'rad',glow:'glow'};
+const SDEF={tuile:'#19b3ad',tuile2:'',c1:'#ffffff',c2:'#ffd84d',op:1,bord:'#ff2d55',cstyle:'plein',ep:.035,rad:.13,glow:1};
+const sv=(g,cfg,k)=>g&&g[k]!==undefined&&g[k]!==null?g[k]:(cfg[SKEYS[k]]??SDEF[k]);
+const noFrame=(g,cfg)=>g&&g.cadreOff!==undefined&&g.cadreOff!==null?!!g.cadreOff:!!cfg.sansCadre;
+function giftStyle(c,g,cfg,S){
+ const v=k=>sv(g,cfg,k);
+ c.style.setProperty('--accent',v('bord'));c.style.setProperty('--tuile',v('tuile'));
+ c.style.setProperty('--c1',v('c1'));c.style.setProperty('--c2',v('c2'));c.style.setProperty('--top',v('op'));
+ if(noFrame(g,cfg))c.classList.add('nocadre');
+ if(!S)return;
+ const st=v('cstyle');
+ c.style.borderWidth=Math.max(1,S*v('ep'))+'px';
+ c.style.borderRadius=S*v('rad')+'px';
+ c.style.borderStyle={pointille:'dashed',double:'double'}[st]||'solid';
+ const t2=v('tuile2');
+ if(t2)c.style.backgroundImage=`linear-gradient(160deg,color-mix(in srgb,var(--tuile) calc(var(--top)*100%),transparent),color-mix(in srgb,${t2} calc(var(--top)*100%),transparent))`;
+ const custom=['cstyle','glow'].some(k=>(g&&g[k]!==undefined)||cfg[SKEYS[k]]!==undefined);
+ if((cfg.theme||'neon')==='neon'||custom){
+  const gl=v('glow');
+  c.style.boxShadow=(st==='neon'
+   ?`0 0 ${8*gl}px #fff,0 0 ${26*gl}px var(--accent),0 0 ${50*gl}px var(--accent),inset 0 0 ${18*gl}px var(--accent)`
+   :`inset 0 0 0 ${Math.max(1,S*.008)}px rgba(255,255,255,.75),0 0 ${18*gl}px var(--accent)`)+',0 6px 16px rgba(0,0,0,.45)';
+ }
 }
 function fit(stage,box,fill){
  const s=fill?Math.min(innerWidth/1920,innerHeight/1080):box.clientWidth/1920;
@@ -636,7 +647,7 @@ function initEditor(){
 
  function fillSettings(){
   $('iNom').value=cur.nom;$('iTitre').value=cur.titre;$('iDisp').value=cur.disposition;
-  $('iAccent').value=cur.accent;$('iFond').value=cur.fond;$('iAnim').checked=cur.animation;$('iFocus').checked=cur.miseEnAvant;$('iForme').value=cur.forme||'carre';$('iTuile').value=cur.tuile||'#19b3ad';$('iC2').value=cur.couleur2||'#ffd84d';$('iPanneau').checked=!!cur.panneau;$('iTop').value=cur.tuileOp??1;$('iCadre').checked=!cur.sansCadre;$('iTheme').value=cur.theme||'neon';$('iNoms').checked=!!cur.afficherNoms;
+  $('iFond').value=cur.fond;globalStyleUI();$('iAnim').checked=cur.animation;$('iFocus').checked=cur.miseEnAvant;$('iForme').value=cur.forme||'carre';$('iPanneau').checked=!!cur.panneau;$('iTheme').value=cur.theme||'neon';$('iNoms').checked=!!cur.afficherNoms;
   const fsBg=String(cur.fondImage||'').startsWith('fs:');
   $('iBg').value=fsBg?'':(cur.fondImage||'');$('iBg').placeholder=fsBg?'Ton image envoyée ✔ (✕ pour la retirer)':'Lien d\'image, ou envoie la tienne →';$('iBgMode').value=cur.fondMode||'ecran';$('iBgOp').value=cur.fondImageOp??1;
   document.documentElement.style.setProperty('--accent',cur.accent);
@@ -661,6 +672,47 @@ function initEditor(){
   });
  }
  const openSt=new WeakSet();
+ const SFIELDS=[
+  ['tuile','color','Fond'],['tuile2','color2','Dégradé'],['c1','color','Texte'],
+  ['c2','color','2e ligne'],['bord','color','Cadre'],['cstyle','select','Style du cadre'],
+  ['cadre','check','Cadre visible'],
+  ['op','range','Opacité du fond',0,1,.05],['ep','range','Épaisseur du cadre',0,.09,.005],
+  ['rad','range','Arrondi (jusqu\'au rond)',0,.5,.01],['glow','range','Lueur',0,2.5,.1]];
+ function styleUI(box,get,set,onChange){
+  box.innerHTML='';
+  for(const [k,type,label,min,max,step] of SFIELDS){
+   const lab=document.createElement('label');
+   if(type==='range')lab.className='full';
+   if(type==='check')lab.className='chk full';
+   if(type==='color2'){
+    const w=document.createElement('div');w.style.cssText='display:flex;gap:4px;align-items:center';
+    const ck=document.createElement('input');ck.type='checkbox';ck.style.cssText='width:18px;flex:none';
+    const col=document.createElement('input');col.type='color';
+    const val=get(k);ck.checked=!!val;col.value=val||'#ffffff';col.disabled=!val;
+    ck.onchange=()=>{col.disabled=!ck.checked;set(k,ck.checked?col.value:'');onChange()};
+    col.oninput=()=>{set(k,col.value);onChange()};
+    w.append(ck,col);lab.append(label,w);box.appendChild(lab);continue;
+   }
+   let inp;
+   if(type==='select'){
+    inp=document.createElement('select');
+    inp.innerHTML='<option value="plein">Plein</option><option value="pointille">Pointillé</option><option value="double">Double</option><option value="neon">Néon</option>';
+    inp.value=get(k);
+   }else{
+    inp=document.createElement('input');inp.type=type==='check'?'checkbox':type;
+    if(type==='range'){inp.min=min;inp.max=max;inp.step=step}
+    if(type==='check')inp.checked=get(k);else inp.value=get(k);
+   }
+   inp.oninput=inp.onchange=()=>{set(k,type==='check'?inp.checked:type==='range'?Number(inp.value):inp.value);onChange()};
+   if(type==='check')lab.append(inp,' '+label);else lab.append(label,inp);
+   box.appendChild(lab);
+  }
+ }
+ function globalStyleUI(){
+  styleUI($('gStyle'),k=>k==='cadre'?!cur.sansCadre:sv(null,cur,k),
+   (k,v)=>{if(k==='cadre')cur.sansCadre=!v;else cur[SKEYS[k]]=v;if(k==='bord')document.documentElement.style.setProperty('--accent',v)},
+   ()=>soon());
+ }
  function drawGifts(){
   const L=$('giftList');L.innerHTML='';
   $('nbGifts').textContent=cur.cadeaux.length;
@@ -684,27 +736,16 @@ function initEditor(){
     if(a==='down'&&i<arr.length-1)[arr[i+1],arr[i]]=[arr[i],arr[i+1]];
     drawGifts();preview(false);
    });
-   const KEYS=['tuile','bord','c2','op','cadreOff'];
+   const KEYS=[...Object.keys(SKEYS),'cadreOff'];
    const sb=d.querySelector('[data-a=style]');
    sb.classList.toggle('primary',KEYS.some(k=>g[k]!==undefined));
    if(openSt.has(g)){
     const ps=document.createElement('div');ps.className='g-style';
-    ps.innerHTML=`<label>Fond<input type="color" data-k="tuile"></label><label>Cadre<input type="color" data-k="bord"></label><label>2e ligne<input type="color" data-k="c2"></label>
-     <label class="full">Opacité du fond<input type="range" min="0" max="1" step="0.05" data-k="op"></label>
-     <label class="chk full"><input type="checkbox" data-k="cadre"> Cadre visible</label>
-     <button class="full" data-r="1">↺ Comme les autres cadeaux</button>`;
-    const eff={tuile:g.tuile||cur.tuile||'#19b3ad',bord:g.bord||cur.accent||'#ff2d55',c2:g.c2||cur.couleur2||'#ffd84d',
-     op:typeof g.op==='number'?g.op:(cur.tuileOp??1),cadre:!(g.cadreOff===true||(g.cadreOff!==false&&cur.sansCadre))};
-    ps.querySelectorAll('[data-k]').forEach(inp=>{
-     const k=inp.dataset.k;
-     if(k==='cadre')inp.checked=eff.cadre;else inp.value=eff[k];
-     inp.oninput=inp.onchange=()=>{
-      if(k==='cadre')g.cadreOff=!inp.checked;else if(k==='op')g.op=Number(inp.value);else g[k]=inp.value;
-      sb.classList.add('primary');soon();
-     };
-    });
-    ps.querySelector('[data-r]').onclick=()=>{KEYS.forEach(k=>delete g[k]);drawGifts();preview(false)};
-    d.appendChild(ps);
+    styleUI(ps,k=>k==='cadre'?!noFrame(g,cur):sv(g,cur,k),
+     (k,v)=>{if(k==='cadre')g.cadreOff=!v;else g[k]=v;sb.classList.add('primary')},()=>soon());
+    const rb=document.createElement('button');rb.className='full';rb.textContent='↺ Comme les autres cadeaux';
+    rb.onclick=()=>{KEYS.forEach(k=>delete g[k]);drawGifts();preview(false)};
+    ps.appendChild(rb);d.appendChild(ps);
    }
    L.appendChild(d);
   });
@@ -713,7 +754,7 @@ function initEditor(){
 
  /* Réglages */
  const bind=(id,key,conv)=>{$(id).oninput=$(id).onchange=e=>{const el=e.target;cur[key]=el.type==='checkbox'?el.checked:(conv?conv(el.value):el.value);if(key==='accent')document.documentElement.style.setProperty('--accent',cur.accent);soon()}};
- bind('iNom','nom');bind('iTitre','titre');bind('iDisp','disposition');bind('iAccent','accent');bind('iFond','fond',Number);bind('iAnim','animation');bind('iFocus','miseEnAvant');bind('iForme','forme');bind('iTuile','tuile');bind('iC2','couleur2');bind('iPanneau','panneau');bind('iTop','tuileOp',Number);$('iCadre').onchange=e=>{cur.sansCadre=!e.target.checked;drawGifts();soon()};
+ bind('iNom','nom');bind('iTitre','titre');bind('iDisp','disposition');bind('iFond','fond',Number);bind('iAnim','animation');bind('iFocus','miseEnAvant');bind('iForme','forme');bind('iPanneau','panneau');
  $('iTheme').innerHTML=THEME_GROUPS.map(([g,ids])=>`<optgroup label="${g}">`+ids.map(i=>`<option value="${i}">${THEMES[i][0]}</option>`).join('')+'</optgroup>').join('');
  $('iTheme').onchange=e=>{cur.theme=e.target.value;cur.accent=THEMES[cur.theme][1];fillSettings();preview(true)};$('iNoms').onchange=e=>{cur.afficherNoms=e.target.checked;drawGifts();preview(false)};bind('iBg','fondImage');bind('iBgMode','fondMode');bind('iBgOp','fondImageOp',Number);
 
