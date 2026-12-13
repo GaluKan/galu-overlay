@@ -30,6 +30,9 @@ body.display{background:transparent;overflow:hidden}
 .card.focus{transform:scale(1.07);box-shadow:0 0 42px var(--accent)}
 .anim .card{animation:pop .6s backwards}
 .anim h1{animation:pop .5s backwards}
+.bgimg{position:absolute;inset:0;background-size:cover;background-position:center;border-radius:inherit;pointer-events:none}
+.panel>h1,.panel>.cards{position:relative;z-index:1}
+.lbl{font-size:12px;color:var(--mut);margin-bottom:4px}
 @keyframes pop{from{opacity:0;transform:translateY(30px) scale(.85)}}
 .empty{color:#fff;opacity:.6;font-size:40px;margin:auto}
 
@@ -138,7 +141,14 @@ button.wide{width:100%}
     </label>
     <div class="row">
      <label>Couleur<input type="color" id="iAccent"></label>
-     <label>Opacité du fond<input type="range" id="iFond" min="0" max="0.9" step="0.05"></label>
+     <label>Assombrir le panneau<input type="range" id="iFond" min="0" max="0.9" step="0.05"></label>
+    </div>
+    <div class="lbl">Image de fond</div>
+    <div class="g-imgrow" style="margin-bottom:8px"><input id="iBg" placeholder="Lien d'image, ou envoie la tienne →"><button id="bBgUp" title="Envoyer une image depuis ton PC">📁</button><button id="bBgPick" title="Mes fonds déjà envoyés">🖼</button><button id="bBgDel" title="Retirer le fond">✕</button></div>
+    <input type="file" id="fBg" accept="image/*" hidden>
+    <div class="row">
+     <label>Fond sur<select id="iBgMode"><option value="ecran">Tout l'écran</option><option value="panneau">Derrière les cadeaux</option></select></label>
+     <label>Opacité de l'image<input type="range" id="iBgOp" min="0.1" max="1" step="0.05"></label>
     </div>
     <label class="chk"><input type="checkbox" id="iAnim"> Animation d'apparition</label>
     <label class="chk"><input type="checkbox" id="iFocus"> Mise en avant tournante</label>
@@ -172,7 +182,7 @@ button.wide{width:100%}
 <div id="modal" hidden>
  <div class="box">
   <div class="top"><b>🖼 Images des cadeaux</b><button id="galReload">↻</button><button id="galClose">✕</button></div>
-  <div class="row" style="margin:0"><button class="galTab on" data-t="mine" id="tabMine">⭐ Mes cadeaux</button><button class="galTab" data-t="fr" id="tabFr" hidden>🇫🇷 France</button><button class="galTab" data-t="all" id="tabAll">Tous</button></div>
+  <div class="row" id="galTabs" style="margin:0"><button class="galTab on" data-t="mine" id="tabMine">⭐ Mes cadeaux</button><button class="galTab" data-t="fr" id="tabFr" hidden>🇫🇷 France</button><button class="galTab" data-t="all" id="tabAll">Tous</button></div>
   <input id="galSearch" placeholder="Rechercher (rose, lion…)">
   <div id="galMsg"></div>
   <div id="galGrid"></div>
@@ -212,6 +222,17 @@ function render(stage,cfg,animate){
  const pad=24, p=document.createElement('div');
  p.className='panel'+(cfg.animation&&animate?' anim':'');
  Object.assign(p.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px',background:`rgba(0,0,0,${cfg.fond})`});
+ if(cfg.fondImage){
+  const bg=document.createElement('div');bg.className='bgimg';
+  bg.style.backgroundImage=`url("${String(cfg.fondImage).replace(/"/g,'%22')}")`;
+  bg.style.opacity=cfg.fondImageOp??1;
+  if((cfg.fondMode||'ecran')==='ecran')stage.appendChild(bg);
+  else{
+   p.style.background='none';
+   const tint=document.createElement('div');tint.className='bgimg';tint.style.background=`rgba(0,0,0,${cfg.fond})`;
+   p.append(bg,tint);
+  }
+ }
  let titleH=0;
  if(cfg.titre){
   const fs=h<400?34:Math.min(64,w/11), t=document.createElement('h1');
@@ -320,6 +341,7 @@ function initEditor(){
  function fillSettings(){
   $('iNom').value=cur.nom;$('iTitre').value=cur.titre;$('iDisp').value=cur.disposition;
   $('iAccent').value=cur.accent;$('iFond').value=cur.fond;$('iAnim').checked=cur.animation;$('iFocus').checked=cur.miseEnAvant;
+  $('iBg').value=cur.fondImage||'';$('iBgMode').value=cur.fondMode||'ecran';$('iBgOp').value=cur.fondImageOp??1;
   document.documentElement.style.setProperty('--accent',cur.accent);
  }
  function drawSaved(){
@@ -369,7 +391,7 @@ function initEditor(){
 
  /* Réglages */
  const bind=(id,key,conv)=>{$(id).oninput=$(id).onchange=e=>{const el=e.target;cur[key]=el.type==='checkbox'?el.checked:(conv?conv(el.value):el.value);if(key==='accent')document.documentElement.style.setProperty('--accent',cur.accent);soon()}};
- bind('iNom','nom');bind('iTitre','titre');bind('iDisp','disposition');bind('iAccent','accent');bind('iFond','fond',Number);bind('iAnim','animation');bind('iFocus','miseEnAvant');
+ bind('iNom','nom');bind('iTitre','titre');bind('iDisp','disposition');bind('iAccent','accent');bind('iFond','fond',Number);bind('iAnim','animation');bind('iFocus','miseEnAvant');bind('iBg','fondImage');bind('iBgMode','fondMode');bind('iBgOp','fondImageOp',Number);
 
  $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''});drawGifts();preview(false);const ins=$('giftList').querySelectorAll('.g-nom');ins[ins.length-1].focus()};
  $('bSave').onclick=async()=>{
@@ -481,6 +503,55 @@ function initEditor(){
  $('ghOut').onclick=()=>{tok='';try{localStorage.removeItem(GH_KEY)}catch(e){};ghUi();toast('Déconnecté')};
  $('ghSync').onclick=ghSync;
  ghUi();if(tok)ghSync();
+
+ /* ----- Image de fond ----- */
+ const slugify=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'fond';
+ const setBg=url=>{cur.fondImage=url;$('iBg').value=url;preview(false)};
+ $('bBgDel').onclick=()=>{setBg('');toast('Fond retiré')};
+ $('bBgUp').onclick=()=>{
+  if(!tok){toast('Connecte GitHub pour envoyer tes images (ou colle un lien)');return}
+  $('fBg').click();
+ };
+ async function compress(file){
+  if(/gif|svg/.test(file.type))return {blob:file,ext:file.type.includes('svg')?'svg':'gif'};
+  const img=await createImageBitmap(file);
+  const k=Math.min(1,1920/img.width,1080/img.height);
+  const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  const blob=await new Promise(r=>c.toBlob(r,'image/webp',0.86));
+  return {blob,ext:'webp'};
+ }
+ $('fBg').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  if(file.size>25e6){toast('Image trop lourde (25 Mo max)');return}
+  toast('Envoi de l\'image…');
+  try{
+   const {blob,ext}=await compress(file);
+   const buf=new Uint8Array(await blob.arrayBuffer());let bin='';
+   for(let i=0;i<buf.length;i+=0x8000)bin+=String.fromCharCode.apply(null,buf.subarray(i,i+0x8000));
+   const name=slugify(file.name.replace(/\.[^.]+$/,''))+'-'+Math.random().toString(36).slice(2,6)+'.'+ext;
+   const res=await gh('/contents/fonds/'+name,{method:'PUT',body:JSON.stringify({message:'Fond « '+file.name+' »',content:btoa(bin)})});
+   setBg(res.content.download_url);toast('Fond ajouté ✔');
+  }catch(err){toast('Envoi impossible : '+err.message)}
+ };
+ $('bBgPick').onclick=async()=>{
+  $('modal').hidden=false;$('galTabs').hidden=true;$('galSearch').hidden=true;
+  $('galMsg').textContent='Chargement…';$('galGrid').innerHTML='';
+  try{
+   let list;
+   if(tok)list=await gh('/contents/fonds');
+   else{const r=await fetch('https://api.github.com/repos/'+repoFull()+'/contents/fonds');list=r.ok?await r.json():null}
+   const imgs=(list||[]).filter(f=>f.type==='file'&&/\.(png|jpe?g|webp|gif|svg)$/i.test(f.name));
+   $('galMsg').textContent=imgs.length?'Choisis un fond :':'Aucun fond envoyé pour l\'instant : utilise le bouton 📁.';
+   imgs.forEach(f=>{
+    const d=document.createElement('div');d.className='gal';
+    const im=document.createElement('img');im.src=f.download_url;im.alt='';im.loading='lazy';im.style.width='100%';im.style.objectFit='cover';
+    d.append(im,document.createTextNode(f.name.replace(/-[a-z0-9]{4}\.[^.]+$/,'')));
+    d.onclick=()=>{setBg(f.download_url);$('modal').hidden=true;toast('Fond appliqué ✔')};
+    $('galGrid').appendChild(d);
+   });
+  }catch(err){$('galMsg').textContent='Impossible de lire tes fonds ('+err.message+').'}
+ };
  $('linkOut').onclick=e=>e.target.select();
 
  /* Export / import */
@@ -552,7 +623,7 @@ function initEditor(){
   }else found.slice(0,300).forEach(x=>G.appendChild(tile(x)));
  }
  async function openGallery(g,force){
-  galTarget=g;$('modal').hidden=false;$('galMsg').textContent='Chargement…';$('galGrid').innerHTML='';
+  galTarget=g;$('modal').hidden=false;$('galTabs').hidden=false;$('galSearch').hidden=false;$('galMsg').textContent='Chargement…';$('galGrid').innerHTML='';
   try{
    await loadGallery(force);
    if(galTab==='mine'&&!galMine.length)galTab='all';
