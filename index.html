@@ -93,6 +93,12 @@ button.wide{width:100%}
 .galTab.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .galH{grid-column:1/-1;font-weight:800;color:#fff;font-size:13px;margin-top:6px;border-bottom:1px solid var(--line);padding-bottom:4px}
 #galMsg{font-size:13px;color:var(--mut);line-height:1.5}
+#acPic{width:40px;height:40px;border-radius:50%}
+.who{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.who b{display:block;font-size:14px;color:#fff}.who small{color:var(--mut);font-size:12px}
+.gal{position:relative}
+.fav{position:absolute;top:4px;right:4px;padding:2px 6px!important;font-size:13px!important;background:rgba(0,0,0,.5)!important;border:none!important;border-radius:20px!important}
+.gal .del{position:absolute;top:4px;left:4px;padding:2px 7px!important;font-size:12px!important;background:rgba(0,0,0,.6)!important;border:none!important;border-radius:20px!important}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:#fff;color:#111;font-weight:700;padding:10px 18px;border-radius:30px;transition:transform .3s;z-index:9;font-size:14px}
 #toast.show{transform:translateX(-50%) translateY(0)}
 @media (max-width:900px){
@@ -256,16 +262,17 @@ button.wide{width:100%}
    </section>
 
    <section>
-    <h2>☁️ GitHub <span id="ghState">non connecté</span></h2>
-    <div id="ghOff">
-     <label>Clé d'accès GitHub (token)<input id="ghTok" type="password" placeholder="github_pat_…" autocomplete="off"></label>
-     <button id="ghCon" class="wide">Connecter</button>
-     <p class="hint" style="margin-top:8px">Une fois connecté, tes overlays sont enregistrés dans ton dépôt : tu les retrouves sur n'importe quel PC et Live Studio se met à jour tout seul. La clé reste uniquement dans ce navigateur.</p>
+    <h2>👤 Mon compte <span id="acState"></span></h2>
+    <div id="acOff" hidden>
+     <button id="acIn" class="wide primary">Se connecter avec Google</button>
+     <p class="hint" style="margin-top:8px">Connecte-toi pour retrouver tes overlays sur n'importe quel PC et avoir un lien Live Studio qui se met à jour tout seul. Chacun ne voit et ne modifie que ses propres overlays.</p>
     </div>
-    <div id="ghOn" hidden>
-     <p class="hint" style="margin-bottom:8px">Overlays enregistrés dans <b id="ghRepo"></b>.</p>
-     <div class="row"><button id="ghSync">↻ Synchroniser</button><button id="ghOut">Déconnecter</button></div>
+    <div id="acOn" hidden>
+     <div class="who"><img id="acPic" alt=""><div><b id="acName"></b><small id="acMail"></small></div></div>
+     <button id="acImport" class="wide" hidden style="margin-bottom:8px"></button>
+     <button id="acOut" class="wide">Se déconnecter</button>
     </div>
+    <p id="acNone" class="hint" hidden>Les comptes ne sont pas encore activés sur ce site : tes overlays restent enregistrés sur ce PC.</p>
    </section>
 
    <section>
@@ -311,12 +318,11 @@ button.wide{width:100%}
     <button id="bLink">🔗 Copier le lien Live Studio</button>
     <button id="bOpen">↗ Plein écran</button>
     <button id="bReplay">▶ Rejouer l'anim</button>
-    <button id="bLive">📡 Envoyer au live</button>
    </div>
-   <label class="chk" style="margin:0"><input type="checkbox" id="iAuto"> Envoi automatique au live à chaque modification</label>
+   <label class="chk" style="margin:0"><input type="checkbox" id="iAuto"> Live en direct : chaque modification est enregistrée et apparaît tout de suite dans Live Studio</label>
    <div id="pv"><div class="stage" id="pvStage"></div></div>
    <input id="linkOut" readonly placeholder="Le lien pour TikTok Live Studio apparaîtra ici">
-   <p class="hint">Dans TikTok Live Studio : ajoute une source <b>Lien / Navigateur</b>, colle le lien et règle-la en 1920×1080. Ce lien est <b>fixe</b> : colle-le une seule fois, il suit ton overlay. « Envoyer au live » = changement instantané · « Sauvegarder » = enregistré sur GitHub (repris par le live en ~1 min).</p>
+   <p class="hint">Dans TikTok Live Studio : ajoute une source <b>Lien / Navigateur</b>, colle le lien et règle-la en 1920×1080. Connecté à ton compte, ce lien est <b>fixe</b> : colle-le une seule fois, et chaque sauvegarde apparaît aussitôt dans ton live. Ne montre jamais ce lien à l'écran.</p>
   </div>
  </main>
 </div>
@@ -326,7 +332,7 @@ button.wide{width:100%}
 <div id="modal" hidden>
  <div class="box">
   <div class="top"><b>🖼 Images des cadeaux</b><button id="galReload">↻</button><button id="galClose">✕</button></div>
-  <div class="row" id="galTabs" style="margin:0"><button class="galTab on" data-t="mine" id="tabMine">⭐ Mes cadeaux</button><button class="galTab" data-t="fr" id="tabFr" hidden>🇫🇷 France</button><button class="galTab" data-t="all" id="tabAll">Tous</button></div>
+  <div class="row" id="galTabs" style="margin:0"><button class="galTab" data-t="fav" id="tabFav" hidden>❤ Favoris</button><button class="galTab on" data-t="mine" id="tabMine">⭐ Sélection</button><button class="galTab" data-t="fr" id="tabFr" hidden>🇫🇷 France</button><button class="galTab" data-t="all" id="tabAll">Tous</button></div>
   <input id="galSearch" placeholder="Rechercher (rose, lion…)">
   <div id="galMsg"></div>
   <div id="galGrid"></div>
@@ -344,7 +350,29 @@ const THEMES={
  tcg:['Cartes à collectionner','#3fa9ff'],superette:['Supérette','#e5242a'],ville:['Ville la nuit','#ff2fa0'],farwest:['Far West','#b3261e'],
  survie:['Survie','#f2c100'],horreur:['Horreur','#8b0000'],arcade:['Arcade rétro','#00e5ff']};
 const THEME_GROUPS=[['Neutres',['neon','verre','sombre','clair','pastel','fete','noel','halloween']],['Ambiances de jeux',['tcg','superette','ville','farwest','survie','horreur','arcade']]];
-const topicOf=id=>'galu-overlay-'+id;
+/* ===== Comptes (Firebase) : colle ici la configuration de ton projet ===== */
+const FIREBASE_CONFIG=null;
+/* ========================================================================== */
+let FB=null;
+async function loadFB(withAuth){
+ if(!FIREBASE_CONFIG)return null;
+ if(FB&&(!withAuth||FB.A))return FB;
+ const base='https://www.gstatic.com/firebasejs/10.12.2/';
+ const app=await import(base+'firebase-app.js'), F=await import(base+'firebase-firestore.js');
+ if(!FB){const a=app.initializeApp(FIREBASE_CONFIG);FB={app:a,F,db:F.getFirestore(a)}}
+ if(withAuth&&!FB.A){FB.A=await import(base+'firebase-auth.js');FB.auth=FB.A.getAuth(FB.app)}
+ return FB;
+}
+const fondCache={};
+async function resolveFond(c){
+ if(!c||!c.fondImage||!String(c.fondImage).startsWith('fs:'))return c;
+ const id=c.fondImage.slice(3);
+ if(!(id in fondCache)){
+  try{const fb=await loadFB(false);const d=await fb.F.getDoc(fb.F.doc(fb.db,'fonds',id));fondCache[id]=d.exists()?d.data().data:''}
+  catch(e){fondCache[id]=''}
+ }
+ return {...c,fondImage:fondCache[id]};
+}
 const clone=o=>JSON.parse(JSON.stringify(o));
 const defaut=()=>({id:uid(),nom:'Cadeaux jeux',titre:'Les cadeaux du live',disposition:'grille',afficherNoms:false,accent:'#ff2d55',fond:0.55,animation:true,miseEnAvant:true,cadeaux:[
  {icone:'🌹',nom:'Rose',action:'Merci + shout-out',image:''},
@@ -478,64 +506,64 @@ function fit(stage,box,fill){
 }
 
 /* ---------- Mode affichage (Live Studio) ---------- */
-const m=location.hash.match(/^#o=(.+)$/), mid=location.hash.match(/^#id=([\w-]+)/);
-if(mid){
+const m=location.hash.match(/^#o=(.+)$/), mid=location.hash.match(/^#id=([\w-]+)/), mf=location.hash.match(/^#f=([\w-]+)/);
+function displayStage(){
  document.body.classList.add('display');
  document.getElementById('editor').hidden=true;
  const st=document.getElementById('dispStage');st.hidden=false;
  const f=()=>fit(st,null,true);f();addEventListener('resize',f);
  addEventListener('hashchange',()=>location.reload());
- const id=mid[1];let curMaj=-1,curStr='';
- const apply=c=>{
-  if(!c||!Array.isArray(c.cadeaux))return;
-  const mj=c.maj||0;if(mj<curMaj)return;curMaj=mj;
-  const s=JSON.stringify({...c,maj:0});if(s===curStr)return;curStr=s;
-  render(st,c,true);
- };
- // 1) Version enregistrée sur GitHub (vérifiée toutes les 30 s)
- const poll=()=>fetch('overlays/'+id+'.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(apply).catch(()=>{});
+ return st;
+}
+if(mf){
+ const st=displayStage();
+ (async()=>{
+  const fb=await loadFB(false).catch(()=>null);if(!fb)return;
+  fb.F.onSnapshot(fb.F.doc(fb.db,'overlays',mf[1]),async snap=>{
+   if(!snap.exists())return;
+   render(st,await resolveFond(snap.data()),true);
+  },()=>{});
+ })();
+}else if(mid){
+ // Ancien lien (overlay enregistré dans le dépôt GitHub)
+ const st=displayStage();let curStr='';
+ const poll=()=>fetch('overlays/'+mid[1]+'.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null)
+  .then(c=>{if(!c)return;const s=JSON.stringify({...c,maj:0});if(s!==curStr){curStr=s;render(st,c,true)}}).catch(()=>{});
  poll();setInterval(poll,30000);
- // 2) Envois instantanés depuis l'éditeur
- const listen=()=>{
-  const es=new EventSource('https://ntfy.sh/'+topicOf(id)+'/sse?since=12h');
-  es.onmessage=async e=>{
-   try{
-    const d=JSON.parse(e.data);if(d.event&&d.event!=='message')return;
-    let txt=d.message;
-    if(d.attachment&&d.attachment.url)txt=await (await fetch(d.attachment.url)).text();
-    apply(JSON.parse(txt));
-   }catch(err){}
-  };
-  es.onerror=()=>{if(es.readyState===2)setTimeout(listen,5000)};
- };
- listen();
 }else if(m){
- document.body.classList.add('display');
- document.getElementById('editor').hidden=true;
- const st=document.getElementById('dispStage');st.hidden=false;
+ const st=displayStage();
  let cfg;try{cfg=dec(m[1])}catch(e){cfg={...defaut(),titre:'Lien invalide',cadeaux:[]}}
- render(st,cfg,true);
- const f=()=>fit(st,null,true);f();addEventListener('resize',f);
- addEventListener('hashchange',()=>location.reload());
+ resolveFond(cfg).then(c=>render(st,c,true));
 }else initEditor();
 
 /* ---------- Éditeur ---------- */
 function initEditor(){
  const $=id=>document.getElementById(id);
  const pv=$('pv'), st=$('pvStage');
- let saved=loadAll();
+ let localSaved=loadAll(), saved=localSaved;
  let cur=clone(saved.find(o=>o.id===getLast())||saved[0]||defaut());
+ let fb=null, user=null, unsubList=null, favs=new Set();
+ const cloud=()=>!!user;
  let t=null;
 
  const toast=msg=>{const e=$('toast');e.textContent=msg;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1800)};
- const preview=anim=>{render(st,cur,anim);fit(st,pv);autoLive()};
+ const viewCfg=()=>{
+  if(cur.fondImage&&String(cur.fondImage).startsWith('fs:')){
+   const id=cur.fondImage.slice(3);
+   if(id in fondCache)return {...cur,fondImage:fondCache[id]};
+   resolveFond(cur).then(()=>preview(false));return {...cur,fondImage:''};
+  }
+  return cur;
+ };
+ const preview=anim=>{render(st,viewCfg(),anim);fit(st,pv);autoLive()};
  const soon=()=>{clearTimeout(t);t=setTimeout(()=>preview(false),120)};
  new ResizeObserver(()=>fit(st,pv)).observe(pv);
 
  function fillSettings(){
   $('iNom').value=cur.nom;$('iTitre').value=cur.titre;$('iDisp').value=cur.disposition;
   $('iAccent').value=cur.accent;$('iFond').value=cur.fond;$('iAnim').checked=cur.animation;$('iFocus').checked=cur.miseEnAvant;$('iTheme').value=cur.theme||'neon';$('iNoms').checked=!!cur.afficherNoms;
-  $('iBg').value=cur.fondImage||'';$('iBgMode').value=cur.fondMode||'ecran';$('iBgOp').value=cur.fondImageOp??1;
+  const fsBg=String(cur.fondImage||'').startsWith('fs:');
+  $('iBg').value=fsBg?'':(cur.fondImage||'');$('iBg').placeholder=fsBg?'Ton image envoyée ✔ (✕ pour la retirer)':'Lien d\'image, ou envoie la tienne →';$('iBgMode').value=cur.fondMode||'ecran';$('iBgOp').value=cur.fondImageOp??1;
   document.documentElement.style.setProperty('--accent',cur.accent);
  }
  function drawSaved(){
@@ -551,8 +579,8 @@ function initEditor(){
    d.querySelector('button').onclick=e=>{
     e.stopPropagation();
     if(!confirm('Supprimer « '+(o.nom||'Sans nom')+' » ?'))return;
-    saved=saved.filter(x=>x.id!==o.id);saveAll(saved);drawSaved();toast('Supprimé');
-    if(tok)ghDel(o).catch(()=>toast('Supprimé ici, mais pas sur GitHub'));
+    if(cloud()){fb.F.deleteDoc(fb.F.doc(fb.db,'overlays',o.id)).then(()=>toast('Supprimé')).catch(err=>toast('Suppression impossible ('+err.code+')'));return}
+    localSaved=localSaved.filter(x=>x.id!==o.id);saved=localSaved;saveAll(localSaved);drawSaved();toast('Supprimé');
    };
    L.appendChild(d);
   });
@@ -591,168 +619,144 @@ function initEditor(){
  $('iTheme').onchange=e=>{cur.theme=e.target.value;cur.accent=THEMES[cur.theme][1];fillSettings();preview(true)};$('iNoms').onchange=e=>{cur.afficherNoms=e.target.checked;drawGifts();preview(false)};bind('iBg','fondImage');bind('iBgMode','fondMode');bind('iBgOp','fondImageOp',Number);
 
  $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''});drawGifts();preview(false);const ins=$('giftList').querySelectorAll('.g-nom');ins[ins.length-1].focus()};
+ async function saveCloud(silent){
+  const {F,db}=fb;
+  if(!saved.some(o=>o.id===cur.id))cur.id=F.doc(F.collection(db,'overlays')).id;
+  const data=clone(cur);delete data.id;data.owner=user.uid;data.maj=Date.now();
+  await F.setDoc(F.doc(db,'overlays',cur.id),data);
+  setLast(cur.id);
+  if(!silent)toast('Enregistré ✔ Le live est à jour');
+ }
  $('bSave').onclick=async()=>{
   if(!cur.nom.trim()){toast('Donne un nom à ton overlay');$('iNom').focus();return}
-  const i=saved.findIndex(o=>o.id===cur.id), copy=clone(cur);copy.maj=Date.now();
-  if(i>=0)saved[i]=copy;else saved.unshift(copy);
-  saveAll(saved);setLast(cur.id);drawSaved();
-  sendLive(copy,true);
-  if(!tok){toast((i>=0?'Overlay mis à jour':'Overlay sauvegardé')+' ✔ (sur ce PC)');return}
-  toast('Enregistrement sur GitHub…');
-  try{await ghPut(copy);toast('Enregistré sur GitHub ✔')}
-  catch(e){toast('Sauvé sur ce PC, mais GitHub a refusé ('+e.message+')')}
+  if(cloud()){try{await saveCloud()}catch(e){toast('Enregistrement impossible ('+(e.code||e.message)+')')}return}
+  const i=localSaved.findIndex(o=>o.id===cur.id), copy=clone(cur);copy.maj=Date.now();
+  if(i>=0)localSaved[i]=copy;else localSaved.unshift(copy);
+  saved=localSaved;saveAll(localSaved);setLast(cur.id);drawSaved();
+  toast((i>=0?'Overlay mis à jour':'Overlay sauvegardé')+' ✔ (sur ce PC)');
  };
  $('bNew').onclick=()=>{cur={...defaut(),nom:'Nouvel overlay',titre:'',cadeaux:[]};refreshAll(false);$('iNom').select()};
  $('bDup').onclick=()=>{cur=clone(cur);cur.id=uid();cur.nom+=' (copie)';refreshAll(false);toast('Copie créée : pense à sauvegarder')};
- const link=()=>location.href.split('#')[0]+'#id='+cur.id;
+ const link=()=>{
+  const base=location.href.split('#')[0];
+  return cloud()&&saved.some(o=>o.id===cur.id)?base+'#f='+cur.id:base+'#o='+enc({...cur,id:undefined,maj:undefined});
+ };
  $('bLink').onclick=async()=>{
-  if(!saved.some(o=>o.id===cur.id))toast('Pense à sauvegarder cet overlay');
+  if(!cloud())toast('Lien figé : connecte-toi pour un lien qui se met à jour');
+  else if(!saved.some(o=>o.id===cur.id)){toast('Sauvegarde d\'abord cet overlay');return}
   const l=link();$('linkOut').value=l;
-  try{await navigator.clipboard.writeText(l);toast('Lien copié ✔')}catch(e){$('linkOut').select();toast('Copie le lien ci-dessous')}
+  try{await navigator.clipboard.writeText(l);if(cloud())toast('Lien copié ✔')}catch(e){$('linkOut').select();toast('Copie le lien ci-dessous')}
  };
  $('bOpen').onclick=()=>window.open(link(),'_blank');
  $('bReplay').onclick=()=>preview(true);
 
- /* ----- Envoi instantané au live ----- */
- const lastSent={};
- async function sendLive(o,quiet){
-  o=o||{...clone(cur),maj:Date.now()};
-  const key=JSON.stringify({...o,maj:0});
-  if(quiet&&lastSent[o.id]===key)return;
-  try{
-   const r=await fetch('https://ntfy.sh/'+topicOf(o.id),{method:'POST',body:JSON.stringify(o)});
-   if(!r.ok)throw new Error(r.status);
-   lastSent[o.id]=key;
-   if(!quiet)toast('Envoyé au live ✔');
-  }catch(e){if(!quiet)toast('Envoi au live impossible ('+e.message+')')}
- }
+ /* ----- Live en direct (sauvegarde automatique) ----- */
+ const norm=o=>{const c=clone(o);delete c.maj;delete c.id;delete c.owner;return JSON.stringify(c)};
  let autoT=null;
- function autoLive(){if(!$('iAuto').checked)return;clearTimeout(autoT);autoT=setTimeout(()=>sendLive(null,true),1200)}
- $('bLive').onclick=()=>sendLive();
+ function autoLive(){
+  if(!cloud()||!$('iAuto').checked)return;
+  const sv=saved.find(o=>o.id===cur.id);if(!sv||norm(sv)===norm(cur))return;
+  clearTimeout(autoT);autoT=setTimeout(()=>saveCloud(true).catch(()=>{}),1200);
+ }
  try{$('iAuto').checked=localStorage.getItem('galu-auto')==='1'}catch(e){}
- $('iAuto').onchange=e=>{try{localStorage.setItem('galu-auto',e.target.checked?'1':'0')}catch(err){};if(e.target.checked)sendLive(null,true)};
+ $('iAuto').onchange=e=>{try{localStorage.setItem('galu-auto',e.target.checked?'1':'0')}catch(err){};autoLive()};
 
- /* ----- Enregistrement dans le dépôt GitHub ----- */
- const GH_KEY='galu-gh-token', shas={};
- let tok='';try{tok=localStorage.getItem(GH_KEY)||''}catch(e){}
- const repoFull=()=>{const r=repoInfo();return r?r.owner+'/'+r.repo:'GaluKan/galu-overlay'};
- const b64e=x=>{const b=new TextEncoder().encode(x);let y='';b.forEach(c=>y+=String.fromCharCode(c));return btoa(y)};
- const b64d=x=>new TextDecoder().decode(Uint8Array.from(atob(x.replace(/\n/g,'')),c=>c.charCodeAt(0)));
- async function gh(path,opt={}){
-  const r=await fetch('https://api.github.com/repos/'+repoFull()+path,{...opt,cache:'no-store',
-   headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github+json',...(opt.body?{'Content-Type':'application/json'}:{})}});
-  if(r.status===404)return null;
-  if(r.status===401)throw new Error('clé refusée ou expirée');
-  if(r.status===403){
-   let msg='';try{msg=(await r.json()).message||''}catch(e){}
-   if(/personal access token|not accessible/i.test(msg))throw new Error('ta clé n\'a pas le droit d\'écrire : sur GitHub, mets « Contents » sur « Read and write » pour galu-overlay');
-   if(/rate limit/i.test(msg))throw new Error('trop de demandes, réessaie dans quelques minutes');
-   throw new Error('accès refusé ('+msg+')');
+ /* ----- Compte ----- */
+ function acUi(){
+  $('acNone').hidden=!!FIREBASE_CONFIG;$('acOff').hidden=!FIREBASE_CONFIG||!!user;$('acOn').hidden=!user;
+  $('acState').textContent=user?'connecté ✔':(FIREBASE_CONFIG?'non connecté':'');
+  if(user){
+   $('acName').textContent=user.displayName||'';$('acMail').textContent=user.email||'';
+   $('acPic').src=user.photoURL||'';$('acPic').hidden=!user.photoURL;
+   const n=localSaved.filter(o=>!o.importe).length;
+   $('acImport').hidden=!n;$('acImport').textContent='⬆ Importer '+n+' overlay'+(n>1?'s':'')+' de ce PC';
   }
-  if(!r.ok)throw new Error('erreur '+r.status);
-  return r.status===204?{}:r.json();
+  $('iAuto').disabled=!user;
  }
- async function ghPut(o,retry){
-  const path='/contents/overlays/'+o.id+'.json';
-  if(!shas[o.id]){const ex=await gh(path);if(ex)shas[o.id]=ex.sha}
-  try{
-   const res=await gh(path,{method:'PUT',body:JSON.stringify({message:'Overlay « '+(o.nom||'Sans nom')+' »',content:b64e(JSON.stringify(o,null,1)),sha:shas[o.id]})});
-   shas[o.id]=res.content.sha;
-  }catch(e){if(retry)throw e;delete shas[o.id];return ghPut(o,true)}
+ async function initAccount(){
+  acUi();if(!FIREBASE_CONFIG)return;
+  try{fb=await loadFB(true)}catch(e){toast('Comptes indisponibles pour le moment');return}
+  const {A,F,auth,db}=fb;
+  A.onAuthStateChanged(auth,async u=>{
+   user=u;if(unsubList){unsubList();unsubList=null}
+   if(u){
+    unsubList=F.onSnapshot(F.query(F.collection(db,'overlays'),F.where('owner','==',u.uid)),snap=>{
+     saved=snap.docs.map(d=>{const o={...d.data(),id:d.id};delete o.owner;return o}).sort((a,b)=>(b.maj||0)-(a.maj||0));
+     if(!saved.some(o=>o.id===cur.id)&&saved.length&&getLast()&&saved.some(o=>o.id===getLast())){cur=clone(saved.find(o=>o.id===getLast()));refreshAll(false)}
+     drawSaved();
+    },err=>toast('Lecture impossible ('+err.code+')'));
+    try{const d=await F.getDoc(F.doc(db,'users',u.uid));favs=new Set((d.exists()&&d.data().favoris)||[])}catch(e){}
+   }else{saved=localSaved;favs=new Set();drawSaved()}
+   acUi();
+  });
  }
- async function ghDel(o){
-  const path='/contents/overlays/'+o.id+'.json';
-  if(!shas[o.id]){const ex=await gh(path);if(!ex)return;shas[o.id]=ex.sha}
-  await gh(path,{method:'DELETE',body:JSON.stringify({message:'Supprime « '+(o.nom||'Sans nom')+' »',sha:shas[o.id]})});
-  delete shas[o.id];
- }
- async function ghSync(){
-  $('ghState').textContent='synchro…';
-  try{
-   const list=await gh('/contents/overlays');
-   const files=(list||[]).filter(f=>f.type==='file'&&f.name.endsWith('.json'));
-   const remote=(await Promise.all(files.map(async f=>{
-    const d=await gh('/contents/overlays/'+f.name);if(!d)return null;
-    shas[f.name.replace(/\.json$/,'')]=d.sha;
-    try{return JSON.parse(b64d(d.content))}catch(e){return null}
-   }))).filter(Boolean);
-   let down=0,up=0;
-   for(const r of remote){
-    const i=saved.findIndex(o=>o.id===r.id);
-    if(i<0){saved.push(r);down++}else if((r.maj||0)>(saved[i].maj||0)){saved[i]=r;down++}
-   }
-   for(const o of saved)if(!remote.some(r=>r.id===o.id)){await ghPut(o);up++}
-   saveAll(saved);drawSaved();ghUi();
-   if(down||up)toast('Synchronisé ✔ ('+down+' récupéré'+(down>1?'s':'')+', '+up+' envoyé'+(up>1?'s':'')+')');
-  }catch(e){$('ghState').textContent='erreur';toast('GitHub : '+e.message)}
- }
- function ghUi(){
-  $('ghOff').hidden=!!tok;$('ghOn').hidden=!tok;
-  $('ghState').textContent=tok?'connecté ✔':'non connecté';
-  $('ghRepo').textContent=repoFull();
- }
- $('ghCon').onclick=async()=>{
-  const v=$('ghTok').value.trim();if(!v){toast('Colle ta clé GitHub');return}
-  tok=v;$('ghState').textContent='vérification…';
-  try{
-   const r=await gh('');
-   if(!r)throw new Error('dépôt introuvable');
-   if(r.permissions&&!r.permissions.push)throw new Error('la clé ne peut pas écrire');
-   try{localStorage.setItem(GH_KEY,tok)}catch(e){}
-   $('ghTok').value='';ghUi();toast('Connecté à GitHub ✔');ghSync();
-  }catch(e){tok='';ghUi();toast('Connexion impossible : '+e.message)}
+ $('acIn').onclick=()=>fb&&fb.A.signInWithPopup(fb.auth,new fb.A.GoogleAuthProvider()).catch(e=>{if(e.code!=='auth/popup-closed-by-user')toast('Connexion impossible ('+e.code+')')});
+ $('acOut').onclick=()=>fb&&fb.A.signOut(fb.auth).then(()=>toast('Déconnecté'));
+ $('acImport').onclick=async()=>{
+  const todo=localSaved.filter(o=>!o.importe);let nb=0;
+  for(const o of todo){
+   try{
+    const id=fb.F.doc(fb.F.collection(fb.db,'overlays')).id, data=clone(o);delete data.id;delete data.importe;
+    data.owner=user.uid;data.maj=Date.now();await fb.F.setDoc(fb.F.doc(fb.db,'overlays',id),data);
+    o.importe=true;nb++;
+   }catch(e){}
+  }
+  saveAll(localSaved);acUi();toast(nb+' overlay'+(nb>1?'s':'')+' importé'+(nb>1?'s':'')+' ✔');
  };
- $('ghOut').onclick=()=>{tok='';try{localStorage.removeItem(GH_KEY)}catch(e){};ghUi();toast('Déconnecté')};
- $('ghSync').onclick=ghSync;
- ghUi();if(tok)ghSync();
+ initAccount();
 
  /* ----- Image de fond ----- */
  const slugify=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'fond';
  const setBg=url=>{cur.fondImage=url;$('iBg').value=url;preview(false)};
  $('bBgDel').onclick=()=>{setBg('');toast('Fond retiré')};
  $('bBgUp').onclick=()=>{
-  if(!tok){toast('Connecte GitHub pour envoyer tes images (ou colle un lien)');return}
+  if(!cloud()){toast('Connecte-toi pour envoyer tes images (ou colle un lien)');return}
   $('fBg').click();
  };
+ const readURL=file=>new Promise((ok,ko)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=ko;fr.readAsDataURL(file)});
  async function compress(file){
-  if(/gif|svg/.test(file.type))return {blob:file,ext:file.type.includes('svg')?'svg':'gif'};
+  if(/gif/.test(file.type)){if(file.size>650e3)throw new Error('GIF trop lourd : 650 Ko maximum');return readURL(file)}
   const img=await createImageBitmap(file);
-  const k=Math.min(1,1920/img.width,1080/img.height);
-  const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
-  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-  const blob=await new Promise(r=>c.toBlob(r,'image/webp',0.86));
-  return {blob,ext:'webp'};
+  let k=Math.min(1,1920/img.width,1080/img.height),q=.85;
+  for(let i=0;i<10;i++){
+   const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+   c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+   const url=c.toDataURL('image/webp',q);
+   if(url.length<900e3)return url;
+   if(q>.6)q-=.1;else k*=.8;
+  }
+  throw new Error('image trop lourde');
  }
  $('fBg').onchange=async e=>{
   const file=e.target.files[0];e.target.value='';if(!file)return;
-  if(file.size>25e6){toast('Image trop lourde (25 Mo max)');return}
+  if(file.size>30e6){toast('Image trop lourde (30 Mo max)');return}
   toast('Envoi de l\'image…');
   try{
-   const {blob,ext}=await compress(file);
-   const buf=new Uint8Array(await blob.arrayBuffer());let bin='';
-   for(let i=0;i<buf.length;i+=0x8000)bin+=String.fromCharCode.apply(null,buf.subarray(i,i+0x8000));
-   const name=slugify(file.name.replace(/\.[^.]+$/,''))+'-'+Math.random().toString(36).slice(2,6)+'.'+ext;
-   const res=await gh('/contents/fonds/'+name,{method:'PUT',body:JSON.stringify({message:'Fond « '+file.name+' »',content:btoa(bin)})});
-   setBg(res.content.download_url);toast('Fond ajouté ✔');
-  }catch(err){toast('Envoi impossible : '+err.message)}
+   const data=await compress(file);
+   const ref=fb.F.doc(fb.F.collection(fb.db,'fonds'));
+   await fb.F.setDoc(ref,{owner:user.uid,nom:file.name.replace(/\.[^.]+$/,''),data,maj:Date.now()});
+   fondCache[ref.id]=data;setBg('fs:'+ref.id);fillSettings();toast('Fond ajouté ✔');
+  }catch(err){toast('Envoi impossible : '+(err.code||err.message))}
  };
  $('bBgPick').onclick=async()=>{
+  if(!cloud()){toast('Connecte-toi pour retrouver tes fonds');return}
   $('modal').hidden=false;$('galTabs').hidden=true;$('galSearch').hidden=true;
   $('galMsg').textContent='Chargement…';$('galGrid').innerHTML='';
   try{
-   let list;
-   if(tok)list=await gh('/contents/fonds');
-   else{const r=await fetch('https://api.github.com/repos/'+repoFull()+'/contents/fonds');list=r.ok?await r.json():null}
-   const imgs=(list||[]).filter(f=>f.type==='file'&&/\.(png|jpe?g|webp|gif|svg)$/i.test(f.name));
-   $('galMsg').textContent=imgs.length?'Choisis un fond :':'Aucun fond envoyé pour l\'instant : utilise le bouton 📁.';
-   imgs.forEach(f=>{
-    const d=document.createElement('div');d.className='gal';
-    const im=document.createElement('img');im.src=f.download_url;im.alt='';im.loading='lazy';im.style.width='100%';im.style.objectFit='cover';
-    d.append(im,document.createTextNode(f.name.replace(/-[a-z0-9]{4}\.[^.]+$/,'')));
-    d.onclick=()=>{setBg(f.download_url);$('modal').hidden=true;toast('Fond appliqué ✔')};
-    $('galGrid').appendChild(d);
+   const {F,db}=fb;
+   const snap=await F.getDocs(F.query(F.collection(db,'fonds'),F.where('owner','==',user.uid)));
+   $('galMsg').textContent=snap.size?'Choisis un fond :':'Aucun fond envoyé pour l\'instant : utilise le bouton 📁.';
+   snap.docs.sort((a,b)=>(b.data().maj||0)-(a.data().maj||0)).forEach(d=>{
+    const x=d.data();fondCache[d.id]=x.data;
+    const t=document.createElement('div');t.className='gal';
+    const im=document.createElement('img');im.src=x.data;im.alt='';im.style.width='100%';im.style.objectFit='cover';
+    const del=document.createElement('button');del.className='del';del.textContent='✕';del.title='Supprimer ce fond';
+    del.onclick=async ev=>{ev.stopPropagation();if(!confirm('Supprimer ce fond ?'))return;try{await F.deleteDoc(F.doc(db,'fonds',d.id));t.remove();toast('Fond supprimé')}catch(err){toast('Suppression impossible')}};
+    t.append(im,document.createTextNode(x.nom||''),del);
+    t.onclick=()=>{setBg('fs:'+d.id);fillSettings();$('modal').hidden=true;toast('Fond appliqué ✔')};
+    $('galGrid').appendChild(t);
    });
-  }catch(err){$('galMsg').textContent='Impossible de lire tes fonds ('+err.message+').'}
+  }catch(err){$('galMsg').textContent='Impossible de lire tes fonds ('+(err.code||err.message)+').'}
  };
  $('linkOut').onclick=e=>e.target.select();
 
@@ -766,8 +770,8 @@ function initEditor(){
   const f=e.target.files[0];if(!f)return;
   f.text().then(txt=>{
    let arr=JSON.parse(txt);if(!Array.isArray(arr))arr=[arr];
-   let nb=0;arr.forEach(o=>{if(!o||!Array.isArray(o.cadeaux))return;o.id=o.id||uid();const i=saved.findIndex(x=>x.id===o.id);if(i>=0)saved[i]=o;else saved.push(o);nb++});
-   saveAll(saved);drawSaved();toast(nb+' overlay'+(nb>1?'s':'')+' importé'+(nb>1?'s':''));
+   let nb=0;arr.forEach(o=>{if(!o||!Array.isArray(o.cadeaux))return;o.id=o.id||uid();delete o.importe;const i=localSaved.findIndex(x=>x.id===o.id);if(i>=0)localSaved[i]=o;else localSaved.push(o);nb++});
+   saveAll(localSaved);if(!cloud())saved=localSaved;drawSaved();acUi();toast(nb+' overlay'+(nb>1?'s':'')+' importé'+(nb>1?'s':''));
   }).catch(()=>toast('Fichier invalide'));
   e.target.value='';
  };
@@ -802,6 +806,16 @@ function initEditor(){
   const im=document.createElement('img');im.src=x.path;im.alt='';im.loading='lazy';
   d.append(im,document.createTextNode(x.nom));
   if(x.pieces!=null){const s=document.createElement('div');s.textContent=x.pieces+' 🪙';s.style.color='#ffd84d';d.appendChild(s)}
+  if(cloud()){
+   const h=document.createElement('button');h.className='fav';h.textContent=favs.has(x.path)?'❤':'♡';h.title='Favori';
+   h.onclick=async ev=>{
+    ev.stopPropagation();
+    favs.has(x.path)?favs.delete(x.path):favs.add(x.path);h.textContent=favs.has(x.path)?'❤':'♡';
+    try{await fb.F.setDoc(fb.F.doc(fb.db,'users',user.uid),{favoris:[...favs]},{merge:true})}catch(err){toast('Favori non enregistré')}
+    if(galTab==='fav')drawGallery();
+   };
+   d.appendChild(h);
+  }
   d.onclick=()=>{
    galTarget.image=x.path;if(!galTarget.nom)galTarget.nom=x.nom;
    $('modal').hidden=true;drawGifts();preview(false);toast(x.nom+' ajouté ✔');
@@ -810,13 +824,16 @@ function initEditor(){
  }
  function drawGallery(){
   document.querySelectorAll('.galTab').forEach(t=>t.classList.toggle('on',t.dataset.t===galTab));
-  $('tabMine').textContent='⭐ Mes cadeaux ('+(galMine||[]).length+')';
+  $('tabMine').textContent='⭐ Sélection ('+(galMine||[]).length+')';
+  $('tabFav').hidden=!cloud();$('tabFav').textContent='❤ Favoris ('+favs.size+')';
+  const byPath=new Map();[...(galCache||[]),...(galFr||[]),...(galMine||[])].forEach(x=>byPath.set(x.path,x));
+  const galFav=[...favs].map(pth=>byPath.get(pth)).filter(Boolean);
   $('tabAll').textContent='Tous ('+(galCache||[]).length+')';
   $('tabFr').textContent='🇫🇷 France ('+(galFr||[]).length+')';$('tabFr').hidden=!(galFr||[]).length;
   const q=$('galSearch').value.trim().toLowerCase(), G=$('galGrid');G.innerHTML='';
-  const src=galTab==='mine'?(galMine||[]):galTab==='fr'?(galFr||[]):(galCache||[]);
+  const src=galTab==='fav'?galFav:galTab==='mine'?(galMine||[]):galTab==='fr'?(galFr||[]):(galCache||[]);
   const found=src.filter(x=>!q||x.nom.toLowerCase().includes(q)||(x.alias&&x.alias.includes(q)));
-  $('galMsg').textContent=!src.length?(galTab==='mine'?'Ta sélection est vide.':'Aucun cadeau dans le catalogue pour l\'instant.')
+  $('galMsg').textContent=!src.length?(galTab==='fav'?'Pas encore de favoris : touche ♡ sur un cadeau.':galTab==='mine'?'La sélection est vide.':'Aucun cadeau dans le catalogue pour l\'instant.')
    :found.length>300?found.length+' cadeaux : tape un nom pour filtrer (300 affichés).'
    :q?found.length+' résultat'+(found.length>1?'s':''):'';
   if(galTab==='mine'&&!q){
@@ -828,6 +845,7 @@ function initEditor(){
   galTarget=g;$('modal').hidden=false;$('galTabs').hidden=false;$('galSearch').hidden=false;$('galMsg').textContent='Chargement…';$('galGrid').innerHTML='';
   try{
    await loadGallery(force);
+   if(galTab==='fav'&&!cloud())galTab='mine';
    if(galTab==='mine'&&!galMine.length)galTab='all';
    drawGallery();
   }catch(e){

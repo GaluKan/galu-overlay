@@ -1,0 +1,31 @@
+rules_version = '2';
+// Galu Overlay : chacun ne voit et ne modifie que ses propres overlays.
+// Un overlay ou un fond peut être lu par son identifiant (lien Live Studio),
+// mais personne ne peut lister ceux des autres ni les modifier.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function connecte() { return request.auth != null; }
+    function proprio() { return connecte() && resource.data.owner == request.auth.uid; }
+    function devientProprio() { return connecte() && request.resource.data.owner == request.auth.uid; }
+
+    match /overlays/{id} {
+      allow get: if true;
+      allow list: if proprio();
+      allow create: if devientProprio();
+      allow update: if proprio() && devientProprio();
+      allow delete: if proprio();
+    }
+
+    match /fonds/{id} {
+      allow get: if true;
+      allow list: if proprio();
+      allow create: if devientProprio();
+      allow update: if proprio() && devientProprio();
+      allow delete: if proprio();
+    }
+
+    match /users/{uid} {
+      allow read, write: if connecte() && request.auth.uid == uid;
+    }
+  }
+}
