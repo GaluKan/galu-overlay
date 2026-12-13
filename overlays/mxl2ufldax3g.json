@@ -22,114 +22,115 @@
   },
   {
    "icone": "🎁",
-   "nom": "",
-   "action": "",
-   "image": ""
+   "nom": "Rose",
+   "action": "Retirer du rayon",
+   "image": "images/rose.webp"
   },
   {
    "icone": "🎁",
-   "nom": "",
-   "action": "",
-   "image": ""
+   "nom": "Go Popular",
+   "action": "+100$",
+   "image": "images/go-popular.webp"
   },
   {
    "icone": "🎁",
-   "nom": "",
-   "action": "",
-   "image": ""
+   "nom": "Ice cream",
+   "action": "Spawn saleté",
+   "image": "images/ice-cream.webp"
   },
   {
    "icone": "🎁",
-   "nom": "",
-   "action": "",
-   "image": ""
+   "nom": "Finger Heart",
+   "action": "Téléportation",
+   "image": "images/finger-heart.webp"
   },
   {
    "icone": "🎁",
-   "nom": "",
-   "action": "",
-   "image": ""
+   "nom": "Rosa",
+   "action": "Nettoyer magasin ",
+   "image": "images/rosa.webp"
   },
   {
    "icone": "🎁",
-   "nom": "",
-   "action": "",
-   "image": ""
+   "nom": "Friendship Necklace",
+   "action": "Spawn voleurs",
+   "image": "images/friendship-necklace.webp"
   },
   {
    "icone": "🎁",
-   "nom": "",
-   "action": "",
-   "image": ""
+   "nom": "Doughnut",
+   "action": "Boîtes aléatoire(3)",
+   "image": "images/doughnut.webp"
   },
   {
    "icone": "🎁",
-   "nom": "",
-   "action": "",
-   "image": ""
+   "nom": "Butterfly",
+   "action": "-1000$",
+   "image": "images/butterfly.webp"
   },
   {
    "icone": "🎁",
-   "nom": "",
-   "action": "",
-   "image": ""
+   "nom": "Game Controller",
+   "action": "+1000$",
+   "image": "images/game-controller.webp"
   },
   {
    "icone": "🎁",
-   "nom": "",
-   "action": "",
-   "image": ""
+   "nom": "Potato Transformation",
+   "action": "Remplir rayons",
+   "image": "images/potato-transformation.webp"
   },
   {
    "icone": "🎁",
-   "nom": "",
-   "action": "",
-   "image": ""
+   "nom": "Boxing Gloves",
+   "action": "Boites aléatoire(30)",
+   "image": "images/boxing-gloves.webp"
   },
   {
    "icone": "🎁",
-   "nom": "",
-   "action": "",
-   "image": ""
+   "nom": "Peach",
+   "action": "Supprimer 1 carton",
+   "image": "images/peach.webp"
   },
   {
    "icone": "🎁",
-   "nom": "",
-   "action": "",
-   "image": ""
+   "nom": "Gamer 2025",
+   "action": "Vider rayon",
+   "image": "images/fest-energy.webp"
   },
   {
    "icone": "🎁",
-   "nom": "",
-   "action": "",
-   "image": ""
+   "nom": "Money Gun",
+   "action": "Supprimer tous les cartons",
+   "image": "images/money-gun.webp"
   },
   {
    "icone": "🎁",
-   "nom": "",
-   "action": "",
-   "image": ""
+   "nom": "Prince",
+   "action": "Nom magasin",
+   "image": "images/prince.webp"
   },
   {
    "icone": "🎁",
-   "nom": "",
-   "action": "",
-   "image": ""
+   "nom": "Swan",
+   "action": "Pluie de produits",
+   "image": "images/swan.webp"
   },
   {
    "icone": "🎁",
-   "nom": "",
-   "action": "",
-   "image": ""
+   "nom": "Diamond Gun",
+   "action": "Faillite",
+   "image": "images/fest-world.webp"
   },
   {
    "icone": "🎁",
-   "nom": "",
-   "action": "",
-   "image": ""
+   "nom": "Rocket",
+   "action": "Lumière hanté",
+   "image": "images/rocket.webp"
   }
  ],
- "maj": 1797121293765,
- "fondImage": "https://raw.githubusercontent.com/GaluKan/galu-overlay/main/fonds/wallpaper-red-dead-redemption-2-01-1920x1080-g36w.webp",
- "fondImageOp": 0.25
+ "maj": 1797123139790,
+ "fondImage": "",
+ "fondImageOp": 1,
+ "afficherNoms": false
 }
