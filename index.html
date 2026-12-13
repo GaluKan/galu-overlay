@@ -24,9 +24,10 @@ body.display{background:transparent;overflow:hidden}
 .card.h{flex-direction:row;text-align:left;justify-content:flex-start}
 .ico{display:flex;align-items:center;justify-content:center;flex-shrink:0;line-height:1}
 .ico img{width:100%;height:100%;object-fit:contain}
-.txt{min-width:0;max-width:100%;display:flex;flex-direction:column}
-.nom{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 8px rgba(0,0,0,.5)}
-.act{font-weight:500;opacity:.92;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.2}
+.txt{flex:1;align-self:stretch;min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.card.v .txt{width:100%}
+.nom{font-size:1.15em;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 8px rgba(0,0,0,.5);flex-shrink:0}
+.act{font-weight:600;line-height:1.22;overflow-wrap:normal;word-break:normal;hyphens:none;text-shadow:0 2px 8px rgba(0,0,0,.6)}
 .card.focus{transform:scale(1.07);box-shadow:0 0 42px var(--accent)}
 .anim .card{animation:pop .6s backwards}
 .anim h1{animation:pop .5s backwards}
@@ -152,6 +153,7 @@ button.wide{width:100%}
     </div>
     <label class="chk"><input type="checkbox" id="iAnim"> Animation d'apparition</label>
     <label class="chk"><input type="checkbox" id="iFocus"> Mise en avant tournante</label>
+    <label class="chk"><input type="checkbox" id="iNoms"> Afficher le nom des cadeaux</label>
    </section>
 
    <section>
@@ -196,7 +198,7 @@ const AREAS={grille:[40,40,1840,1000],bas:[40,770,1840,270],haut:[40,40,1840,270
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
 const topicOf=id=>'galu-overlay-'+id;
 const clone=o=>JSON.parse(JSON.stringify(o));
-const defaut=()=>({id:uid(),nom:'Cadeaux jeux',titre:'Les cadeaux du live',disposition:'grille',accent:'#ff2d55',fond:0.55,animation:true,miseEnAvant:true,cadeaux:[
+const defaut=()=>({id:uid(),nom:'Cadeaux jeux',titre:'Les cadeaux du live',disposition:'grille',afficherNoms:false,accent:'#ff2d55',fond:0.55,animation:true,miseEnAvant:true,cadeaux:[
  {icone:'🌹',nom:'Rose',action:'Merci + shout-out',image:''},
  {icone:'💖',nom:'Cœur',action:'Je fais un défi',image:''},
  {icone:'🍩',nom:'Donut',action:'Je relance une partie',image:''},
@@ -237,40 +239,77 @@ function render(stage,cfg,animate){
  if(cfg.titre){
   const fs=h<400?34:Math.min(64,w/11), t=document.createElement('h1');
   t.textContent=cfg.titre;t.style.fontSize=fs+'px';t.style.marginBottom=fs*.35+'px';
-  p.appendChild(t);titleH=fs*1.1+fs*.35;
+  p.appendChild(t);stage.appendChild(p);
+  let tf=fs;for(let k=0;k<30&&t.scrollWidth>t.clientWidth+1&&tf>18;k++){tf*=0.93;t.style.fontSize=tf+'px'}
+  titleH=tf*1.1+fs*.35;
  }
  const list=cfg.cadeaux||[], n=list.length, wrap=document.createElement('div');
  wrap.className='cards';p.appendChild(wrap);stage.appendChild(p);
  if(!n){wrap.innerHTML='<div class="empty">Ajoute des cadeaux</div>';return}
 
+ const showNames=!!cfg.afficherNoms;
+ const texts=list.map(g=>(g.action||'').trim());
+ const hasText=texts.some(Boolean)||(showNames&&list.some(g=>g.nom));
+ const maxLen=Math.max(1,...texts.map(t=>t.length),...(showNames?list.map(g=>(g.nom||'').length*0.6):[0]));
+ const maxWord=Math.max(1,...texts.flatMap(t=>t.split(/\s+/).map(x=>x.length)));
  const gap=n>12?12:20, W=w-pad*2, H=h-pad*2-titleH;
+ // Taille de texte (estimée) qui tient dans une zone tw x th
+ const est=(tw,th)=>{
+  if(tw<=20||th<=20)return 0;
+  let f=Math.min(72,th);
+  while(f>10){
+   const lines=Math.ceil(maxLen*0.58*f/tw)+(maxLen>maxWord?0.4:0);
+   if(maxWord*0.62*f<=tw&&(lines*1.22+(showNames?1.4:0))*f<=th)break;
+   f*=0.94;
+  }
+  return f;
+ };
  let best=null;
  for(let c=1;c<=n;c++){
   const r=Math.ceil(n/c), cw=(W-gap*(c-1))/c, ch=(H-gap*(r-1))/r;
   if(cw<=0||ch<=0)continue;
-  const s=Math.min(cw,ch*1.2);
-  if(!best||s>best.s)best={s,cw,ch};
+  const pc=Math.max(6,Math.min(cw,ch)*.07), iw=cw-2*pc, ih=ch-2*pc;
+  const opts=[];
+  if(!hasText)opts.push({horiz:false,ico:Math.min(iw,ih),f:0});
+  else{
+   for(const k of [.2,.27,.34]){const ico=Math.min(ih,iw*k);opts.push({horiz:true,ico,f:est(iw-ico*1.15,ih)})}
+   for(const k of [.4,.52]){const ico=Math.min(iw,ih*k);opts.push({horiz:false,ico,f:est(iw,ih-ico-ch*.04)})}
+  }
+  for(const o of opts){
+   const sc=hasText?Math.min(o.ico,o.f*2.6):o.ico;
+   if(!best||sc>best.sc)best={...o,sc,cw,ch,pc};
+  }
  }
- const {cw,ch}=best, horiz=cw>ch*1.35;
+ const {cw,ch,horiz,pc}=best, icoS=best.ico;
  wrap.style.gap=gap+'px';
+ const txts=[];
  list.forEach((g,i)=>{
   const c=document.createElement('div');
   c.className='card '+(horiz?'h':'v');
-  Object.assign(c.style,{width:cw+'px',height:ch+'px',animationDelay:(i*0.07)+'s'});
-  let icoS,nfs,afs,inner;
-  if(horiz){icoS=Math.min(ch*.7,cw*.3);nfs=Math.min(ch*.24,cw*.085);inner=icoS*.22}
-  else{icoS=Math.min(cw*.5,ch*.42);nfs=Math.min(cw*.12,ch*.11);inner=ch*.04}
-  afs=nfs*.72;
-  c.style.padding=Math.max(6,Math.min(cw,ch)*.07)+'px';c.style.gap=inner+'px';
+  Object.assign(c.style,{width:cw+'px',height:ch+'px',padding:pc+'px',gap:(horiz?icoS*.15:ch*.04)+'px',animationDelay:(i*0.07)+'s'});
   const ico=document.createElement('div');ico.className='ico';
   Object.assign(ico.style,{width:icoS+'px',height:icoS+'px',fontSize:icoS*.88+'px'});
   if(g.image){const im=document.createElement('img');im.src=g.image;im.alt='';im.onerror=()=>{ico.textContent=g.icone||'🎁'};ico.appendChild(im)}
   else ico.textContent=g.icone||'🎁';
-  const t=document.createElement('div');t.className='txt';
-  const nm=document.createElement('div');nm.className='nom';nm.textContent=g.nom||'';nm.style.fontSize=nfs+'px';
-  const ac=document.createElement('div');ac.className='act';ac.textContent=g.action||'';ac.style.fontSize=afs+'px';
-  t.append(nm,ac);c.append(ico,t);wrap.appendChild(c);
+  c.appendChild(ico);
+  if(hasText){
+   const t=document.createElement('div');t.className='txt';
+   if(showNames&&g.nom){const nm=document.createElement('div');nm.className='nom';nm.textContent=g.nom;t.appendChild(nm)}
+   if(g.action){const ac=document.createElement('div');ac.className='act';ac.textContent=g.action;t.appendChild(ac)}
+   c.appendChild(t);txts.push(t);
+  }
+  wrap.appendChild(c);
  });
+ // Ajuste la taille réelle du texte pour qu'il tienne dans toutes les cartes (même taille partout)
+ if(txts.length){
+  const setF=fs=>txts.forEach(t=>t.style.fontSize=fs+'px');
+  const fitAll=()=>{
+   let fs=Math.max(best.f,14);setF(fs);
+   for(let k=0;k<45&&fs>12&&txts.some(t=>t.scrollHeight>t.clientHeight+1||t.scrollWidth>t.clientWidth+1);k++){fs*=0.94;setF(fs)}
+  };
+  fitAll();
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(wrap.isConnected)fitAll()});
+ }
  if(cfg.miseEnAvant&&n>1){
   const cards=[...wrap.children];let k=0;
   const step=()=>{cards.forEach(e=>e.classList.remove('focus'));cards[k%n].classList.add('focus');k++};
@@ -340,7 +379,7 @@ function initEditor(){
 
  function fillSettings(){
   $('iNom').value=cur.nom;$('iTitre').value=cur.titre;$('iDisp').value=cur.disposition;
-  $('iAccent').value=cur.accent;$('iFond').value=cur.fond;$('iAnim').checked=cur.animation;$('iFocus').checked=cur.miseEnAvant;
+  $('iAccent').value=cur.accent;$('iFond').value=cur.fond;$('iAnim').checked=cur.animation;$('iFocus').checked=cur.miseEnAvant;$('iNoms').checked=!!cur.afficherNoms;
   $('iBg').value=cur.fondImage||'';$('iBgMode').value=cur.fondMode||'ecran';$('iBgOp').value=cur.fondImageOp??1;
   document.documentElement.style.setProperty('--accent',cur.accent);
  }
@@ -368,9 +407,10 @@ function initEditor(){
   $('nbGifts').textContent=cur.cadeaux.length;
   cur.cadeaux.forEach((g,i)=>{
    const d=document.createElement('div');d.className='gift';
-   d.innerHTML=`<input class="g-ico" title="Emoji"><div class="g-main"><input class="g-nom" placeholder="Nom du cadeau"><input class="g-act" placeholder="Ce que ça déclenche"><div class="g-imgrow"><input class="g-img" placeholder="Image : lien ou images/rose.png"><button data-a="gal" title="Choisir dans la galerie">🖼</button></div></div><div class="g-btns"><button data-a="up">↑</button><button data-a="down">↓</button><button data-a="del">✕</button></div>`;
+   d.innerHTML=`<input class="g-ico" title="Emoji"><div class="g-main"><input class="g-nom" placeholder="Nom du cadeau"><input class="g-act" placeholder="Texte affiché (ce que ça déclenche)"><div class="g-imgrow"><input class="g-img" placeholder="Image : lien ou images/rose.png"><button data-a="gal" title="Choisir dans la galerie">🖼</button></div></div><div class="g-btns"><button data-a="up">↑</button><button data-a="down">↓</button><button data-a="del">✕</button></div>`;
    const f={'g-ico':'icone','g-nom':'nom','g-act':'action','g-img':'image'};
    for(const cls in f){const inp=d.querySelector('.'+cls);inp.value=g[f[cls]]||'';inp.oninput=()=>{g[f[cls]]=inp.value;soon();if(cls==='g-img')thumb()}}
+   d.querySelector('.g-nom').hidden=!cur.afficherNoms;
    const icoIn=d.querySelector('.g-ico'), th=document.createElement('img');th.className='g-thumb';th.alt='';
    th.title='Image utilisée (vide le champ image pour revenir à l\'emoji)';
    const thumb=()=>{if(g.image){th.src=g.image;th.hidden=false;icoIn.hidden=true}else{th.hidden=true;icoIn.hidden=false}};
@@ -391,7 +431,7 @@ function initEditor(){
 
  /* Réglages */
  const bind=(id,key,conv)=>{$(id).oninput=$(id).onchange=e=>{const el=e.target;cur[key]=el.type==='checkbox'?el.checked:(conv?conv(el.value):el.value);if(key==='accent')document.documentElement.style.setProperty('--accent',cur.accent);soon()}};
- bind('iNom','nom');bind('iTitre','titre');bind('iDisp','disposition');bind('iAccent','accent');bind('iFond','fond',Number);bind('iAnim','animation');bind('iFocus','miseEnAvant');bind('iBg','fondImage');bind('iBgMode','fondMode');bind('iBgOp','fondImageOp',Number);
+ bind('iNom','nom');bind('iTitre','titre');bind('iDisp','disposition');bind('iAccent','accent');bind('iFond','fond',Number);bind('iAnim','animation');bind('iFocus','miseEnAvant');$('iNoms').onchange=e=>{cur.afficherNoms=e.target.checked;drawGifts();preview(false)};bind('iBg','fondImage');bind('iBgMode','fondMode');bind('iBgOp','fondImageOp',Number);
 
  $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''});drawGifts();preview(false);const ins=$('giftList').querySelectorAll('.g-nom');ins[ins.length-1].focus()};
  $('bSave').onclick=async()=>{
