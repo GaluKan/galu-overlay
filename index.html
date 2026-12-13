@@ -72,6 +72,9 @@ button.wide{width:100%}
 .g-main{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}
 .g-main input{padding:6px 8px;font-size:13px}
 .g-btns{display:flex;flex-direction:column;gap:4px}
+.gift{flex-wrap:wrap}
+.g-style{flex-basis:100%;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 8px;padding-top:8px;margin-top:2px;border-top:1px dashed var(--line)}
+.g-style label{margin:0}.g-style .full{grid-column:1/-1}
 .g-btns button{padding:3px 8px;font-size:12px}
 .right{position:sticky;top:20px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .actions{display:flex;flex-wrap:wrap;gap:8px}
@@ -112,13 +115,14 @@ button.wide{width:100%}
 .panel>.deco{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0}
 
 /* --- Tuiles carrées --- */
-.card.sq{display:block;padding:0!important;background:var(--tuile,#19b3ad);border:solid var(--accent);
+.card.sq{display:block;padding:0!important;background:color-mix(in srgb,var(--tuile,#19b3ad) calc(var(--top,1)*100%),transparent);border:solid var(--accent);
  box-shadow:inset 0 0 0 3px rgba(255,255,255,.75),0 0 18px var(--accent),0 6px 16px rgba(0,0,0,.45)}
 .card.sq>.ico{position:absolute;left:0;right:0;margin:auto;z-index:2}
 .lab{position:absolute;left:4%;right:4%;bottom:5%;z-index:4;text-align:center;font-family:'Lilita One',Poppins,sans-serif;font-weight:400;
  text-transform:uppercase;color:#fff;line-height:.98;letter-spacing:.01em;overflow-wrap:normal;word-break:normal;
  text-shadow:-.06em -.06em 0 #141414,.06em -.06em 0 #141414,-.06em .06em 0 #141414,.06em .06em 0 #141414,.08em 0 0 #141414,-.08em 0 0 #141414,0 -.08em 0 #141414,0 .1em 0 #141414,0 .14em .1em rgba(0,0,0,.5)}
 .lab .l2{display:block;color:var(--c2,#ffd84d)}
+.card.nocadre{border-color:transparent!important;border-width:0!important;box-shadow:none!important}
 .panel.nopanel{background:none!important;border:none!important;border-image:none!important;box-shadow:none!important;backdrop-filter:none!important}
 .panel.nopanel>.deco{display:none}
 
@@ -296,6 +300,8 @@ button.wide{width:100%}
      <label>Couleur des tuiles<input type="color" id="iTuile"></label>
      <label>Couleur 2e ligne<input type="color" id="iC2"></label>
     </div>
+    <label>Opacité du fond des tuiles<input type="range" id="iTop" min="0" max="1" step="0.05"></label>
+    <label class="chk"><input type="checkbox" id="iCadre"> Cadre autour des cadeaux</label>
     <label class="chk"><input type="checkbox" id="iPanneau"> Afficher un panneau de fond derrière les cadeaux</label>
     <label>Disposition
      <select id="iDisp">
@@ -307,7 +313,7 @@ button.wide{width:100%}
      </select>
     </label>
     <div class="row">
-     <label>Couleur<input type="color" id="iAccent"></label>
+     <label>Couleur du cadre<input type="color" id="iAccent"></label>
      <label>Assombrir le panneau<input type="range" id="iFond" min="0" max="0.9" step="0.05"></label>
     </div>
     <div class="lbl">Image de fond</div>
@@ -422,7 +428,7 @@ function render(stage,cfg,animate){
  [...stage.classList].filter(c=>c.startsWith('th-')).forEach(c=>stage.classList.remove(c));
  stage.classList.add('th-'+(cfg.theme||'neon'));
  stage.style.setProperty('--accent',cfg.accent||'#ff2d55');
- stage.style.setProperty('--tuile',cfg.tuile||'#19b3ad');stage.style.setProperty('--c2',cfg.couleur2||'#ffd84d');
+ stage.style.setProperty('--tuile',cfg.tuile||'#19b3ad');stage.style.setProperty('--top',cfg.tuileOp??1);stage.style.setProperty('--c2',cfg.couleur2||'#ffd84d');
  const [x,y,w,h]=AREAS[cfg.disposition]||AREAS.grille;
  const pad=24, p=document.createElement('div');
  p.className='panel'+(cfg.animation&&animate?' anim':'')+(cfg.panneau?'':' nopanel');
@@ -469,7 +475,7 @@ function render(stage,cfg,animate){
   Object.assign(wrap.style,{gap:gap+'px',width:(bc*S+gap*(bc-1)+2)+'px',alignSelf:'center',flex:'1'});
   const labs=[];
   list.forEach((g,i)=>{
-   const c=document.createElement('div');c.className='card sq';
+   const c=document.createElement('div');c.className='card sq';giftStyle(c,g,cfg);
    Object.assign(c.style,{width:S+'px',height:S+'px',borderWidth:Math.max(3,S*.035)+'px',borderRadius:S*.13+'px',animationDelay:(i*0.07)+'s'});
    const txt=(g.action||'').trim(), k=txt?.74:.86;
    const ico=document.createElement('div');ico.className='ico';
@@ -529,7 +535,7 @@ function render(stage,cfg,animate){
  const txts=[];
  list.forEach((g,i)=>{
   const c=document.createElement('div');
-  c.className='card '+(horiz?'h':'v');
+  c.className='card '+(horiz?'h':'v');giftStyle(c,g,cfg);
   Object.assign(c.style,{width:cw+'px',height:ch+'px',padding:pc+'px',gap:(horiz?icoS*.15:ch*.04)+'px',animationDelay:(i*0.07)+'s'});
   const ico=document.createElement('div');ico.className='ico';
   Object.assign(ico.style,{width:icoS+'px',height:icoS+'px',fontSize:icoS*.88+'px'});
@@ -560,6 +566,13 @@ function render(stage,cfg,animate){
   const step=()=>{cards.forEach(e=>e.classList.remove('focus'));cards[k%n].classList.add('focus');k++};
   focusTimer=setInterval(step,2500);setTimeout(step,animate?1200:300);
  }
+}
+function giftStyle(c,g,cfg){
+ if(g.tuile)c.style.setProperty('--tuile',g.tuile);
+ if(g.bord)c.style.setProperty('--accent',g.bord);
+ if(g.c2)c.style.setProperty('--c2',g.c2);
+ if(typeof g.op==='number')c.style.setProperty('--top',g.op);
+ if(g.cadreOff===true||(g.cadreOff!==false&&cfg.sansCadre))c.classList.add('nocadre');
 }
 function fit(stage,box,fill){
  const s=fill?Math.min(innerWidth/1920,innerHeight/1080):box.clientWidth/1920;
@@ -623,7 +636,7 @@ function initEditor(){
 
  function fillSettings(){
   $('iNom').value=cur.nom;$('iTitre').value=cur.titre;$('iDisp').value=cur.disposition;
-  $('iAccent').value=cur.accent;$('iFond').value=cur.fond;$('iAnim').checked=cur.animation;$('iFocus').checked=cur.miseEnAvant;$('iForme').value=cur.forme||'carre';$('iTuile').value=cur.tuile||'#19b3ad';$('iC2').value=cur.couleur2||'#ffd84d';$('iPanneau').checked=!!cur.panneau;$('iTheme').value=cur.theme||'neon';$('iNoms').checked=!!cur.afficherNoms;
+  $('iAccent').value=cur.accent;$('iFond').value=cur.fond;$('iAnim').checked=cur.animation;$('iFocus').checked=cur.miseEnAvant;$('iForme').value=cur.forme||'carre';$('iTuile').value=cur.tuile||'#19b3ad';$('iC2').value=cur.couleur2||'#ffd84d';$('iPanneau').checked=!!cur.panneau;$('iTop').value=cur.tuileOp??1;$('iCadre').checked=!cur.sansCadre;$('iTheme').value=cur.theme||'neon';$('iNoms').checked=!!cur.afficherNoms;
   const fsBg=String(cur.fondImage||'').startsWith('fs:');
   $('iBg').value=fsBg?'':(cur.fondImage||'');$('iBg').placeholder=fsBg?'Ton image envoyée ✔ (✕ pour la retirer)':'Lien d\'image, ou envoie la tienne →';$('iBgMode').value=cur.fondMode||'ecran';$('iBgOp').value=cur.fondImageOp??1;
   document.documentElement.style.setProperty('--accent',cur.accent);
@@ -647,12 +660,13 @@ function initEditor(){
    L.appendChild(d);
   });
  }
+ const openSt=new WeakSet();
  function drawGifts(){
   const L=$('giftList');L.innerHTML='';
   $('nbGifts').textContent=cur.cadeaux.length;
   cur.cadeaux.forEach((g,i)=>{
    const d=document.createElement('div');d.className='gift';
-   d.innerHTML=`<input class="g-ico" title="Emoji"><div class="g-main"><input class="g-nom" placeholder="Nom du cadeau"><input class="g-act" placeholder="Texte (ex. : JET | MAGIQUE → 2e ligne en couleur)"><div class="g-imgrow"><input class="g-img" placeholder="Image : lien ou images/rose.png"><button data-a="gal" title="Choisir dans la galerie">🖼</button></div></div><div class="g-btns"><button data-a="up">↑</button><button data-a="down">↓</button><button data-a="del">✕</button></div>`;
+   d.innerHTML=`<input class="g-ico" title="Emoji"><div class="g-main"><input class="g-nom" placeholder="Nom du cadeau"><input class="g-act" placeholder="Texte (ex. : JET | MAGIQUE → 2e ligne en couleur)"><div class="g-imgrow"><input class="g-img" placeholder="Image : lien ou images/rose.png"><button data-a="gal" title="Choisir dans la galerie">🖼</button></div></div><div class="g-btns"><button data-a="style" title="Couleurs de ce cadeau">🎨</button><button data-a="up">↑</button><button data-a="down">↓</button><button data-a="del">✕</button></div>`;
    const f={'g-ico':'icone','g-nom':'nom','g-act':'action','g-img':'image'};
    for(const cls in f){const inp=d.querySelector('.'+cls);inp.value=g[f[cls]]||'';inp.oninput=()=>{g[f[cls]]=inp.value;soon();if(cls==='g-img')thumb()}}
    d.querySelector('.g-nom').hidden=!cur.afficherNoms;
@@ -664,11 +678,34 @@ function initEditor(){
    d.querySelectorAll('button').forEach(b=>b.onclick=()=>{
     const a=b.dataset.a,arr=cur.cadeaux;
     if(a==='gal'){openGallery(g);return}
+    if(a==='style'){openSt.has(g)?openSt.delete(g):openSt.add(g);drawGifts();return}
     if(a==='del')arr.splice(i,1);
     if(a==='up'&&i>0)[arr[i-1],arr[i]]=[arr[i],arr[i-1]];
     if(a==='down'&&i<arr.length-1)[arr[i+1],arr[i]]=[arr[i],arr[i+1]];
     drawGifts();preview(false);
    });
+   const KEYS=['tuile','bord','c2','op','cadreOff'];
+   const sb=d.querySelector('[data-a=style]');
+   sb.classList.toggle('primary',KEYS.some(k=>g[k]!==undefined));
+   if(openSt.has(g)){
+    const ps=document.createElement('div');ps.className='g-style';
+    ps.innerHTML=`<label>Fond<input type="color" data-k="tuile"></label><label>Cadre<input type="color" data-k="bord"></label><label>2e ligne<input type="color" data-k="c2"></label>
+     <label class="full">Opacité du fond<input type="range" min="0" max="1" step="0.05" data-k="op"></label>
+     <label class="chk full"><input type="checkbox" data-k="cadre"> Cadre visible</label>
+     <button class="full" data-r="1">↺ Comme les autres cadeaux</button>`;
+    const eff={tuile:g.tuile||cur.tuile||'#19b3ad',bord:g.bord||cur.accent||'#ff2d55',c2:g.c2||cur.couleur2||'#ffd84d',
+     op:typeof g.op==='number'?g.op:(cur.tuileOp??1),cadre:!(g.cadreOff===true||(g.cadreOff!==false&&cur.sansCadre))};
+    ps.querySelectorAll('[data-k]').forEach(inp=>{
+     const k=inp.dataset.k;
+     if(k==='cadre')inp.checked=eff.cadre;else inp.value=eff[k];
+     inp.oninput=inp.onchange=()=>{
+      if(k==='cadre')g.cadreOff=!inp.checked;else if(k==='op')g.op=Number(inp.value);else g[k]=inp.value;
+      sb.classList.add('primary');soon();
+     };
+    });
+    ps.querySelector('[data-r]').onclick=()=>{KEYS.forEach(k=>delete g[k]);drawGifts();preview(false)};
+    d.appendChild(ps);
+   }
    L.appendChild(d);
   });
  }
@@ -676,7 +713,7 @@ function initEditor(){
 
  /* Réglages */
  const bind=(id,key,conv)=>{$(id).oninput=$(id).onchange=e=>{const el=e.target;cur[key]=el.type==='checkbox'?el.checked:(conv?conv(el.value):el.value);if(key==='accent')document.documentElement.style.setProperty('--accent',cur.accent);soon()}};
- bind('iNom','nom');bind('iTitre','titre');bind('iDisp','disposition');bind('iAccent','accent');bind('iFond','fond',Number);bind('iAnim','animation');bind('iFocus','miseEnAvant');bind('iForme','forme');bind('iTuile','tuile');bind('iC2','couleur2');bind('iPanneau','panneau');
+ bind('iNom','nom');bind('iTitre','titre');bind('iDisp','disposition');bind('iAccent','accent');bind('iFond','fond',Number);bind('iAnim','animation');bind('iFocus','miseEnAvant');bind('iForme','forme');bind('iTuile','tuile');bind('iC2','couleur2');bind('iPanneau','panneau');bind('iTop','tuileOp',Number);$('iCadre').onchange=e=>{cur.sansCadre=!e.target.checked;drawGifts();soon()};
  $('iTheme').innerHTML=THEME_GROUPS.map(([g,ids])=>`<optgroup label="${g}">`+ids.map(i=>`<option value="${i}">${THEMES[i][0]}</option>`).join('')+'</optgroup>').join('');
  $('iTheme').onchange=e=>{cur.theme=e.target.value;cur.accent=THEMES[cur.theme][1];fillSettings();preview(true)};$('iNoms').onchange=e=>{cur.afficherNoms=e.target.checked;drawGifts();preview(false)};bind('iBg','fondImage');bind('iBgMode','fondMode');bind('iBgOp','fondImageOp',Number);
 
