@@ -1,0 +1,25 @@
+{
+ "id": "mxl2ufldax3g",
+ "nom": "supermarket simulator",
+ "titre": "",
+ "disposition": "grille",
+ "accent": "#ff2d55",
+ "fond": 0,
+ "animation": false,
+ "miseEnAvant": false,
+ "cadeaux": [
+  {
+   "icone": "🎁",
+   "nom": "",
+   "action": "Ajoute 2 clients",
+   "image": "images/live-fest-26.webp"
+  },
+  {
+   "icone": "🎁",
+   "nom": "",
+   "action": "",
+   "image": ""
+  }
+ ],
+ "maj": 1797120135127
+}
