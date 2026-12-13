@@ -997,12 +997,24 @@ function initEditor(){
   const src=galTab==='fav'?galFav:galTab==='mine'?(galMine||[]):galTab==='fr'?(galFr||[]):(galCache||[]);
   const found=src.filter(x=>!q||x.nom.toLowerCase().includes(q)||(x.alias&&x.alias.includes(q)));
   $('galMsg').textContent=!src.length?(galTab==='fav'?'Pas encore de favoris : touche ♡ sur un cadeau.':galTab==='mine'?'La sélection est vide.':'Aucun cadeau dans le catalogue pour l\'instant.')
-   :found.length>300?found.length+' cadeaux : tape un nom pour filtrer (300 affichés).'
+   :found.length>300?found.length+' cadeaux. Tape un nom pour filtrer, ou fais défiler et clique sur « Afficher la suite ».'
    :q?found.length+' résultat'+(found.length>1?'s':''):'';
   if(galTab==='mine'&&!q){
    let last=null;
    found.forEach(x=>{if(x.groupe!==last){last=x.groupe;const h=document.createElement('div');h.className='galH';h.textContent=x.groupe;G.appendChild(h)}G.appendChild(tile(x))});
-  }else found.slice(0,300).forEach(x=>G.appendChild(tile(x)));
+  }else{
+   let shown=0;
+   const more=()=>{
+    const old=G.querySelector('.galMore');if(old)old.remove();
+    found.slice(shown,shown+300).forEach(x=>G.appendChild(tile(x)));shown+=300;
+    if(shown<found.length){
+     const b=document.createElement('button');b.className='galMore';b.style.gridColumn='1/-1';
+     b.textContent='Afficher la suite ('+Math.min(300,found.length-shown)+' de plus, '+(found.length-shown)+' restants)';
+     b.onclick=more;G.appendChild(b);
+    }
+   };
+   more();
+  }
  }
  async function openGallery(g,force){
   galTarget=g;$('modal').hidden=false;$('galTabs').hidden=false;$('galSearch').hidden=false;$('galMsg').textContent='Chargement…';$('galGrid').innerHTML='';
