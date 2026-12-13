@@ -16,10 +16,120 @@
   },
   {
    "icone": "🎁",
+   "nom": "Heart Me",
+   "action": "Tête en bas",
+   "image": "images/heart-me.webp"
+  },
+  {
+   "icone": "🎁",
+   "nom": "",
+   "action": "",
+   "image": ""
+  },
+  {
+   "icone": "🎁",
+   "nom": "",
+   "action": "",
+   "image": ""
+  },
+  {
+   "icone": "🎁",
+   "nom": "",
+   "action": "",
+   "image": ""
+  },
+  {
+   "icone": "🎁",
+   "nom": "",
+   "action": "",
+   "image": ""
+  },
+  {
+   "icone": "🎁",
+   "nom": "",
+   "action": "",
+   "image": ""
+  },
+  {
+   "icone": "🎁",
+   "nom": "",
+   "action": "",
+   "image": ""
+  },
+  {
+   "icone": "🎁",
+   "nom": "",
+   "action": "",
+   "image": ""
+  },
+  {
+   "icone": "🎁",
+   "nom": "",
+   "action": "",
+   "image": ""
+  },
+  {
+   "icone": "🎁",
+   "nom": "",
+   "action": "",
+   "image": ""
+  },
+  {
+   "icone": "🎁",
+   "nom": "",
+   "action": "",
+   "image": ""
+  },
+  {
+   "icone": "🎁",
+   "nom": "",
+   "action": "",
+   "image": ""
+  },
+  {
+   "icone": "🎁",
+   "nom": "",
+   "action": "",
+   "image": ""
+  },
+  {
+   "icone": "🎁",
+   "nom": "",
+   "action": "",
+   "image": ""
+  },
+  {
+   "icone": "🎁",
+   "nom": "",
+   "action": "",
+   "image": ""
+  },
+  {
+   "icone": "🎁",
+   "nom": "",
+   "action": "",
+   "image": ""
+  },
+  {
+   "icone": "🎁",
+   "nom": "",
+   "action": "",
+   "image": ""
+  },
+  {
+   "icone": "🎁",
+   "nom": "",
+   "action": "",
+   "image": ""
+  },
+  {
+   "icone": "🎁",
    "nom": "",
    "action": "",
    "image": ""
   }
  ],
- "maj": 1797120135127
+ "maj": 1797121293765,
+ "fondImage": "https://raw.githubusercontent.com/GaluKan/galu-overlay/main/fonds/wallpaper-red-dead-redemption-2-01-1920x1080-g36w.webp",
+ "fondImageOp": 0.25
 }
