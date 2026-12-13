@@ -485,8 +485,13 @@ function initEditor(){
   const r=await fetch('https://api.github.com/repos/'+repoFull()+path,{...opt,cache:'no-store',
    headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github+json',...(opt.body?{'Content-Type':'application/json'}:{})}});
   if(r.status===404)return null;
-  if(r.status===401)throw new Error('clé refusée');
-  if(r.status===403)throw new Error('accès refusé');
+  if(r.status===401)throw new Error('clé refusée ou expirée');
+  if(r.status===403){
+   let msg='';try{msg=(await r.json()).message||''}catch(e){}
+   if(/personal access token|not accessible/i.test(msg))throw new Error('ta clé n\'a pas le droit d\'écrire : sur GitHub, mets « Contents » sur « Read and write » pour galu-overlay');
+   if(/rate limit/i.test(msg))throw new Error('trop de demandes, réessaie dans quelques minutes');
+   throw new Error('accès refusé ('+msg+')');
+  }
   if(!r.ok)throw new Error('erreur '+r.status);
   return r.status===204?{}:r.json();
  }
