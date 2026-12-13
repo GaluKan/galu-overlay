@@ -89,6 +89,10 @@ button.wide{width:100%}
 #modal .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:min(760px,100%);max-height:88vh;display:flex;flex-direction:column;padding:14px;gap:10px}
 #modal .top{display:flex;gap:8px;align-items:center}
 #modal .top b{flex:1}
+.galPg{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center}
+.galPg button{min-width:36px;padding:6px 9px}
+.galPg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.galPg span{color:var(--mut);font-size:12px;padding:0 4px}
 #galGrid{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .gal{background:#111118;border:1px solid var(--line);border-radius:10px;padding:8px;cursor:pointer;text-align:center;font-size:11px;color:var(--mut)}
 .gal:hover{border-color:var(--accent);color:#fff}
@@ -350,9 +354,15 @@ button.wide{width:100%}
  <div class="box">
   <div class="top"><b>🖼 Images des cadeaux</b><button id="galReload">↻</button><button id="galClose">✕</button></div>
   <div class="row" id="galTabs" style="margin:0"><button class="galTab" data-t="fav" id="tabFav" hidden>❤ Favoris</button><button class="galTab on" data-t="mine" id="tabMine">⭐ Sélection</button><button class="galTab" data-t="fr" id="tabFr" hidden>🇫🇷 France</button><button class="galTab" data-t="all" id="tabAll">Tous</button></div>
-  <input id="galSearch" placeholder="Rechercher (rose, lion…)">
+  <div class="row" id="galBar" style="margin:0;align-items:center">
+   <input id="galSearch" placeholder="Rechercher (rose, lion…)" style="flex:3">
+   <label style="flex:none;flex-direction:row;align-items:center;gap:6px;margin:0">Par page
+    <select id="galPer" style="width:auto"><option value="50">50</option><option value="100">100</option><option value="200">200</option><option value="500">500</option><option value="0">Tous</option></select>
+   </label>
+  </div>
   <div id="galMsg"></div>
   <div id="galGrid"></div>
+  <div id="galPages"></div>
  </div>
 </div>
 
@@ -940,6 +950,7 @@ function initEditor(){
  };
 
  /* Galerie : lit automatiquement le dossier images/ du dépôt GitHub */
+ let galPage=1;
  let galCache=null, galMine=null, galFr=null, galTarget=null, galTab='mine';
  function repoInfo(){
   const m=location.hostname.match(/^([^.]+)\.github\.io$/i);if(!m)return null;
@@ -975,7 +986,7 @@ function initEditor(){
     ev.stopPropagation();
     favs.has(x.path)?favs.delete(x.path):favs.add(x.path);h.textContent=favs.has(x.path)?'❤':'♡';
     try{await fb.F.setDoc(fb.F.doc(fb.db,'users',user.uid),{favoris:[...favs]},{merge:true})}catch(err){toast('Favori non enregistré')}
-    if(galTab==='fav')drawGallery();
+    if(galTab==='fav')drawGallery(true);
    };
    d.appendChild(h);
   }
@@ -985,7 +996,8 @@ function initEditor(){
   };
   return d;
  }
- function drawGallery(){
+ function drawGallery(keepPage){
+  if(!keepPage)galPage=1;
   document.querySelectorAll('.galTab').forEach(t=>t.classList.toggle('on',t.dataset.t===galTab));
   $('tabMine').textContent='⭐ Sélection ('+(galMine||[]).length+')';
   $('tabFav').hidden=!cloud();$('tabFav').textContent='❤ Favoris ('+favs.size+')';
@@ -997,24 +1009,31 @@ function initEditor(){
   const src=galTab==='fav'?galFav:galTab==='mine'?(galMine||[]):galTab==='fr'?(galFr||[]):(galCache||[]);
   const found=src.filter(x=>!q||x.nom.toLowerCase().includes(q)||(x.alias&&x.alias.includes(q)));
   $('galMsg').textContent=!src.length?(galTab==='fav'?'Pas encore de favoris : touche ♡ sur un cadeau.':galTab==='mine'?'La sélection est vide.':'Aucun cadeau dans le catalogue pour l\'instant.')
-   :found.length>300?found.length+' cadeaux. Tape un nom pour filtrer, ou fais défiler et clique sur « Afficher la suite ».'
    :q?found.length+' résultat'+(found.length>1?'s':''):'';
+  const P=$('galPages');P.innerHTML='';
   if(galTab==='mine'&&!q){
    let last=null;
    found.forEach(x=>{if(x.groupe!==last){last=x.groupe;const h=document.createElement('div');h.className='galH';h.textContent=x.groupe;G.appendChild(h)}G.appendChild(tile(x))});
-  }else{
-   let shown=0;
-   const more=()=>{
-    const old=G.querySelector('.galMore');if(old)old.remove();
-    found.slice(shown,shown+300).forEach(x=>G.appendChild(tile(x)));shown+=300;
-    if(shown<found.length){
-     const b=document.createElement('button');b.className='galMore';b.style.gridColumn='1/-1';
-     b.textContent='Afficher la suite ('+Math.min(300,found.length-shown)+' de plus, '+(found.length-shown)+' restants)';
-     b.onclick=more;G.appendChild(b);
-    }
-   };
-   more();
+   return;
   }
+  const per=Number($('galPer').value)||found.length||1, pages=Math.max(1,Math.ceil(found.length/per));
+  galPage=Math.min(Math.max(1,galPage),pages);
+  const a=(galPage-1)*per;
+  found.slice(a,a+per).forEach(x=>G.appendChild(tile(x)));
+  G.scrollTop=0;
+  if(found.length&&q)$('galMsg').textContent=found.length+' résultat'+(found.length>1?'s':'');
+  if(pages<=1)return;
+  const bar=document.createElement('div');bar.className='galPg';
+  const btn=(txt,pg,on,dis)=>{const b=document.createElement('button');b.textContent=txt;if(on)b.className='on';b.disabled=!!dis;b.onclick=()=>{galPage=pg;drawGallery(true)};bar.appendChild(b)};
+  btn('‹',galPage-1,false,galPage===1);
+  const nums=new Set([1,2,pages-1,pages,galPage-2,galPage-1,galPage,galPage+1,galPage+2].filter(n=>n>=1&&n<=pages));
+  let prev=0;[...nums].sort((x,y)=>x-y).forEach(n=>{
+   if(n-prev>1){const e=document.createElement('span');e.textContent='…';bar.appendChild(e)}
+   btn(String(n),n,n===galPage);prev=n;
+  });
+  btn('›',galPage+1,false,galPage===pages);
+  const info=document.createElement('span');info.textContent=(a+1)+'–'+Math.min(a+per,found.length)+' sur '+found.length;bar.appendChild(info);
+  P.appendChild(bar);
  }
  async function openGallery(g,force){
   galTarget=g;$('modal').hidden=false;$('galTabs').hidden=false;$('galSearch').hidden=false;$('galMsg').textContent='Chargement…';$('galGrid').innerHTML='';
@@ -1032,7 +1051,9 @@ function initEditor(){
  $('galClose').onclick=()=>$('modal').hidden=true;
  $('modal').onclick=e=>{if(e.target.id==='modal')$('modal').hidden=true};
  $('galReload').onclick=()=>openGallery(galTarget,true);
- $('galSearch').oninput=drawGallery;
+ $('galSearch').oninput=()=>drawGallery();
+ try{$('galPer').value=localStorage.getItem('galu-per')||'100'}catch(e){$('galPer').value='100'}
+ $('galPer').onchange=e=>{try{localStorage.setItem('galu-per',e.target.value)}catch(err){};drawGallery()};
  document.querySelectorAll('.galTab').forEach(t=>t.onclick=()=>{galTab=t.dataset.t;drawGallery()});
 
  refreshAll(true);
