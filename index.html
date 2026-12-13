@@ -6,7 +6,7 @@
 <title>Galu Overlay – Cadeaux</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;800&family=Inter:wght@600;800&family=Fredoka:wght@600;700&family=Baloo+2:wght@700;800&family=Mountains+of+Christmas:wght@700&family=Creepster&family=Cinzel:wght@700;900&family=Bebas+Neue&family=Courier+Prime:wght@700&family=Teko:wght@500;700&family=Rye&family=Stardos+Stencil:wght@700&family=Special+Elite&family=Press+Start+2P&family=Lilita+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;800&family=Inter:wght@600;800&family=Fredoka:wght@600;700&family=Baloo+2:wght@700;800&family=Mountains+of+Christmas:wght@700&family=Creepster&family=Cinzel:wght@700;900&family=Bebas+Neue&family=Courier+Prime:wght@700&family=Teko:wght@500;700&family=Rye&family=Stardos+Stencil:wght@700&family=Special+Elite&family=Press+Start+2P&family=Lilita+One&family=Luckiest+Guy&family=Titan+One&family=Bangers&family=Bungee&family=Anton&family=Russo+One&family=Black+Ops+One&family=Righteous&family=Permanent+Marker&family=Pacifico&display=swap" rel="stylesheet">
 <style>
 :root{--accent:#ff2d55;--bg:#0f0f14;--panel:#191922;--line:#2c2c3a;--txt:#ececf3;--mut:#9a9ab0}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -120,7 +120,8 @@ button.wide{width:100%}
 .card.sq>.ico{position:absolute;left:0;right:0;margin:auto;z-index:2}
 .lab{position:absolute;left:4%;right:4%;bottom:5%;z-index:4;text-align:center;font-family:'Lilita One',Poppins,sans-serif;font-weight:400;
  text-transform:uppercase;color:var(--c1,#fff);line-height:.98;letter-spacing:.01em;overflow-wrap:normal;word-break:normal;
- text-shadow:-.06em -.06em 0 #141414,.06em -.06em 0 #141414,-.06em .06em 0 #141414,.06em .06em 0 #141414,.08em 0 0 #141414,-.08em 0 0 #141414,0 -.08em 0 #141414,0 .1em 0 #141414,0 .14em .1em rgba(0,0,0,.5)}
+ --o:calc(var(--sk,1)*.06em);--o2:calc(var(--sk,1)*.08em);--oc:var(--skc,#141414);
+ text-shadow:calc(var(--o)*-1) calc(var(--o)*-1) 0 var(--oc),var(--o) calc(var(--o)*-1) 0 var(--oc),calc(var(--o)*-1) var(--o) 0 var(--oc),var(--o) var(--o) 0 var(--oc),var(--o2) 0 0 var(--oc),calc(var(--o2)*-1) 0 0 var(--oc),0 calc(var(--o2)*-1) 0 var(--oc),0 calc(var(--sk,1)*.1em) 0 var(--oc),0 .14em .1em rgba(0,0,0,.5)}
 .lab .l2{display:block;color:var(--c2,#ffd84d)}
 .card.nocadre{border-color:transparent!important;border-width:0!important;box-shadow:none!important}
 .panel.nopanel{background:none!important;border:none!important;border-image:none!important;box-shadow:none!important;backdrop-filter:none!important}
@@ -482,16 +483,18 @@ function render(stage,cfg,animate){
     const [a,b]=txt.split('|').map(x=>x.trim());
     lab.appendChild(document.createTextNode(a||''));
     if(b){const l2=document.createElement('span');l2.className='l2';l2.textContent=b;lab.appendChild(l2)}
+    textStyle(lab,g,cfg,true);
     lab._lines=b?3:2;c.appendChild(lab);labs.push(lab);
    }
    wrap.appendChild(c);
   });
   if(labs.length){
    const fitLabs=()=>{
-    let fs=S*.18;
-    const bad=()=>labs.some(l=>l.scrollWidth>l.clientWidth+1||l.scrollHeight>fs*1.02*l._lines+2);
-    labs.forEach(l=>l.style.fontSize=fs+'px');
-    for(let k=0;k<40&&fs>10&&bad();k++){fs*=.94;labs.forEach(l=>l.style.fontSize=fs+'px')}
+    // 1) taille commune (comme si tous étaient à 100 %), 2) chaque cadeau applique son % et rétrécit seul si besoin
+    const over=l=>l.scrollWidth>l.clientWidth+1||l.scrollHeight>parseFloat(l.style.fontSize)*1.02*l._lines+2;
+    let fs=S*.18;labs.forEach(l=>l.style.fontSize=fs+'px');
+    for(let k=0;k<40&&fs>10&&labs.some(over);k++){fs*=.94;labs.forEach(l=>l.style.fontSize=fs+'px')}
+    labs.forEach(l=>{let f=fs*l._m;l.style.fontSize=f+'px';for(let k=0;k<40&&f>8&&over(l);k++){f*=.94;l.style.fontSize=f+'px'}});
    };
    fitLabs();
    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(wrap.isConnected)fitLabs()});
@@ -539,14 +542,15 @@ function render(stage,cfg,animate){
   if(hasText){
    const t=document.createElement('div');t.className='txt';
    if(showNames&&g.nom){const nm=document.createElement('div');nm.className='nom';nm.textContent=g.nom;t.appendChild(nm)}
-   if(g.action){const ac=document.createElement('div');ac.className='act';ac.textContent=g.action;t.appendChild(ac)}
+   if(g.action){const ac=document.createElement('div');ac.className='act';ac.textContent=g.action.replace(/\s*\|\s*/,' ');textStyle(ac,g,cfg,false);t.appendChild(ac)}
+   t._m=sv(g,cfg,'fsz');
    c.appendChild(t);txts.push(t);
   }
   wrap.appendChild(c);
  });
  // Ajuste la taille réelle du texte pour qu'il tienne dans toutes les cartes (même taille partout)
  if(txts.length){
-  const setF=fs=>txts.forEach(t=>t.style.fontSize=fs+'px');
+  const setF=fs=>txts.forEach(t=>t.style.fontSize=fs*(t._m||1)+'px');
   const fitAll=()=>{
    let fs=Math.max(best.f,14);setF(fs);
    for(let k=0;k<45&&fs>12&&txts.some(t=>t.scrollHeight>t.clientHeight+1||t.scrollWidth>t.clientWidth+1);k++){fs*=0.94;setF(fs)}
@@ -561,10 +565,20 @@ function render(stage,cfg,animate){
   focusTimer=setInterval(step,2500);setTimeout(step,animate?1200:300);
  }
 }
-const SKEYS={tuile:'tuile',tuile2:'tuile2',c1:'couleur1',c2:'couleur2',op:'tuileOp',bord:'accent',cstyle:'cstyle',ep:'ep',rad:'rad',glow:'glow'};
-const SDEF={tuile:'#19b3ad',tuile2:'',c1:'#ffffff',c2:'#ffd84d',op:1,bord:'#ff2d55',cstyle:'plein',ep:.035,rad:.13,glow:1};
+const SKEYS={font:'police',fsz:'taillePolice',upper:'majuscules',ital:'italique',sk:'contour',skc:'couleurContour',tuile:'tuile',tuile2:'tuile2',c1:'couleur1',c2:'couleur2',op:'tuileOp',bord:'accent',cstyle:'cstyle',ep:'ep',rad:'rad',glow:'glow'};
+const SDEF={font:'Lilita One',fsz:1,upper:true,ital:false,sk:1,skc:'#141414',tuile:'#19b3ad',tuile2:'',c1:'#ffffff',c2:'#ffd84d',op:1,bord:'#ff2d55',cstyle:'plein',ep:.035,rad:.13,glow:1};
 const sv=(g,cfg,k)=>g&&g[k]!==undefined&&g[k]!==null?g[k]:(cfg[SKEYS[k]]??SDEF[k]);
 const noFrame=(g,cfg)=>g&&g.cadreOff!==undefined&&g.cadreOff!==null?!!g.cadreOff:!!cfg.sansCadre;
+const FONTS=[["Lilita One", "Lilita One"], ["Luckiest Guy", "Luckiest Guy"], ["Titan One", "Titan One"], ["Bangers", "Bangers (BD)"], ["Bungee", "Bungee"], ["Anton", "Anton (étroite)"], ["Bebas Neue", "Bebas Neue"], ["Russo One", "Russo One"], ["Black Ops One", "Black Ops One (militaire)"], ["Righteous", "Righteous (néon)"], ["Poppins", "Poppins (moderne)"], ["Fredoka", "Fredoka (arrondie)"], ["Baloo 2", "Baloo 2"], ["Permanent Marker", "Marqueur"], ["Pacifico", "Pacifico (manuscrite)"], ["Press Start 2P", "Pixel rétro"], ["Rye", "Rye (western)"], ["Creepster", "Creepster (horreur)"], ["Cinzel", "Cinzel (fantasy)"], ["Teko", "Teko"], ["Mountains of Christmas", "Noël"]];
+function textStyle(el,g,cfg,force){
+ const v=k=>sv(g,cfg,k), set=k=>force||(g&&g[k]!==undefined)||cfg[SKEYS[k]]!==undefined;
+ if(set('font'))el.style.fontFamily=`'${v('font')}',Poppins,sans-serif`;
+ if(set('upper'))el.style.textTransform=v('upper')?'uppercase':'none';
+ if(set('ital'))el.style.fontStyle=v('ital')?'italic':'normal';
+ if(set('c1'))el.style.color=v('c1');
+ el.style.setProperty('--sk',v('sk'));el.style.setProperty('--skc',v('skc'));
+ el._m=Number(v('fsz'))||1;
+}
 function giftStyle(c,g,cfg,S){
  const v=k=>sv(g,cfg,k);
  c.style.setProperty('--accent',v('bord'));c.style.setProperty('--tuile',v('tuile'));
@@ -673,14 +687,19 @@ function initEditor(){
  }
  const openSt=new WeakSet();
  const SFIELDS=[
-  ['tuile','color','Fond'],['tuile2','color2','Dégradé'],['c1','color','Texte'],
-  ['c2','color','2e ligne'],['bord','color','Cadre'],['cstyle','select','Style du cadre'],
+  ['h','head','Texte'],
+  ['font','font','Police'],['c1','color','Couleur'],['c2','color','2e ligne'],
+  ['skc','color','Contour'],['upper','check','MAJUSCULES'],['ital','check','Italique'],
+  ['fsz','range','Taille du texte',.5,1.6,.05],['sk','range','Épaisseur du contour',0,2,.1],
+  ['h','head','Tuile et cadre'],
+  ['tuile','color','Fond'],['tuile2','color2','Dégradé'],['bord','color','Cadre'],['cstyle','select','Style du cadre'],
   ['cadre','check','Cadre visible'],
   ['op','range','Opacité du fond',0,1,.05],['ep','range','Épaisseur du cadre',0,.09,.005],
   ['rad','range','Arrondi (jusqu\'au rond)',0,.5,.01],['glow','range','Lueur',0,2.5,.1]];
  function styleUI(box,get,set,onChange){
   box.innerHTML='';
   for(const [k,type,label,min,max,step] of SFIELDS){
+   if(type==='head'){const h=document.createElement('div');h.className='full lbl';h.style.cssText='margin:6px 0 -2px;color:#fff;font-weight:700';h.textContent=label;box.appendChild(h);continue}
    const lab=document.createElement('label');
    if(type==='range')lab.className='full';
    if(type==='check')lab.className='chk full';
@@ -694,7 +713,11 @@ function initEditor(){
     w.append(ck,col);lab.append(label,w);box.appendChild(lab);continue;
    }
    let inp;
-   if(type==='select'){
+   if(type==='font'){
+    inp=document.createElement('select');lab.className='full';
+    FONTS.forEach(([f,n])=>{const o=document.createElement('option');o.value=f;o.textContent=n;o.style.fontFamily=`'${f}'`;inp.appendChild(o)});
+    inp.value=get(k);inp.style.fontFamily=`'${get(k)}'`;inp.addEventListener('change',()=>inp.style.fontFamily=`'${inp.value}'`);
+   }else if(type==='select'){
     inp=document.createElement('select');
     inp.innerHTML='<option value="plein">Plein</option><option value="pointille">Pointillé</option><option value="double">Double</option><option value="neon">Néon</option>';
     inp.value=get(k);
