@@ -83,6 +83,18 @@ button.wide{width:100%}
 #linkOut{font-size:12px;color:var(--mut)}
 .hint{font-size:12px;color:var(--mut);line-height:1.5}
 .g-imgrow{display:flex;gap:5px}
+.g-goal{display:flex;gap:4px;align-items:center;font-size:12px;color:var(--mut)}
+.g-goal input{width:62px;padding:4px 6px}
+.g-goal b{color:#fff;font-size:15px;min-width:24px;text-align:center}
+.g-goal button{padding:3px 8px}
+.goal{position:absolute;top:5%;right:5%;z-index:5;font-family:'Lilita One',Poppins,sans-serif;color:#fff;background:rgba(0,0,0,.7);
+ padding:.08em .45em .12em;border-radius:1em;line-height:1.1;border:.08em solid var(--accent);text-shadow:0 .06em 0 #000}
+.goal.done{background:#18b55a;border-color:#fff}
+.gbar{position:absolute;left:9%;right:9%;bottom:3.5%;height:4.5%;background:rgba(0,0,0,.5);border-radius:99px;z-index:5;overflow:hidden}
+.gbar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .6s}
+.gbar.done i{background:#18b55a}
+.card.reached{animation:reached 1.2s ease-in-out 2}
+@keyframes reached{50%{transform:scale(1.1);filter:brightness(1.3)}}
 .g-imgrow button{padding:4px 9px;flex-shrink:0}
 .g-thumb{width:52px;height:52px;flex-shrink:0;border:1px solid var(--line);border-radius:8px;object-fit:contain;background:#0b0b10;padding:3px}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:8;padding:16px}
@@ -299,6 +311,7 @@ button.wide{width:100%}
     <h2>Réglages</h2>
     <label>Nom de l'overlay (pour toi)<input id="iNom"></label>
     <label>Titre affiché à l'écran (vide = pas de titre)<input id="iTitre"></label>
+    <label>Format<select id="iFormat"><option value="paysage">Paysage 1920×1080</option><option value="portrait">Vertical 1080×1920 (portrait)</option></select></label>
     <label>Thème<select id="iTheme"></select></label>
     <label>Forme des cadeaux<select id="iForme"><option value="carre">Tuiles carrées</option><option value="rect">Rectangles avec texte à côté</option></select></label>
     <div class="lbl">Style de tous les cadeaux <span style="opacity:.7">(🎨 sur un cadeau pour le régler à part)</span></div>
@@ -329,6 +342,7 @@ button.wide{width:100%}
    <section>
     <h2>Cadeaux <span id="nbGifts"></span></h2>
     <div id="giftList"></div>
+    <button id="bResetGoals" class="wide" hidden style="margin-bottom:8px">↺ Remettre tous les objectifs à 0</button>
     <button id="bAdd" class="wide">➕ Ajouter un cadeau</button>
    </section>
   </aside>
@@ -340,11 +354,12 @@ button.wide{width:100%}
     <button id="bOpen">↗ Plein écran</button>
     <button id="bReplay">▶ Rejouer l'anim</button>
     <button id="bPng">⬇ Télécharger l'image</button>
+    <button id="bShare">🤝 Partager comme modèle</button>
    </div>
    <label class="chk" style="margin:0"><input type="checkbox" id="iAuto"> Live en direct : chaque modification est enregistrée et apparaît tout de suite dans Live Studio</label>
    <div id="pv"><div class="stage" id="pvStage"></div></div>
    <input id="linkOut" readonly placeholder="Le lien pour TikTok Live Studio apparaîtra ici">
-   <p class="hint">Dans TikTok Live Studio : ajoute une source <b>Lien / Navigateur</b>, colle le lien et règle-la en 1920×1080. Connecté à ton compte, ce lien est <b>fixe</b> : colle-le une seule fois, et chaque sauvegarde apparaît aussitôt dans ton live. Ne montre jamais ce lien à l'écran.</p>
+   <p class="hint">Dans TikTok Live Studio : ajoute une source <b>Lien / Navigateur</b>, colle le lien et règle-la à la taille de ton format (1920×1080 en paysage, 1080×1920 en vertical). Connecté à ton compte, ce lien est <b>fixe</b> : colle-le une seule fois, et chaque sauvegarde apparaît aussitôt dans ton live. Ne montre jamais ce lien à l'écran.</p>
   </div>
  </main>
 </div>
@@ -370,7 +385,11 @@ button.wide{width:100%}
 <script>
 /* ---------- Données ---------- */
 const KEY='galu-overlays', KEY_LAST='galu-overlay-last';
-const AREAS={grille:[40,40,1840,1000],bas:[40,770,1840,270],haut:[40,40,1840,270],droite:[1440,40,440,1000],gauche:[40,40,440,1000]};
+const FMT={paysage:[1920,1080],portrait:[1080,1920]};
+function areas(W,H){
+ const b=Math.round(W>H?H*.25:H*.22), c=440;
+ return {grille:[40,40,W-80,H-80],bas:[40,H-40-b,W-80,b],haut:[40,40,W-80,b],droite:[W-40-c,40,c,H-80],gauche:[40,40,c,H-80]};
+}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
 const THEMES={
  neon:['Néon','#ff2d55'],verre:['Verre dépoli','#7c5cff'],sombre:['Minimal sombre','#00d1b2'],clair:['Minimal clair','#ff5a36'],
@@ -450,7 +469,9 @@ function render(stage,cfg,animate){
  stage.classList.add('th-'+(cfg.theme||'neon'));
  stage.style.setProperty('--accent',cfg.accent||'#ff2d55');
  stage.style.setProperty('--tuile',cfg.tuile||'#19b3ad');stage.style.setProperty('--top',cfg.tuileOp??1);stage.style.setProperty('--c2',cfg.couleur2||'#ffd84d');
- const [x,y,w,h]=AREAS[cfg.disposition]||AREAS.grille;
+ const [SW,SH]=FMT[cfg.format]||FMT.paysage;
+ stage.style.width=SW+'px';stage.style.height=SH+'px';stage._w=SW;stage._h=SH;if(stage._fit)stage._fit();
+ const AR=areas(SW,SH), [x,y,w,h]=AR[cfg.disposition]||AR.grille;
  const pad=24, p=document.createElement('div');
  p.className='panel'+(cfg.animation&&animate?' anim':'')+(cfg.panneau?'':' nopanel');
  Object.assign(p.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});p.style.setProperty('--pa',cfg.fond??.55);
@@ -506,13 +527,14 @@ function render(stage,cfg,animate){
    c.appendChild(ico);
    if(txt){
     const lab=document.createElement('div');lab.className='lab';
-    const rd=sv(g,cfg,'rad');lab.style.left=lab.style.right=(4+rd*34)+'%';lab.style.bottom=(5+rd*24)+'%';
+    const rd=sv(g,cfg,'rad');lab.style.left=lab.style.right=(4+rd*34)+'%';lab.style.bottom=(5+rd*24+(Number(g.objectif)>0?6:0))+'%';
     const [a,b]=txt.split('|').map(x=>x.trim());
     lab.appendChild(document.createTextNode(a||''));
     if(b){const l2=document.createElement('span');l2.className='l2';l2.textContent=b;lab.appendChild(l2)}
     textStyle(lab,g,cfg,true);
     lab._lines=b?3:2;c.appendChild(lab);labs.push(lab);
    }
+   goalBadge(c,g,S);
    wrap.appendChild(c);
   });
   if(labs.length){
@@ -565,6 +587,7 @@ function render(stage,cfg,animate){
   if(g.image){const im=document.createElement('img');im.src=g.image;im.alt='';im.onerror=()=>{ico.textContent=g.icone||'🎁'};ico.appendChild(im)}
   else ico.textContent=g.icone||'🎁';
   c.appendChild(ico);
+  goalBadge(c,g,Math.min(cw,ch));
   if(hasText){
    const t=document.createElement('div');t.className='txt';
    if(showNames&&g.nom){const nm=document.createElement('div');nm.className='nom';nm.textContent=g.nom;t.appendChild(nm)}
@@ -625,10 +648,20 @@ function giftStyle(c,g,cfg,S){
    :`inset 0 0 0 ${Math.max(1,S*.008)}px rgba(255,255,255,.75),0 0 ${18*gl}px var(--accent)`)+',0 6px 16px rgba(0,0,0,.45)';
  }
 }
+function goalBadge(c,g,S){
+ const t=Number(g.objectif)||0;if(t<=0)return false;
+ const n=Math.max(0,Number(g.compte)||0),done=n>=t;
+ const b=document.createElement('div');b.className='goal'+(done?' done':'');b.textContent=(done?'✔ ':'')+n+'/'+t;b.style.fontSize=S*.13+'px';
+ const bar=document.createElement('div');bar.className='gbar'+(done?' done':'');
+ const i=document.createElement('i');i.style.width=Math.min(100,n/t*100)+'%';bar.appendChild(i);
+ c.append(b,bar);return true;
+}
 function fit(stage,box,fill){
- const s=fill?Math.min(innerWidth/1920,innerHeight/1080):box.clientWidth/1920;
+ const W=stage._w||1920,H=stage._h||1080;let s;
+ if(fill)s=Math.min(innerWidth/W,innerHeight/H);
+ else{s=box.clientWidth/W;if(H>W)s=Math.min(s,Math.max(360,innerHeight*.78)/H)}
  stage.style.transform=`scale(${s})`;
- if(box)box.style.height=1080*s+'px';
+ if(box){box.style.height=H*s+'px';stage.style.marginLeft=Math.max(0,(box.clientWidth-W*s)/2)+'px'}
 }
 
 /* ---------- Mode affichage (Live Studio) ---------- */
@@ -637,7 +670,7 @@ function displayStage(){
  document.body.classList.add('display');
  document.getElementById('editor').hidden=true;
  const st=document.getElementById('dispStage');st.hidden=false;
- const f=()=>fit(st,null,true);f();addEventListener('resize',f);
+ const f=()=>fit(st,null,true);st._fit=f;f();addEventListener('resize',f);
  addEventListener('hashchange',()=>location.reload());
  return st;
 }
@@ -648,6 +681,7 @@ if(mf){
  if(dbg){dbg.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;background:rgba(0,0,0,.8);color:#7CFC00;font:16px monospace;padding:8px 12px;border-radius:8px;white-space:pre';document.body.appendChild(dbg)}
  const info={version:APP_VERSION,lectures:0,maj:'-',source:'-',erreur:'aucune',tempsReel:'en attente'};
  const showDbg=()=>{if(dbg)dbg.textContent=`Galu Overlay ${info.version}\nLectures : ${info.lectures} (dernière ${new Date().toLocaleTimeString('fr-FR')})\nDernière mise à jour affichée : ${info.maj} via ${info.source}\nTemps réel : ${info.tempsReel}\nErreur : ${info.erreur}`};
+ const reachedBefore=new Set();let firstShow=true;
  const show=async(d,src)=>{
   if(!d)return;
   const mj=Number(d.maj)||0;if(mj&&mj<lastMaj)return;
@@ -655,7 +689,13 @@ if(mf){
   lastMaj=Math.max(lastMaj,mj);
   if(k===curStr)return;curStr=k;
   info.maj=mj?new Date(mj).toLocaleTimeString('fr-FR'):'-';info.source=src;showDbg();
-  render(st,await resolveFond(d),true);
+  render(st,await resolveFond(d),firstShow);
+  (d.cadeaux||[]).forEach((g,i)=>{
+   const ok=Number(g.objectif)>0&&(Number(g.compte)||0)>=Number(g.objectif);
+   if(ok&&!reachedBefore.has(i)&&!firstShow){const c=st.querySelectorAll('.card')[i];if(c)c.classList.add('reached')}
+   ok?reachedBefore.add(i):reachedBefore.delete(i);
+  });
+  firstShow=false;
  };
  // 1) Lecture directe toutes les 5 secondes (marche partout, même dans Live Studio)
  const poll=()=>restGet('overlays',id).then(d=>{info.lectures++;info.erreur='aucune';showDbg();return show(d,'lecture directe')})
@@ -690,7 +730,8 @@ function initEditor(){
  const cloud=()=>!!user;
  let t=null;
 
- const toast=msg=>{const e=$('toast');e.textContent=msg;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1800)};
+ const toast=(msg,ms)=>{const e=$('toast');e.textContent=msg;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),ms||1800)};
+ let keepCur=false;
  const viewCfg=()=>{
   if(cur.fondImage&&String(cur.fondImage).startsWith('fs:')){
    const id=cur.fondImage.slice(3);
@@ -705,7 +746,7 @@ function initEditor(){
 
  function fillSettings(){
   $('iNom').value=cur.nom;$('iTitre').value=cur.titre;$('iDisp').value=cur.disposition;
-  $('iFond').value=cur.fond;globalStyleUI();$('iAnim').checked=cur.animation;$('iFocus').checked=cur.miseEnAvant;$('iForme').value=cur.forme||'carre';$('iPanneau').checked=!!cur.panneau;$('iTheme').value=cur.theme||'neon';$('iNoms').checked=!!cur.afficherNoms;
+  $('iFond').value=cur.fond;globalStyleUI();$('iAnim').checked=cur.animation;$('iFocus').checked=cur.miseEnAvant;$('iFormat').value=cur.format||'paysage';$('iForme').value=cur.forme||'carre';$('iPanneau').checked=!!cur.panneau;$('iTheme').value=cur.theme||'neon';$('iNoms').checked=!!cur.afficherNoms;
   const fsBg=String(cur.fondImage||'').startsWith('fs:');
   $('iBg').value=fsBg?'':(cur.fondImage||'');$('iBg').placeholder=fsBg?'Ton image envoyée ✔ (✕ pour la retirer)':'Lien d\'image, ou envoie la tienne →';$('iBgMode').value=cur.fondMode||'ecran';$('iBgOp').value=cur.fondImageOp??1;
   document.documentElement.style.setProperty('--accent',cur.accent);
@@ -730,6 +771,7 @@ function initEditor(){
   });
  }
  const openSt=new WeakSet();
+ const resetVis=()=>{$('bResetGoals').hidden=!cur.cadeaux.some(g=>Number(g.objectif)>0)};
  const SFIELDS=[
   ['h','head','Texte'],
   ['font','font','Police'],['c1','color','Couleur'],['c2','color','2e ligne'],
@@ -781,11 +823,12 @@ function initEditor(){
    ()=>soon());
  }
  function drawGifts(){
+  resetVis();
   const L=$('giftList');L.innerHTML='';
   $('nbGifts').textContent=cur.cadeaux.length;
   cur.cadeaux.forEach((g,i)=>{
    const d=document.createElement('div');d.className='gift';
-   d.innerHTML=`<input class="g-ico" title="Emoji"><div class="g-main"><input class="g-nom" placeholder="Nom du cadeau"><input class="g-act" placeholder="Texte (ex. : JET | MAGIQUE → 2e ligne en couleur)"><div class="g-imgrow"><input class="g-img" placeholder="Image : lien ou images/rose.png"><button data-a="gal" title="Choisir dans la galerie">🖼</button></div></div><div class="g-btns"><button data-a="style" title="Couleurs de ce cadeau">🎨</button><button data-a="up">↑</button><button data-a="down">↓</button><button data-a="del">✕</button></div>`;
+   d.innerHTML=`<input class="g-ico" title="Emoji"><div class="g-main"><input class="g-nom" placeholder="Nom du cadeau"><input class="g-act" placeholder="Texte (ex. : JET | MAGIQUE → 2e ligne en couleur)"><div class="g-imgrow"><input class="g-img" placeholder="Image : lien ou images/rose.png"><button data-a="gal" title="Choisir dans la galerie">🖼</button></div><div class="g-goal"></div></div><div class="g-btns"><button data-a="style" title="Couleurs de ce cadeau">🎨</button><button data-a="up">↑</button><button data-a="down">↓</button><button data-a="del">✕</button></div>`;
    const f={'g-ico':'icone','g-nom':'nom','g-act':'action','g-img':'image'};
    for(const cls in f){const inp=d.querySelector('.'+cls);inp.value=g[f[cls]]||'';inp.oninput=()=>{g[f[cls]]=inp.value;soon();if(cls==='g-img')thumb()}}
    d.querySelector('.g-nom').hidden=!cur.afficherNoms;
@@ -803,6 +846,21 @@ function initEditor(){
     if(a==='down'&&i<arr.length-1)[arr[i+1],arr[i]]=[arr[i],arr[i+1]];
     drawGifts();preview(false);
    });
+   // Objectif
+   const gg=d.querySelector('.g-goal');
+   const drawGoal=()=>{
+    gg.innerHTML='';
+    if(!(Number(g.objectif)>0)){const ab=document.createElement('button');ab.textContent='🎯 Ajouter un objectif';ab.onclick=()=>{g.objectif=10;g.compte=0;drawGoal();preview(false);pushLive()};gg.appendChild(ab);return}
+    const mk=(t,f,title)=>{const b=document.createElement('button');b.textContent=t;b.title=title||'';b.onclick=f;return b};
+    const val=document.createElement('b');val.textContent=Number(g.compte)||0;
+    const obj=document.createElement('input');obj.type='number';obj.min=1;obj.value=g.objectif;obj.title='Objectif';
+    obj.onchange=()=>{g.objectif=Math.max(1,Number(obj.value)||1);preview(false);pushLive()};
+    const step=dlt=>{g.compte=Math.max(0,(Number(g.compte)||0)+dlt);val.textContent=g.compte;preview(false);pushLive();resetVis()};
+    gg.append('🎯',mk('−',()=>step(-1),'Retirer 1'),val,'/',obj,mk('+',()=>step(1),'Ajouter 1'),
+     mk('↺',()=>{g.compte=0;val.textContent=0;preview(false);pushLive();resetVis()},'Remettre à 0'),
+     mk('✕',()=>{delete g.objectif;delete g.compte;drawGoal();preview(false);pushLive();resetVis()},'Enlever l\'objectif'));
+   };
+   drawGoal();
    const KEYS=[...Object.keys(SKEYS),'cadreOff'];
    const sb=d.querySelector('[data-a=style]');
    sb.classList.toggle('primary',KEYS.some(k=>g[k]!==undefined));
@@ -821,11 +879,13 @@ function initEditor(){
 
  /* Réglages */
  const bind=(id,key,conv)=>{$(id).oninput=$(id).onchange=e=>{const el=e.target;cur[key]=el.type==='checkbox'?el.checked:(conv?conv(el.value):el.value);if(key==='accent')document.documentElement.style.setProperty('--accent',cur.accent);soon()}};
- bind('iNom','nom');bind('iTitre','titre');bind('iDisp','disposition');bind('iFond','fond',Number);bind('iAnim','animation');bind('iFocus','miseEnAvant');bind('iForme','forme');bind('iPanneau','panneau');
+ bind('iNom','nom');bind('iTitre','titre');bind('iDisp','disposition');bind('iFond','fond',Number);bind('iAnim','animation');bind('iFocus','miseEnAvant');bind('iFormat','format');bind('iForme','forme');bind('iPanneau','panneau');
  $('iTheme').innerHTML=THEME_GROUPS.map(([g,ids])=>`<optgroup label="${g}">`+ids.map(i=>`<option value="${i}">${THEMES[i][0]}</option>`).join('')+'</optgroup>').join('');
  $('iTheme').onchange=e=>{cur.theme=e.target.value;cur.accent=THEMES[cur.theme][1];fillSettings();preview(true)};$('iNoms').onchange=e=>{cur.afficherNoms=e.target.checked;drawGifts();preview(false)};bind('iBg','fondImage');bind('iBgMode','fondMode');bind('iBgOp','fondImageOp',Number);
 
  $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''});drawGifts();preview(false);const ins=$('giftList').querySelectorAll('.g-nom');ins[ins.length-1].focus()};
+ let pushT=null;
+ function pushLive(){if(!cloud()||!saved.some(o=>o.id===cur.id))return;clearTimeout(pushT);pushT=setTimeout(()=>saveCloud(true).catch(()=>{}),350)}
  async function saveCloud(silent){
   const {F,db}=fb;
   if(!saved.some(o=>o.id===cur.id))cur.id=F.doc(F.collection(db,'overlays')).id;
@@ -856,6 +916,31 @@ function initEditor(){
  };
  $('bOpen').onclick=()=>window.open(link(),'_blank');
  $('bReplay').onclick=()=>preview(true);
+ $('bShare').onclick=async()=>{
+  if(!cloud()){toast('Connecte-toi pour partager un modèle');return}
+  try{
+   const {F,db}=fb, ref=F.doc(F.collection(db,'overlays'));
+   const data=clone(cur);delete data.id;
+   data.cadeaux=(data.cadeaux||[]).map(g=>{const x={...g};delete x.compte;return x});
+   Object.assign(data,{owner:user.uid,modele:true,auteur:user.displayName||'',maj:Date.now()});
+   await F.setDoc(ref,data);
+   const l=location.href.split('#')[0]+'#modele='+ref.id;$('linkOut').value=l;
+   try{await navigator.clipboard.writeText(l)}catch(e){$('linkOut').select()}
+   toast('Lien du modèle copié ✔ Envoie-le à tes créas',4000);
+  }catch(e){toast('Partage impossible ('+(e.code||e.message)+')')}
+ };
+ const mm=location.hash.match(/^#modele=([\w-]+)/);
+ if(mm){
+  keepCur=true;
+  restGet('overlays',mm[1]).then(d=>{
+   if(!d||!d.modele){toast('Modèle introuvable',4000);return}
+   const c=clone(d);['owner','modele','auteur','maj'].forEach(k=>delete c[k]);
+   c.id=uid();c.nom=(d.nom||'Modèle')+(d.auteur?' – modèle de '+d.auteur:' – modèle');
+   cur=c;refreshAll(true);history.replaceState(null,'',location.pathname);
+   toast('Modèle chargé ✔ Clique sur 💾 Sauvegarder pour le garder',6000);
+  }).catch(()=>toast('Impossible de charger le modèle',4000));
+ }
+ $('bResetGoals').onclick=()=>{cur.cadeaux.forEach(g=>{if(Number(g.objectif)>0)g.compte=0});drawGifts();preview(false);pushLive();toast('Objectifs remis à 0')};
 
  /* ----- Télécharger l'image de l'overlay (PNG 1920x1080, fond transparent) ----- */
  const loadH2I=()=>window.htmlToImage?Promise.resolve():new Promise((ok,ko)=>{
@@ -887,7 +972,8 @@ function initEditor(){
  }
  $('bPng').onclick=async()=>{
   const b=$('bPng');if(b.disabled)return;b.disabled=true;toast('Création de l\'image…');
-  const holder=document.createElement('div');holder.style.cssText='position:fixed;left:-30000px;top:0;width:1920px;height:1080px;overflow:hidden';
+  const [EW,EH]=FMT[cur.format]||FMT.paysage;
+  const holder=document.createElement('div');holder.style.cssText=`position:fixed;left:-30000px;top:0;width:${EW}px;height:${EH}px;overflow:hidden`;
   const stg=document.createElement('div');stg.className='stage';holder.appendChild(stg);document.body.appendChild(holder);
   try{
    await loadH2I();
@@ -897,7 +983,7 @@ function initEditor(){
    await Promise.all([...stg.querySelectorAll('img')].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r})));
    render(stg,c,false);await new Promise(r=>setTimeout(r,250));
    let fcss='';try{fcss=await fontCSS(stg)}catch(e){}
-   const url=await window.htmlToImage.toPng(stg,{width:1920,height:1080,pixelRatio:1,cacheBust:true,fontEmbedCSS:fcss||undefined});
+   const url=await window.htmlToImage.toPng(stg,{width:EW,height:EH,pixelRatio:1,cacheBust:true,fontEmbedCSS:fcss||undefined});
    const a=document.createElement('a');a.href=url;a.download=(cur.nom||'overlay').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')+'.png';a.click();
    toast('Image téléchargée ✔');
   }catch(e){toast('Image impossible : '+(e.message||e))}
@@ -935,8 +1021,8 @@ function initEditor(){
    user=u;if(unsubList){unsubList();unsubList=null}
    if(u){
     unsubList=F.onSnapshot(F.query(F.collection(db,'overlays'),F.where('owner','==',u.uid)),snap=>{
-     saved=snap.docs.map(d=>{const o={...d.data(),id:d.id};delete o.owner;return o}).sort((a,b)=>(b.maj||0)-(a.maj||0));
-     if(!saved.some(o=>o.id===cur.id)&&saved.length&&getLast()&&saved.some(o=>o.id===getLast())){cur=clone(saved.find(o=>o.id===getLast()));refreshAll(false)}
+     saved=snap.docs.filter(d=>!d.data().modele).map(d=>{const o={...d.data(),id:d.id};delete o.owner;return o}).sort((a,b)=>(b.maj||0)-(a.maj||0));
+     if(!keepCur&&!saved.some(o=>o.id===cur.id)&&saved.length&&getLast()&&saved.some(o=>o.id===getLast())){cur=clone(saved.find(o=>o.id===getLast()));refreshAll(false)}
      drawSaved();
     },err=>toast('Lecture impossible ('+err.code+')'));
     try{const d=await F.getDoc(F.doc(db,'users',u.uid));favs=new Set((d.exists()&&d.data().favoris)||[])}catch(e){}
