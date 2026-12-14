@@ -339,6 +339,7 @@ button.wide{width:100%}
     <button id="bLink">🔗 Copier le lien Live Studio</button>
     <button id="bOpen">↗ Plein écran</button>
     <button id="bReplay">▶ Rejouer l'anim</button>
+    <button id="bPng">⬇ Télécharger l'image</button>
    </div>
    <label class="chk" style="margin:0"><input type="checkbox" id="iAuto"> Live en direct : chaque modification est enregistrée et apparaît tout de suite dans Live Studio</label>
    <div id="pv"><div class="stage" id="pvStage"></div></div>
@@ -402,13 +403,24 @@ async function loadFB(withAuth){
  if(withAuth&&!FB.A){FB.A=await import(base+'firebase-auth.js');FB.auth=FB.A.getAuth(FB.app)}
  return FB;
 }
+const APP_VERSION='14 déc. v2';
+const fv=v=>{if(!v)return null;if('stringValue'in v)return v.stringValue;if('integerValue'in v)return Number(v.integerValue);if('doubleValue'in v)return v.doubleValue;
+ if('booleanValue'in v)return v.booleanValue;if('nullValue'in v)return null;if('arrayValue'in v)return (v.arrayValue.values||[]).map(fv);if('mapValue'in v)return fm(v.mapValue.fields);
+ if('timestampValue'in v)return v.timestampValue;return null};
+const fm=f=>{const o={};for(const k in (f||{}))o[k]=fv(f[k]);return o};
+async function restGet(col,id){
+ const r=await fetch(`https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/${col}/${encodeURIComponent(id)}?key=${FIREBASE_CONFIG.apiKey}`,{cache:'no-store'});
+ if(r.status===404)return null;
+ if(!r.ok)throw new Error('HTTP '+r.status);
+ return fm((await r.json()).fields);
+}
 const fondCache={};
 async function resolveFond(c){
  if(!c||!c.fondImage||!String(c.fondImage).startsWith('fs:'))return c;
  const id=c.fondImage.slice(3);
  if(!(id in fondCache)){
-  try{const fb=await loadFB(false);const d=await fb.F.getDoc(fb.F.doc(fb.db,'fonds',id));fondCache[id]=d.exists()?d.data().data:''}
-  catch(e){fondCache[id]=''}
+  try{const d=await restGet('fonds',id);fondCache[id]=d?d.data:''}
+  catch(e){delete fondCache[id];return {...c,fondImage:''}}
  }
  return {...c,fondImage:fondCache[id]};
 }
@@ -506,10 +518,9 @@ function render(stage,cfg,animate){
   if(labs.length){
    const fitLabs=()=>{
     // 1) taille commune (comme si tous étaient à 100 %), 2) chaque cadeau applique son % et rétrécit seul si besoin
-    const over=l=>l.scrollWidth>l.clientWidth+1||l.scrollHeight>parseFloat(l.style.fontSize)*1.02*l._lines+2;
-    let fs=S*.18;labs.forEach(l=>l.style.fontSize=fs+'px');
-    for(let k=0;k<40&&fs>10&&labs.some(over);k++){fs*=.94;labs.forEach(l=>l.style.fontSize=fs+'px')}
-    labs.forEach(l=>{let f=fs*l._m;l.style.fontSize=f+'px';for(let k=0;k<40&&f>8&&over(l);k++){f*=.94;l.style.fontSize=f+'px'}});
+    const over=l=>l.scrollWidth>l.clientWidth+1||l.scrollHeight>parseFloat(l.style.fontSize)*(0.98*l._lines+0.4)+2;
+    // Chaque texte prend la plus grande taille qui tient dans sa tuile (× son réglage de taille)
+    labs.forEach(l=>{let f=S*.18*l._m;l.style.fontSize=f+'px';for(let k=0;k<50&&f>8&&over(l);k++){f*=.94;l.style.fontSize=f+'px'}});
    };
    fitLabs();
    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(wrap.isConnected)fitLabs()});
@@ -621,7 +632,7 @@ function fit(stage,box,fill){
 }
 
 /* ---------- Mode affichage (Live Studio) ---------- */
-const m=location.hash.match(/^#o=(.+)$/), mid=location.hash.match(/^#id=([\w-]+)/), mf=location.hash.match(/^#f=([\w-]+)/);
+const m=location.hash.match(/^#o=(.+)$/), mid=location.hash.match(/^#id=([\w-]+)/), mf=location.hash.match(/^#f=([\w-]+)/), DEBUG=/[#&?]debug/.test(location.href);
 function displayStage(){
  document.body.classList.add('display');
  document.getElementById('editor').hidden=true;
@@ -632,19 +643,31 @@ function displayStage(){
 }
 if(mf){
  const st=displayStage();
- (async()=>{
-  const fb=await loadFB(false).catch(()=>null);if(!fb)return;
-  const ref=fb.F.doc(fb.db,'overlays',mf[1]);let curStr='';
-  const show=async snap=>{
-   if(!snap||!snap.exists())return;
-   const d=snap.data(),k=JSON.stringify(d);if(k===curStr)return;curStr=k;
-   render(st,await resolveFond(d),true);
-  };
-  // Temps réel…
-  fb.F.onSnapshot(ref,show,()=>{});
-  // …et filet de sécurité : relecture directe du serveur toutes les 10 secondes
-  setInterval(()=>fb.F.getDocFromServer(ref).then(show).catch(()=>{}),10000);
- })();
+ const id=mf[1];let lastMaj=-1,curStr='';
+ const dbg=DEBUG?document.createElement('div'):null;
+ if(dbg){dbg.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;background:rgba(0,0,0,.8);color:#7CFC00;font:16px monospace;padding:8px 12px;border-radius:8px;white-space:pre';document.body.appendChild(dbg)}
+ const info={version:APP_VERSION,lectures:0,maj:'-',source:'-',erreur:'aucune',tempsReel:'en attente'};
+ const showDbg=()=>{if(dbg)dbg.textContent=`Galu Overlay ${info.version}\nLectures : ${info.lectures} (dernière ${new Date().toLocaleTimeString('fr-FR')})\nDernière mise à jour affichée : ${info.maj} via ${info.source}\nTemps réel : ${info.tempsReel}\nErreur : ${info.erreur}`};
+ const show=async(d,src)=>{
+  if(!d)return;
+  const mj=Number(d.maj)||0;if(mj&&mj<lastMaj)return;
+  const k=JSON.stringify({...d,maj:0,owner:0},Object.keys(d).sort());
+  lastMaj=Math.max(lastMaj,mj);
+  if(k===curStr)return;curStr=k;
+  info.maj=mj?new Date(mj).toLocaleTimeString('fr-FR'):'-';info.source=src;showDbg();
+  render(st,await resolveFond(d),true);
+ };
+ // 1) Lecture directe toutes les 5 secondes (marche partout, même dans Live Studio)
+ const poll=()=>restGet('overlays',id).then(d=>{info.lectures++;info.erreur='aucune';showDbg();return show(d,'lecture directe')})
+  .catch(e=>{info.erreur=String(e.message||e);showDbg()});
+ poll();setInterval(poll,5000);
+ // 2) Temps réel en bonus, quand le navigateur le permet
+ loadFB(false).then(fb=>{
+  if(!fb)return;
+  fb.F.onSnapshot(fb.F.doc(fb.db,'overlays',id),snap=>{info.tempsReel='actif';showDbg();if(snap.exists())show(snap.data(),'temps réel')},
+   e=>{info.tempsReel='bloqué ('+(e.code||e.message)+')';showDbg()});
+ }).catch(e=>{info.tempsReel='indisponible';showDbg()});
+ showDbg();
 }else if(mid){
  // Ancien lien (overlay enregistré dans le dépôt GitHub)
  const st=displayStage();let curStr='';
@@ -833,6 +856,29 @@ function initEditor(){
  };
  $('bOpen').onclick=()=>window.open(link(),'_blank');
  $('bReplay').onclick=()=>preview(true);
+
+ /* ----- Télécharger l'image de l'overlay (PNG 1920x1080, fond transparent) ----- */
+ const loadH2I=()=>window.htmlToImage?Promise.resolve():new Promise((ok,ko)=>{
+  const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js';
+  sc.onload=ok;sc.onerror=()=>ko(new Error('outil de capture indisponible'));document.head.appendChild(sc);
+ });
+ $('bPng').onclick=async()=>{
+  const b=$('bPng');if(b.disabled)return;b.disabled=true;toast('Création de l\'image…');
+  const holder=document.createElement('div');holder.style.cssText='position:fixed;left:-30000px;top:0;width:1920px;height:1080px;overflow:hidden';
+  const stg=document.createElement('div');stg.className='stage';holder.appendChild(stg);document.body.appendChild(holder);
+  try{
+   await loadH2I();
+   const c=await resolveFond({...clone(cur),animation:false,miseEnAvant:false});
+   render(stg,c,false);
+   if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+   await Promise.all([...stg.querySelectorAll('img')].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r})));
+   render(stg,c,false);await new Promise(r=>setTimeout(r,250));
+   const url=await window.htmlToImage.toPng(stg,{width:1920,height:1080,pixelRatio:1,cacheBust:true});
+   const a=document.createElement('a');a.href=url;a.download=(cur.nom||'overlay').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')+'.png';a.click();
+   toast('Image téléchargée ✔');
+  }catch(e){toast('Image impossible : '+(e.message||e))}
+  finally{holder.remove();b.disabled=false}
+ };
 
  /* ----- Live en direct (sauvegarde automatique) ----- */
  const norm=o=>{const c=clone(o);delete c.maj;delete c.id;delete c.owner;return JSON.stringify(c)};
