@@ -862,6 +862,29 @@ function initEditor(){
   const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js';
   sc.onload=ok;sc.onerror=()=>ko(new Error('outil de capture indisponible'));document.head.appendChild(sc);
  });
+ // Intègre dans l'image les polices réellement utilisées (sinon l'outil met une police de remplacement)
+ const fontData={};
+ async function fontCSS(root){
+  const used=new Set();
+  [root,...root.querySelectorAll('*')].forEach(el=>{getComputedStyle(el).fontFamily.split(',').forEach(f=>used.add(f.replace(/["']/g,'').trim().toLowerCase()))});
+  const link=document.querySelector('link[href*="fonts.googleapis.com/css2"]');if(!link)return '';
+  const css=await (await fetch(link.href)).text();
+  const out=[];const re=/\/\*\s*([\w-]+)\s*\*\/\s*@font-face\s*\{([^}]*)\}/g;let m;
+  const jobs=[];
+  while((m=re.exec(css))){
+   const subset=m[1],body=m[2];
+   if(subset!=='latin'&&subset!=='latin-ext')continue;
+   const fam=(body.match(/font-family:\s*['"]?([^;'"]+)/)||[])[1];
+   if(!fam||!used.has(fam.trim().toLowerCase()))continue;
+   const url=(body.match(/url\(([^)]+)\)/)||[])[1];if(!url)continue;
+   jobs.push((async()=>{
+    if(!fontData[url]){const bl=await (await fetch(url)).blob();fontData[url]=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(bl)})}
+    out.push('@font-face{'+body.replace(url,fontData[url])+'}');
+   })());
+  }
+  await Promise.all(jobs);
+  return out.join('\n');
+ }
  $('bPng').onclick=async()=>{
   const b=$('bPng');if(b.disabled)return;b.disabled=true;toast('Création de l\'image…');
   const holder=document.createElement('div');holder.style.cssText='position:fixed;left:-30000px;top:0;width:1920px;height:1080px;overflow:hidden';
@@ -873,7 +896,8 @@ function initEditor(){
    if(document.fonts&&document.fonts.ready)await document.fonts.ready;
    await Promise.all([...stg.querySelectorAll('img')].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r})));
    render(stg,c,false);await new Promise(r=>setTimeout(r,250));
-   const url=await window.htmlToImage.toPng(stg,{width:1920,height:1080,pixelRatio:1,cacheBust:true});
+   let fcss='';try{fcss=await fontCSS(stg)}catch(e){}
+   const url=await window.htmlToImage.toPng(stg,{width:1920,height:1080,pixelRatio:1,cacheBust:true,fontEmbedCSS:fcss||undefined});
    const a=document.createElement('a');a.href=url;a.download=(cur.nom||'overlay').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')+'.png';a.click();
    toast('Image téléchargée ✔');
   }catch(e){toast('Image impossible : '+(e.message||e))}
