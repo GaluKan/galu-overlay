@@ -393,7 +393,12 @@ async function loadFB(withAuth){
  if(FB&&(!withAuth||FB.A))return FB;
  const base='https://www.gstatic.com/firebasejs/10.12.2/';
  const app=await import(base+'firebase-app.js'), F=await import(base+'firebase-firestore.js');
- if(!FB){const a=app.initializeApp(FIREBASE_CONFIG);FB={app:a,F,db:F.getFirestore(a)}}
+ if(!FB){
+  const a=app.initializeApp(FIREBASE_CONFIG);let db;
+  // Détection automatique du mode « long polling » : plus fiable dans les navigateurs intégrés (Live Studio, OBS…)
+  try{db=F.initializeFirestore(a,{experimentalAutoDetectLongPolling:true})}catch(e){db=F.getFirestore(a)}
+  FB={app:a,F,db};
+ }
  if(withAuth&&!FB.A){FB.A=await import(base+'firebase-auth.js');FB.auth=FB.A.getAuth(FB.app)}
  return FB;
 }
@@ -629,10 +634,16 @@ if(mf){
  const st=displayStage();
  (async()=>{
   const fb=await loadFB(false).catch(()=>null);if(!fb)return;
-  fb.F.onSnapshot(fb.F.doc(fb.db,'overlays',mf[1]),async snap=>{
-   if(!snap.exists())return;
-   render(st,await resolveFond(snap.data()),true);
-  },()=>{});
+  const ref=fb.F.doc(fb.db,'overlays',mf[1]);let curStr='';
+  const show=async snap=>{
+   if(!snap||!snap.exists())return;
+   const d=snap.data(),k=JSON.stringify(d);if(k===curStr)return;curStr=k;
+   render(st,await resolveFond(d),true);
+  };
+  // Temps réel…
+  fb.F.onSnapshot(ref,show,()=>{});
+  // …et filet de sécurité : relecture directe du serveur toutes les 10 secondes
+  setInterval(()=>fb.F.getDocFromServer(ref).then(show).catch(()=>{}),10000);
  })();
 }else if(mid){
  // Ancien lien (overlay enregistré dans le dépôt GitHub)
