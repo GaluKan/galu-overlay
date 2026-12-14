@@ -1,13 +1,10 @@
 rules_version = '2';
 // Galu Overlay : chacun ne voit et ne modifie que ses propres overlays.
-// Un overlay ou un fond peut être lu par son identifiant (lien Live Studio),
-// mais personne ne peut lister ceux des autres ni les modifier.
 service cloud.firestore {
   match /databases/{database}/documents {
     function connecte() { return request.auth != null; }
     function proprio() { return connecte() && resource.data.owner == request.auth.uid; }
     function devientProprio() { return connecte() && request.resource.data.owner == request.auth.uid; }
-
     match /overlays/{id} {
       allow get: if true;
       allow list: if proprio();
@@ -15,7 +12,6 @@ service cloud.firestore {
       allow update: if proprio() && devientProprio();
       allow delete: if proprio();
     }
-
     match /fonds/{id} {
       allow get: if true;
       allow list: if proprio();
@@ -23,9 +19,21 @@ service cloud.firestore {
       allow update: if proprio() && devientProprio();
       allow delete: if proprio();
     }
-
     match /users/{uid} {
       allow read, write: if connecte() && request.auth.uid == uid;
+    }
+    // Cadeaux en direct : Star-Pro écrit les cadeaux reçus, l'overlay les lit
+    match /webhook/{key} {
+      allow get: if true;
+      allow create: if devientProprio();
+      allow update: if proprio() || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['comptes']);
+      allow delete: if proprio();
+      match /cadeaux/{id} {
+        allow create: if exists(/databases/$(database)/documents/webhook/$(key))
+          && request.resource.data.keys().hasOnly(['cadeau', 'pseudo', 'nombre', 'pieces'])
+          && request.resource.data.cadeau is string && request.resource.data.cadeau.size() < 120;
+        allow get, list, delete: if true;
+      }
     }
   }
 }

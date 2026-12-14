@@ -94,6 +94,11 @@ button.wide{width:100%}
 .gbar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .6s}
 .gbar.done i{background:#18b55a}
 .card.reached{animation:reached 1.2s ease-in-out 2}
+.card.hit{animation:hit 1.6s ease-out}
+@keyframes hit{0%{transform:scale(1)}12%{transform:scale(1.2);filter:brightness(1.7) drop-shadow(0 0 30px #fff)}100%{transform:scale(1)}}
+.plus{position:absolute;left:0;right:0;top:30%;text-align:center;z-index:9;font-family:'Lilita One',Poppins,sans-serif;color:#fff;
+ text-shadow:0 0 .1em #000,0 .06em 0 #000,0 0 .4em var(--accent);animation:plus 1.8s ease-out forwards;pointer-events:none}
+@keyframes plus{0%{opacity:0;transform:translateY(20%) scale(.6)}15%{opacity:1;transform:translateY(0) scale(1.15)}100%{opacity:0;transform:translateY(-120%) scale(1)}}
 @keyframes reached{50%{transform:scale(1.1);filter:brightness(1.3)}}
 .g-imgrow button{padding:4px 9px;flex-shrink:0}
 .g-thumb{width:52px;height:52px;flex-shrink:0;border:1px solid var(--line);border-radius:8px;object-fit:contain;background:#0b0b10;padding:3px}
@@ -342,6 +347,15 @@ button.wide{width:100%}
     <div id="acOn" hidden>
      <div class="who"><img id="acPic" alt=""><div><b id="acName"></b><small id="acMail"></small></div></div>
      <button id="acImport" class="wide" hidden style="margin-bottom:8px"></button>
+     <div style="border-top:1px dashed var(--line);margin:4px 0 10px;padding-top:10px">
+      <div class="lbl" style="color:#fff;font-weight:700">⚡ Cadeaux en direct (Star-Pro)</div>
+      <button id="whCreate" class="wide">Créer mon adresse webhook</button>
+      <div id="whInfo" hidden>
+       <label>URL du webhook (à coller dans Star-Pro)<div class="g-imgrow"><input id="whUrl" readonly><button id="whUrlCp" title="Copier">📋</button></div></label>
+       <label>Contenu envoyé (à coller dans Star-Pro)<div class="g-imgrow"><textarea id="whBody" readonly rows="3" style="font:12px monospace;background:#111118;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px;width:100%"></textarea><button id="whBodyCp" title="Copier">📋</button></div></label>
+       <p class="hint">Dans Star-Pro : déclencheur « Cadeau reçu → Tous les cadeaux », réaction « Webhook », méthode <b>POST</b>. Puis coche « Réagir aux cadeaux reçus » dans les réglages de chaque overlay.</p>
+      </div>
+     </div>
      <button id="acOut" class="wide">Se déconnecter</button>
     </div>
     <p id="acNone" class="hint" hidden>Les comptes ne sont pas encore activés sur ce site : tes overlays restent enregistrés sur ce PC.</p>
@@ -377,6 +391,7 @@ button.wide{width:100%}
     <label class="chk"><input type="checkbox" id="iAnim"> Animation d'apparition</label>
     <label class="chk"><input type="checkbox" id="iFocus"> Mise en avant tournante</label>
     <label class="chk"><input type="checkbox" id="iNoms"> Afficher le nom des cadeaux</label>
+    <label class="chk"><input type="checkbox" id="iWebhook"> ⚡ Réagir aux cadeaux reçus (Star-Pro)</label>
    </section>
 
    <section>
@@ -472,6 +487,22 @@ async function restGet(col,id){
  if(r.status===404)return null;
  if(!r.ok)throw new Error('HTTP '+r.status);
  return fm((await r.json()).fields);
+}
+const FS_BASE=()=>`https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents`;
+async function restList(path){
+ const r=await fetch(`${FS_BASE()}/${path}?key=${FIREBASE_CONFIG.apiKey}&pageSize=100`,{cache:'no-store'});
+ if(!r.ok)throw new Error('HTTP '+r.status);
+ return ((await r.json()).documents||[]).map(d=>({name:d.name,createTime:d.createTime,...fm(d.fields)}));
+}
+async function restDelete(name){
+ const r=await fetch(`https://firestore.googleapis.com/v1/${name}?key=${FIREBASE_CONFIG.apiKey}&currentDocument.exists=true`,{method:'DELETE'});
+ return r.ok;
+}
+async function restIncrement(key,counts){
+ const t=Object.entries(counts).map(([k,n])=>({fieldPath:'comptes.'+k,increment:{integerValue:String(n)}}));
+ if(!t.length)return;
+ await fetch(`https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents:commit?key=${FIREBASE_CONFIG.apiKey}`,
+  {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({writes:[{transform:{document:`projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/webhook/${key}`,fieldTransforms:t}}]})});
 }
 const fondCache={};
 async function resolveFond(c){
@@ -574,7 +605,7 @@ function render(stage,cfg,animate){
     textStyle(lab,g,cfg,true);
     lab._lines=b?3:2;c.appendChild(lab);labs.push(lab);
    }
-   goalBadge(c,g,S);
+   goalBadge(c,g,S,cfg);
    addFx(wrap,c,g,cfg,i,S,S);
   });
   if(labs.length){
@@ -627,7 +658,7 @@ function render(stage,cfg,animate){
   if(g.image){const im=document.createElement('img');im.src=g.image;im.alt='';im.onerror=()=>{ico.textContent=g.icone||'🎁'};ico.appendChild(im)}
   else ico.textContent=g.icone||'🎁';
   c.appendChild(ico);
-  goalBadge(c,g,Math.min(cw,ch));
+  goalBadge(c,g,Math.min(cw,ch),cfg);
   if(hasText){
    const t=document.createElement('div');t.className='txt';
    if(showNames&&g.nom){const nm=document.createElement('div');nm.className='nom';nm.textContent=g.nom;t.appendChild(nm)}
@@ -716,9 +747,13 @@ function addFx(wrap,c,g,cfg,i,w,h){
  fw.style.setProperty('--vit',sv(g,cfg,'vfx'));fw.style.setProperty('--accent',sv(g,cfg,'bord'));
  fw.appendChild(c);wrap.appendChild(fw);
 }
-function goalBadge(c,g,S){
+const giftKey=x=>'g_'+String(x||'').replace(/\.[a-z0-9]+$/i,'').replace(/\s*tiktok gift$/i,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+ .toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
+const keyOfGift=g=>giftKey(g.nom||(g.image||'').split('/').pop());
+const countOf=(g,cfg)=>Math.max(0,(Number(g.compte)||0)+((cfg&&cfg._auto&&cfg._auto[keyOfGift(g)])||0));
+function goalBadge(c,g,S,cfg){
  const t=Number(g.objectif)||0;if(t<=0)return false;
- const n=Math.max(0,Number(g.compte)||0),done=n>=t;
+ const n=countOf(g,cfg),done=n>=t;
  const b=document.createElement('div');b.className='goal'+(done?' done':'');b.textContent=(done?'✔ ':'')+n+'/'+t;b.style.fontSize=S*.13+'px';
  const bar=document.createElement('div');bar.className='gbar'+(done?' done':'');
  const i=document.createElement('i');i.style.width=Math.min(100,n/t*100)+'%';bar.appendChild(i);
@@ -748,8 +783,18 @@ if(mf){
  const dbg=DEBUG?document.createElement('div'):null;
  if(dbg){dbg.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;background:rgba(0,0,0,.8);color:#7CFC00;font:16px monospace;padding:8px 12px;border-radius:8px;white-space:pre';document.body.appendChild(dbg)}
  const info={version:APP_VERSION,lectures:0,maj:'-',source:'-',erreur:'aucune',tempsReel:'en attente'};
- const showDbg=()=>{if(dbg)dbg.textContent=`Galu Overlay ${info.version}\nLectures : ${info.lectures} (dernière ${new Date().toLocaleTimeString('fr-FR')})\nDernière mise à jour affichée : ${info.maj} via ${info.source}\nTemps réel : ${info.tempsReel}\nErreur : ${info.erreur}`};
- const reachedBefore=new Set();let firstShow=true;
+ const showDbg=()=>{if(dbg)dbg.textContent=`Galu Overlay ${info.version}\nLectures : ${info.lectures} (dernière ${new Date().toLocaleTimeString('fr-FR')})\nDernière mise à jour affichée : ${info.maj} via ${info.source}\nTemps réel : ${info.tempsReel}\nCadeaux reçus : ${info.cadeaux??0} · dernier : ${info.dernierCadeau??'-'}\nErreur : ${info.erreur}`};
+ const reachedBefore=new Set();let firstShow=true,lastCfg=null,auto={},whKey=null;
+ info.cadeaux=0;info.dernierCadeau='-';
+ const draw=(anim)=>{
+  if(!lastCfg)return;
+  render(st,{...lastCfg,_auto:auto},anim);
+  (lastCfg.cadeaux||[]).forEach((g,i)=>{
+   const ok=Number(g.objectif)>0&&countOf(g,{_auto:auto})>=Number(g.objectif);
+   if(ok&&!reachedBefore.has(i)&&!firstShow){const c=st.querySelectorAll('.card')[i];if(c)c.classList.add('reached')}
+   ok?reachedBefore.add(i):reachedBefore.delete(i);
+  });
+ };
  const show=async(d,src)=>{
   if(!d)return;
   const mj=Number(d.maj)||0;if(mj&&mj<lastMaj)return;
@@ -757,14 +802,42 @@ if(mf){
   lastMaj=Math.max(lastMaj,mj);
   if(k===curStr)return;curStr=k;
   info.maj=mj?new Date(mj).toLocaleTimeString('fr-FR'):'-';info.source=src;showDbg();
-  render(st,await resolveFond(d),firstShow);
-  (d.cadeaux||[]).forEach((g,i)=>{
-   const ok=Number(g.objectif)>0&&(Number(g.compte)||0)>=Number(g.objectif);
-   if(ok&&!reachedBefore.has(i)&&!firstShow){const c=st.querySelectorAll('.card')[i];if(c)c.classList.add('reached')}
-   ok?reachedBefore.add(i):reachedBefore.delete(i);
-  });
-  firstShow=false;
+  lastCfg=await resolveFond(d);draw(firstShow);firstShow=false;
+  if(d.webhook&&d.webhook!==whKey){whKey=d.webhook;startGifts()}
+  if(!d.webhook)whKey=null;
  };
+ // Cadeaux reçus via le webhook Star-Pro
+ let giftsOn=false;const seen=new Set();
+ const pollEtat=()=>whKey&&restGet('webhook',whKey).then(e=>{if(!e)return;const a=e.comptes||{};if(JSON.stringify(a)!==JSON.stringify(auto)){auto=a;draw(false)}}).catch(()=>{});
+ const flash=(gk,n)=>{
+  (lastCfg?.cadeaux||[]).forEach((g,i)=>{
+   if(keyOfGift(g)!==gk)return;
+   const c=st.querySelectorAll('.card')[i];if(!c)return;
+   c.classList.remove('hit');void c.offsetWidth;c.classList.add('hit');
+   const p=document.createElement('div');p.className='plus';p.textContent='+'+n;p.style.fontSize=c.offsetHeight*.3+'px';c.appendChild(p);
+   setTimeout(()=>p.remove(),1900);
+  });
+ };
+ const pollGifts=async()=>{
+  if(!whKey)return;
+  try{
+   const docs=(await restList(`webhook/${whKey}/cadeaux`)).sort((a,b)=>a.createTime<b.createTime?-1:1);
+   const inc={},fl=[];
+   for(const d of docs){
+    if(seen.has(d.name))continue;seen.add(d.name);
+    if(!(await restDelete(d.name)))continue; // un autre affichage l'a déjà traité
+    const age=Date.now()-Date.parse(d.createTime);if(age>10*60*1000)continue;
+    const gk=giftKey(d.cadeau),n=Math.max(1,parseInt(d.nombre,10)||1);
+    inc[gk]=(inc[gk]||0)+n;auto[gk]=(auto[gk]||0)+n;
+    info.cadeaux++;info.dernierCadeau=`${d.cadeau} ×${n} (${d.pseudo||'?'})`;
+    fl.push([gk,n]);
+   }
+   if(fl.length){draw(false);fl.forEach(([gk,n])=>flash(gk,n))}
+   if(Object.keys(inc).length)await restIncrement(whKey,inc);
+   showDbg();
+  }catch(e){info.erreur='cadeaux : '+(e.message||e);showDbg()}
+ };
+ function startGifts(){if(giftsOn)return;giftsOn=true;pollEtat();setInterval(pollGifts,2000);setInterval(pollEtat,10000)}
  // 1) Lecture directe toutes les 5 secondes (marche partout, même dans Live Studio)
  const poll=()=>restGet('overlays',id).then(d=>{info.lectures++;info.erreur='aucune';showDbg();return show(d,'lecture directe')})
   .catch(e=>{info.erreur=String(e.message||e);showDbg()});
@@ -800,13 +873,14 @@ function initEditor(){
 
  const toast=(msg,ms)=>{const e=$('toast');e.textContent=msg;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),ms||1800)};
  let keepCur=false;
+ let edAuto={}, whKey=null;
  const viewCfg=()=>{
   if(cur.fondImage&&String(cur.fondImage).startsWith('fs:')){
    const id=cur.fondImage.slice(3);
-   if(id in fondCache)return {...cur,fondImage:fondCache[id]};
-   resolveFond(cur).then(()=>preview(false));return {...cur,fondImage:''};
+   if(id in fondCache)return {...cur,fondImage:fondCache[id],_auto:edAuto};
+   resolveFond(cur).then(()=>preview(false));return {...cur,fondImage:'',_auto:edAuto};
   }
-  return cur;
+  return {...cur,_auto:edAuto};
  };
  const preview=anim=>{render(st,viewCfg(),anim);fit(st,pv);autoLive()};
  const soon=()=>{clearTimeout(t);t=setTimeout(()=>preview(false),120)};
@@ -814,7 +888,7 @@ function initEditor(){
 
  function fillSettings(){
   $('iNom').value=cur.nom;$('iTitre').value=cur.titre;$('iDisp').value=cur.disposition;
-  $('iFond').value=cur.fond;globalStyleUI();$('iAnim').checked=cur.animation;$('iFocus').checked=cur.miseEnAvant;$('iFormat').value=cur.format||'paysage';$('iForme').value=cur.forme||'carre';$('iPanneau').checked=!!cur.panneau;$('iTheme').value=cur.theme||'neon';$('iNoms').checked=!!cur.afficherNoms;
+  $('iFond').value=cur.fond;globalStyleUI();$('iAnim').checked=cur.animation;$('iFocus').checked=cur.miseEnAvant;$('iWebhook').checked=!!cur.webhook;$('iFormat').value=cur.format||'paysage';$('iForme').value=cur.forme||'carre';$('iPanneau').checked=!!cur.panneau;$('iTheme').value=cur.theme||'neon';$('iNoms').checked=!!cur.afficherNoms;
   const fsBg=String(cur.fondImage||'').startsWith('fs:');
   $('iBg').value=fsBg?'':(cur.fondImage||'');$('iBg').placeholder=fsBg?'Ton image envoyée ✔ (✕ pour la retirer)':'Lien d\'image, ou envoie la tienne →';$('iBgMode').value=cur.fondMode||'ecran';$('iBgOp').value=cur.fondImageOp??1;
   document.documentElement.style.setProperty('--accent',cur.accent);
@@ -904,7 +978,8 @@ function initEditor(){
    d.innerHTML=`<input class="g-ico" title="Emoji"><div class="g-main"><input class="g-nom" placeholder="Nom du cadeau"><input class="g-act" placeholder="Texte (ex. : JET | MAGIQUE → 2e ligne en couleur)"><div class="g-imgrow"><input class="g-img" placeholder="Image : lien ou images/rose.png"><button data-a="gal" title="Choisir dans la galerie">🖼</button></div><div class="g-goal"></div></div><div class="g-btns"><button data-a="style" title="Couleurs de ce cadeau">🎨</button><button data-a="up">↑</button><button data-a="down">↓</button><button data-a="del">✕</button></div>`;
    const f={'g-ico':'icone','g-nom':'nom','g-act':'action','g-img':'image'};
    for(const cls in f){const inp=d.querySelector('.'+cls);inp.value=g[f[cls]]||'';inp.oninput=()=>{g[f[cls]]=inp.value;soon();if(cls==='g-img')thumb()}}
-   d.querySelector('.g-nom').hidden=!cur.afficherNoms;
+   const gn=d.querySelector('.g-nom');gn.hidden=!(cur.afficherNoms||cur.webhook);
+   if(cur.webhook)gn.placeholder='Nom exact du cadeau TikTok (ex. : Rose)';
    const icoIn=d.querySelector('.g-ico'), th=document.createElement('img');th.className='g-thumb';th.alt='';
    th.title='Image utilisée (vide le champ image pour revenir à l\'emoji)';
    const thumb=()=>{if(g.image){th.src=g.image;th.hidden=false;icoIn.hidden=true}else{th.hidden=true;icoIn.hidden=false}};
@@ -925,12 +1000,12 @@ function initEditor(){
     gg.innerHTML='';
     if(!(Number(g.objectif)>0)){const ab=document.createElement('button');ab.textContent='🎯 Ajouter un objectif';ab.onclick=()=>{g.objectif=10;g.compte=0;drawGoal();preview(false);pushLive()};gg.appendChild(ab);return}
     const mk=(t,f,title)=>{const b=document.createElement('button');b.textContent=t;b.title=title||'';b.onclick=f;return b};
-    const val=document.createElement('b');val.textContent=Number(g.compte)||0;
+    const val=document.createElement('b');val.className='g-val';val.textContent=countOf(g,{_auto:edAuto});
     const obj=document.createElement('input');obj.type='number';obj.min=1;obj.value=g.objectif;obj.title='Objectif';
     obj.onchange=()=>{g.objectif=Math.max(1,Number(obj.value)||1);preview(false);pushLive()};
-    const step=dlt=>{g.compte=Math.max(0,(Number(g.compte)||0)+dlt);val.textContent=g.compte;preview(false);pushLive();resetVis()};
+    const step=dlt=>{const a=edAuto[keyOfGift(g)]||0;g.compte=Math.max(-a,(Number(g.compte)||0)+dlt);val.textContent=countOf(g,{_auto:edAuto});preview(false);pushLive();resetVis()};
     gg.append('🎯',mk('−',()=>step(-1),'Retirer 1'),val,'/',obj,mk('+',()=>step(1),'Ajouter 1'),
-     mk('↺',()=>{g.compte=0;val.textContent=0;preview(false);pushLive();resetVis()},'Remettre à 0'),
+     mk('↺',()=>{g.compte=0;zeroAuto([keyOfGift(g)]);val.textContent=0;preview(false);pushLive();resetVis()},'Remettre à 0'),
      mk('✕',()=>{delete g.objectif;delete g.compte;drawGoal();preview(false);pushLive();resetVis()},'Enlever l\'objectif'));
    };
    drawGoal();
@@ -1013,7 +1088,46 @@ function initEditor(){
    toast('Modèle chargé ✔ Clique sur 💾 Sauvegarder pour le garder',6000);
   }).catch(()=>toast('Impossible de charger le modèle',4000));
  }
- $('bResetGoals').onclick=()=>{cur.cadeaux.forEach(g=>{if(Number(g.objectif)>0)g.compte=0});drawGifts();preview(false);pushLive();toast('Objectifs remis à 0')};
+ /* ----- Cadeaux en direct (Star-Pro) ----- */
+ const whUrl=k=>`${FS_BASE()}/webhook/${k}/cadeaux?key=${FIREBASE_CONFIG.apiKey}`;
+ const WH_BODY='{"fields":{"cadeau":{"stringValue":"{cadeau}"},"pseudo":{"stringValue":"{pseudo}"},"nombre":{"stringValue":"{nombre}"},"pieces":{"stringValue":"{pieces}"}}}';
+ function whUi(){
+  $('whCreate').hidden=!!whKey;$('whInfo').hidden=!whKey;
+  if(whKey){$('whUrl').value=whUrl(whKey);$('whBody').value=WH_BODY}
+  $('iWebhook').checked=!!cur.webhook;
+ }
+ const cp=async(id,msg)=>{try{await navigator.clipboard.writeText($(id).value);toast(msg)}catch(e){$(id).select();toast('Copie le texte sélectionné')}};
+ $('whUrlCp').onclick=()=>cp('whUrl','URL copiée ✔');
+ $('whBodyCp').onclick=()=>cp('whBody','Contenu copié ✔');
+ $('whCreate').onclick=async()=>{
+  if(!cloud()){toast('Connecte-toi d\'abord');return}
+  try{
+   const {F,db}=fb, ref=F.doc(F.collection(db,'webhook'));
+   await F.setDoc(ref,{owner:user.uid,comptes:{},maj:Date.now()});
+   await F.setDoc(F.doc(db,'users',user.uid),{webhookKey:ref.id},{merge:true});
+   whKey=ref.id;whUi();toast('Adresse webhook créée ✔',3000);
+  }catch(e){toast('Création impossible ('+(e.code||e.message)+') : as-tu mis à jour les règles Firebase ?',6000)}
+ };
+ $('iWebhook').onchange=e=>{
+  if(e.target.checked&&!whKey){e.target.checked=false;toast('Crée d\'abord ton adresse webhook dans « Mon compte »',4000);return}
+  if(e.target.checked)cur.webhook=whKey;else delete cur.webhook;
+  drawGifts();preview(false);autoLive();
+  toast(e.target.checked?'Pense à sauvegarder, puis à mettre le nom exact de chaque cadeau':'Réaction aux cadeaux désactivée',3500);
+ };
+ async function zeroAuto(keys){
+  keys=keys.filter(k=>edAuto[k]);if(!keys.length||!cur.webhook||!cloud())return;
+  keys.forEach(k=>edAuto[k]=0);
+  try{const upd={};keys.forEach(k=>upd['comptes.'+k]=0);await fb.F.updateDoc(fb.F.doc(fb.db,'webhook',cur.webhook),upd)}catch(e){}
+ }
+ setInterval(()=>{
+  if(!cur.webhook)return;
+  restGet('webhook',cur.webhook).then(e=>{
+   const a=(e&&e.comptes)||{};if(JSON.stringify(a)===JSON.stringify(edAuto))return;
+   edAuto=a;preview(false);
+   document.querySelectorAll('#giftList .gift').forEach((d,i)=>{const v=d.querySelector('.g-val'),g=cur.cadeaux[i];if(v&&g)v.textContent=countOf(g,{_auto:edAuto})});
+  }).catch(()=>{});
+ },4000);
+ $('bResetGoals').onclick=()=>{cur.cadeaux.forEach(g=>{if(Number(g.objectif)>0)g.compte=0});zeroAuto(cur.cadeaux.filter(g=>Number(g.objectif)>0).map(keyOfGift));drawGifts();preview(false);pushLive();toast('Objectifs remis à 0')};
 
  /* ----- Télécharger l'image de l'overlay (PNG 1920x1080, fond transparent) ----- */
  const loadH2I=()=>window.htmlToImage?Promise.resolve():new Promise((ok,ko)=>{
@@ -1098,7 +1212,8 @@ function initEditor(){
      if(!keepCur&&!saved.some(o=>o.id===cur.id)&&saved.length&&getLast()&&saved.some(o=>o.id===getLast())){cur=clone(saved.find(o=>o.id===getLast()));refreshAll(false)}
      drawSaved();
     },err=>toast('Lecture impossible ('+err.code+')'));
-    try{const d=await F.getDoc(F.doc(db,'users',u.uid));favs=new Set((d.exists()&&d.data().favoris)||[])}catch(e){}
+    try{const d=await F.getDoc(F.doc(db,'users',u.uid));favs=new Set((d.exists()&&d.data().favoris)||[]);whKey=(d.exists()&&d.data().webhookKey)||null}catch(e){}
+    whUi();
    }else{saved=localSaved;favs=new Set();drawSaved()}
    acUi();
   });
