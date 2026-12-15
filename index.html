@@ -892,8 +892,7 @@ if(mf||me){
   if(!d.webhook)whKey=null;
  };
  // Cadeaux reçus via le webhook Star-Pro
- let giftsOn=false;const seen=new Set();
- const pollEtat=()=>whKey&&restGet('webhook',whKey).then(e=>{if(!e)return;const a=e.comptes||{};if(JSON.stringify(a)!==JSON.stringify(auto)){auto=a;draw(false)}}).catch(()=>{});
+ const seen=new Set();
  const flash=gk=>{
   (lastCfg?.cadeaux||[]).forEach((g,i)=>{
    if(keyOfGift(g)!==gk)return;
@@ -901,49 +900,63 @@ if(mf||me){
    c.classList.remove('hit');void c.offsetWidth;c.classList.add('hit');
   });
  };
- const pollGifts=async()=>{
-  if(!whKey)return;
-  try{
-   const docs=(await restList(`webhook/${whKey}/cadeaux`)).sort((a,b)=>a.createTime<b.createTime?-1:1);
-   const inc={},fl=[];
-   for(const d of docs){
-    if(seen.has(d.name))continue;seen.add(d.name);
-    if(!(await restDelete(d.name)))continue; // un autre affichage l'a déjà traité
-    const age=Date.now()-Date.parse(d.createTime);if(age>10*60*1000)continue;
-    const gk=giftKey(d.cadeau),nb=Math.max(1,parseInt(d.nombre,10)||1),sk=gk+'|'+(d.pseudo||'');
-    // Si le même spectateur renvoie un nombre plus grand juste après (1, 2, 3…), c'est un combo qui continue : on ne compte que la différence
-    const pr=streaks[sk],t=Date.parse(d.createTime)||Date.now();
-    const n=(pr&&t-pr.t<8000&&nb>pr.nb)?nb-pr.nb:nb;
-    streaks[sk]={nb,t};
-    inc[gk]=(inc[gk]||0)+n;auto[gk]=(auto[gk]||0)+n;
-    info.cadeaux++;info.dernierCadeau=`${d.cadeau} ×${nb} → +${n} (${d.pseudo||'?'})`;
-    fl.push([gk,n,d.pseudo]);
-   }
-   if(fl.length){draw(false);fl.forEach(([gk,n,ps])=>{flash(gk);comboAdd(gk,n,ps)})}
-   if(Object.keys(inc).length)await restIncrement(whKey,inc);
-   showDbg();
-  }catch(e){info.erreur='cadeaux : '+(e.message||e);showDbg()}
+ // ----- Cadeaux reçus (temps réel en priorité, relecture lente en secours) -----
+ const processGifts=async docs=>{
+  const inc={},fl=[];
+  for(const d of docs){
+   if(seen.has(d.name))continue;seen.add(d.name);
+   if(!(await restDelete(d.name)))continue; // un autre affichage l'a déjà traité
+   const t=d.createTime?Date.parse(d.createTime):Date.now();
+   if(Date.now()-t>10*60*1000)continue;
+   const gk=giftKey(d.cadeau),nb=Math.max(1,parseInt(d.nombre,10)||1),sk=gk+'|'+(d.pseudo||'');
+   // Si le même spectateur renvoie un nombre plus grand juste après (1, 2, 3…), c'est un combo qui continue : on ne compte que la différence
+   const pr=streaks[sk];
+   const n=(pr&&t-pr.t<8000&&nb>pr.nb)?nb-pr.nb:nb;
+   streaks[sk]={nb,t};
+   inc[gk]=(inc[gk]||0)+n;auto[gk]=(auto[gk]||0)+n;
+   info.cadeaux++;info.dernierCadeau=`${d.cadeau} ×${nb} → +${n} (${d.pseudo||'?'})`;
+   fl.push([gk,n,d.pseudo]);
+  }
+  if(fl.length){draw(false);fl.forEach(([gk,n,ps])=>{flash(gk);comboAdd(gk,n,ps)})}
+  if(Object.keys(inc).length)await restIncrement(whKey,inc);
+  showDbg();
  };
- function startGifts(){if(giftsOn)return;giftsOn=true;pollEtat();setInterval(pollGifts,2000);setInterval(pollEtat,10000)}
- // 1) Lecture directe toutes les 5 secondes (marche partout, même dans Live Studio)
- const poll=()=>id&&restGet('overlays',id).then(d=>{info.lectures++;info.erreur='aucune';showDbg();return show(d,'lecture directe')})
-  .catch(e=>{info.erreur=String(e.message||e);showDbg()});
- poll();setInterval(poll,5000);
- // Lien unique : suit l'overlay « en direct » choisi dans l'éditeur
- if(me){
-  info.tempsReel='lien unique';
-  const follow=()=>restGet('webhook',me[1]).then(e=>{
-   const nid=e&&e.enDirect;if(!nid||nid===id)return;
-   id=nid;lastMaj=-1;curStr='';firstShow=true;reachedBefore.clear();poll();
-  }).catch(e=>{info.erreur='lien unique : '+(e.message||e);showDbg()});
-  follow();setInterval(follow,2500);
+ const sortGifts=list=>list.sort((a,b)=>(a.createTime&&b.createTime)?(a.createTime<b.createTime?-1:1)
+  :(String(a.cadeau)+a.pseudo).localeCompare(String(b.cadeau)+b.pseudo)||(parseInt(a.nombre)||0)-(parseInt(b.nombre)||0));
+ let fb=null,unsubOv=null,unsubWh=null,unsubGifts=null,whSubKey=null;
+ const rt={ov:false,wh:false,gifts:false};
+ const rtTxt=()=>{info.tempsReel=[rt.ov?'overlay ✔':'overlay ✖',whKey||me?(rt.wh?'compteurs ✔':'compteurs ✖'):null,giftsOn?(rt.gifts?'cadeaux ✔':'cadeaux ✖'):null].filter(Boolean).join(' · ');showDbg()};
+ function onEtat(e){
+  if(!e)return;
+  const a=e.comptes||{};if(JSON.stringify(a)!==JSON.stringify(auto)){auto=a;draw(false)}
+  if(me){const nid=e.enDirect;if(nid&&nid!==id){id=nid;lastMaj=-1;curStr='';firstShow=true;reachedBefore.clear();subOverlay();poll()}}
  }
- // 2) Temps réel en bonus, quand le navigateur le permet
- if(mf)loadFB(false).then(fb=>{
-  if(!fb)return;
-  fb.F.onSnapshot(fb.F.doc(fb.db,'overlays',id),snap=>{info.tempsReel='actif';showDbg();if(snap.exists())show(snap.data(),'temps réel')},
-   e=>{info.tempsReel='bloqué ('+(e.code||e.message)+')';showDbg()});
- }).catch(e=>{info.tempsReel='indisponible';showDbg()});
+ function subOverlay(){
+  if(!fb||!id)return;if(unsubOv)unsubOv();rt.ov=false;
+  unsubOv=fb.F.onSnapshot(fb.F.doc(fb.db,'overlays',id),snap=>{rt.ov=true;rtTxt();if(snap.exists())show(snap.data(),'temps réel')},()=>{rt.ov=false;rtTxt()});
+ }
+ function subWebhook(k){
+  if(!fb||!k||whSubKey===k)return;if(unsubWh)unsubWh();whSubKey=k;rt.wh=false;
+  unsubWh=fb.F.onSnapshot(fb.F.doc(fb.db,'webhook',k),snap=>{rt.wh=true;rtTxt();if(snap.exists())onEtat(snap.data())},()=>{rt.wh=false;rtTxt()});
+ }
+ function subGifts(){
+  if(!fb||!whKey||unsubGifts)return;
+  unsubGifts=fb.F.onSnapshot(fb.F.collection(fb.db,'webhook',whKey,'cadeaux'),snap=>{
+   rt.gifts=true;rtTxt();
+   const add=snap.docChanges().filter(c=>c.type==='added').map(c=>({name:`projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/${c.doc.ref.path}`,...c.doc.data()}));
+   if(add.length)processGifts(sortGifts(add)).catch(e=>{info.erreur='cadeaux : '+(e.message||e);showDbg()});
+  },()=>{rt.gifts=false;rtTxt()});
+ }
+ // Relectures de secours (seulement si le temps réel ne marche pas)
+ const poll=()=>{if(!id||rt.ov)return;restGet('overlays',id).then(d=>{info.lectures++;info.erreur='aucune';showDbg();return show(d,'lecture directe')}).catch(e=>{info.erreur=String(e.message||e);showDbg()})};
+ const pollEtat=()=>{const k=me?me[1]:whKey;if(!k||rt.wh)return;restGet('webhook',k).then(e=>{info.lectures++;onEtat(e)}).catch(e=>{info.erreur='compteurs : '+(e.message||e);showDbg()})};
+ const pollGifts=async()=>{if(!whKey||rt.gifts)return;try{info.lectures++;await processGifts(sortGifts(await restList(`webhook/${whKey}/cadeaux`)))}catch(e){info.erreur='cadeaux : '+(e.message||e);showDbg()}};
+ let giftsOn=false;
+ function startGifts(){if(giftsOn)return;giftsOn=true;if(!me)subWebhook(whKey);subGifts();rtTxt()}
+ poll();pollEtat();
+ setInterval(poll,20000);setInterval(pollEtat,30000);setInterval(pollGifts,8000);
+ loadFB(false).then(f=>{if(!f)return;fb=f;if(me)subWebhook(me[1]);subOverlay();if(giftsOn){if(!me)subWebhook(whKey);subGifts()}rtTxt()})
+  .catch(()=>{info.tempsReel='indisponible';showDbg()});
  showDbg();
 }else if(mid){
  // Ancien lien (overlay enregistré dans le dépôt GitHub)
@@ -1291,7 +1304,7 @@ function initEditor(){
   const {F,db}=fb, ref=F.doc(F.collection(db,'webhook'));
   await F.setDoc(ref,{owner:user.uid,comptes:{},maj:Date.now()});
   await F.setDoc(F.doc(db,'users',user.uid),{webhookKey:ref.id},{merge:true});
-  whKey=ref.id;whUi();return whKey;
+  whKey=ref.id;whUi();watchWh();return whKey;
  }
  $('whCreate').onclick=async()=>{
   if(!cloud()){toast('Connecte-toi d\'abord');return}
@@ -1316,7 +1329,21 @@ function initEditor(){
    toast(liveId?'Lien unique copié ✔ Colle-le une fois dans Live Studio':'Lien copié ✔ Clique sur 📺 sur un overlay pour le mettre en direct',5000);
   }catch(e){toast('Impossible ('+(e.code||e.message)+') : as-tu mis à jour les règles Firebase ?',6000)}
  };
- setInterval(()=>{if(cloud()&&whKey)restGet('webhook',whKey).then(e=>{const l=(e&&e.enDirect)||null;if(l!==liveId){liveId=l;drawSaved()}}).catch(()=>{})},5000);
+ // Suivi en temps réel de ma clé (overlay en direct + compteurs Star-Pro) : une lecture seulement quand ça change
+ let unsubWh=null,watchKey=null;
+ function watchWh(){
+  if(!cloud()||!whKey||watchKey===whKey)return;
+  if(unsubWh)unsubWh();watchKey=whKey;
+  unsubWh=fb.F.onSnapshot(fb.F.doc(fb.db,'webhook',whKey),snap=>{
+   const e=snap.data()||{};
+   const l=e.enDirect||null;if(l!==liveId){liveId=l;drawSaved()}
+   const a=e.comptes||{};
+   if(cur.webhook===whKey&&JSON.stringify(a)!==JSON.stringify(edAuto)){
+    edAuto=a;preview(false);
+    document.querySelectorAll('#giftList .gift').forEach((d,i)=>{const v=d.querySelector('.g-val'),g=cur.cadeaux[i];if(v&&g)v.textContent=countOf(g,{_auto:edAuto})});
+   }
+  },()=>{});
+ }
  $('iWebhook').onchange=e=>{
   if(e.target.checked&&!whKey){e.target.checked=false;toast('Crée d\'abord ton adresse webhook dans « Mon compte »',4000);return}
   if(e.target.checked)cur.webhook=whKey;else delete cur.webhook;
@@ -1328,14 +1355,6 @@ function initEditor(){
   keys.forEach(k=>edAuto[k]=0);
   try{const upd={};keys.forEach(k=>upd['comptes.'+k]=0);await fb.F.updateDoc(fb.F.doc(fb.db,'webhook',cur.webhook),upd)}catch(e){}
  }
- setInterval(()=>{
-  if(!cur.webhook)return;
-  restGet('webhook',cur.webhook).then(e=>{
-   const a=(e&&e.comptes)||{};if(JSON.stringify(a)===JSON.stringify(edAuto))return;
-   edAuto=a;preview(false);
-   document.querySelectorAll('#giftList .gift').forEach((d,i)=>{const v=d.querySelector('.g-val'),g=cur.cadeaux[i];if(v&&g)v.textContent=countOf(g,{_auto:edAuto})});
-  }).catch(()=>{});
- },4000);
  $('bResetGoals').onclick=()=>{cur.cadeaux.forEach(g=>{if(Number(g.objectif)>0)g.compte=0});zeroAuto(cur.cadeaux.filter(g=>Number(g.objectif)>0).map(keyOfGift));drawGifts();preview(false);pushLive();toast('Objectifs remis à 0')};
 
  /* ----- Télécharger l'image de l'overlay (PNG 1920x1080, fond transparent) ----- */
@@ -1423,7 +1442,7 @@ function initEditor(){
     },err=>toast('Lecture impossible ('+err.code+')'));
     try{const d=await F.getDoc(F.doc(db,'users',u.uid));favs=new Set((d.exists()&&d.data().favoris)||[]);whKey=(d.exists()&&d.data().webhookKey)||null}catch(e){}
     initAcces();
-    whUi();if(whKey)restGet('webhook',whKey).then(e=>{liveId=(e&&e.enDirect)||null;drawSaved()}).catch(()=>{});
+    whUi();watchWh();
    }else{saved=localSaved;favs=new Set();drawSaved()}
    acUi();
   });
