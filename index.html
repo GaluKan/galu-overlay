@@ -115,6 +115,10 @@ button.wide{width:100%}
 @keyframes plus{0%{opacity:0;transform:translateY(20%) scale(.6)}15%{opacity:1;transform:translateY(0) scale(1.15)}100%{opacity:0;transform:translateY(-120%) scale(1)}}
 @keyframes reached{50%{transform:scale(1.1);filter:brightness(1.3)}}
 .g-imgrow button{padding:4px 9px;flex-shrink:0}
+.evt-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:8px;font-size:13px}
+.evt-row span{opacity:.75;margin-right:2px}
+.evt-row button{padding:5px 9px}
+.gift.evt{border-left:3px solid #f5c542}
 .g-thumb{width:52px;height:52px;flex-shrink:0;border:1px solid var(--line);border-radius:8px;object-fit:contain;background:#0b0b10;padding:3px}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:8;padding:16px}
 #modal .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:min(760px,100%);max-height:88vh;display:flex;flex-direction:column;padding:14px;gap:10px}
@@ -430,6 +434,8 @@ button.wide{width:100%}
     <div id="giftList"></div>
     <button id="bResetGoals" class="wide" hidden style="margin-bottom:8px">↺ Remettre tous les objectifs à 0</button>
     <button id="bAdd" class="wide">➕ Ajouter un cadeau</button>
+    <div class="evt-row"><span>➕ Événement :</span><button data-evt="Follow">👤 Follow</button><button data-evt="Partage">🔁 Partage</button><button data-evt="Like">❤️ Like</button><button data-evt="Abonné">⭐ Abonné</button></div>
+    <input type="file" id="fGiftImg" accept="image/*" hidden>
    </section>
   </aside>
 
@@ -794,6 +800,7 @@ function addFx(wrap,c,g,cfg,i,w,h){
 }
 const giftKey=x=>'g_'+String(x||'').replace(/\.[a-z0-9]+$/i,'').replace(/\s*tiktok gift$/i,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
  .toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
+const EVTS={Follow:['👤','NOUVEAU | FOLLOW'],Partage:['🔁','MERCI | LE PARTAGE'],Like:['❤️','LIKE'],'Abonné':['⭐','NOUVEL | ABONNÉ']};
 const keyOfGift=g=>giftKey(g.nom||(g.image||'').split('/').pop());
 const countOf=(g,cfg)=>Math.max(0,(Number(g.compte)||0)+((cfg&&cfg._auto&&cfg._auto[keyOfGift(g)])||0));
 function goalBadge(c,g,S,cfg){
@@ -1088,7 +1095,7 @@ function initEditor(){
   $('nbGifts').textContent=cur.cadeaux.length;
   cur.cadeaux.forEach((g,i)=>{
    const d=document.createElement('div');d.className='gift';
-   d.innerHTML=`<input class="g-ico" title="Emoji"><div class="g-main"><input class="g-nom" placeholder="Nom du cadeau"><div class="g-imgrow"><input class="g-act" placeholder="Texte (ex. : JET)"><input class="g-act2" placeholder="2e ligne en couleur (ex. : MAGIQUE)"></div><div class="g-imgrow"><input class="g-img" placeholder="Image : lien ou images/rose.png"><button data-a="gal" title="Choisir dans la galerie">🖼</button></div><div class="g-goal"></div></div><div class="g-btns"><button data-a="style" title="Couleurs de ce cadeau">🎨</button><button data-a="up">↑</button><button data-a="down">↓</button><button data-a="del">✕</button></div>`;
+   d.innerHTML=`<input class="g-ico" title="Emoji"><div class="g-main"><input class="g-nom" placeholder="Nom du cadeau"><div class="g-imgrow"><input class="g-act" placeholder="Texte (ex. : JET)"><input class="g-act2" placeholder="2e ligne en couleur (ex. : MAGIQUE)"></div><div class="g-imgrow"><input class="g-img" placeholder="Image : lien ou images/rose.png"><button data-a="gal" title="Choisir dans la galerie">🖼</button><button data-a="upl" title="Envoyer une image depuis ton PC (ex. : capture de ton véhicule)">📤</button></div><div class="g-goal"></div></div><div class="g-btns"><button data-a="style" title="Couleurs de ce cadeau">🎨</button><button data-a="up">↑</button><button data-a="down">↓</button><button data-a="del">✕</button></div>`;
    const f={'g-ico':'icone','g-nom':'nom','g-img':'image'};
    // Texte sur 2 champs (stocké « ligne 1 | ligne 2 »)
    const a1=d.querySelector('.g-act'),a2=d.querySelector('.g-act2');
@@ -1096,8 +1103,11 @@ function initEditor(){
    const joinAct=()=>{const x=a1.value.trim(),y=a2.value.trim();g.action=y?(x+' | '+y):x;soon()};
    a1.oninput=a2.oninput=joinAct;
    for(const cls in f){const inp=d.querySelector('.'+cls);inp.value=g[f[cls]]||'';inp.oninput=()=>{g[f[cls]]=inp.value;soon();if(cls==='g-img')thumb()}}
+   const imIn=d.querySelector('.g-img');
+   if(String(g.image||'').startsWith('data:')){imIn.value='';imIn.placeholder='✔ Image envoyée depuis ton PC (efface pour changer)';imIn.onkeydown=e=>{if(e.key==='Backspace'||e.key==='Delete'){g.image='';drawGifts();preview(false)}}}
+   if(EVTS[g.nom])d.classList.add('evt');
    const gn=d.querySelector('.g-nom');gn.hidden=!(cur.afficherNoms||cur.webhook);
-   if(cur.webhook)gn.placeholder='Nom exact du cadeau TikTok (ex. : Rose)';
+   if(cur.webhook)gn.placeholder='Nom exact du cadeau TikTok ou de l\'événement (ex. : Rose, Follow)';
    const icoIn=d.querySelector('.g-ico'), th=document.createElement('img');th.className='g-thumb';th.alt='';
    th.title='Image utilisée (vide le champ image pour revenir à l\'emoji)';
    const thumb=()=>{if(g.image){th.src=g.image;th.hidden=false;icoIn.hidden=true}else{th.hidden=true;icoIn.hidden=false}};
@@ -1106,6 +1116,7 @@ function initEditor(){
    d.querySelectorAll('button').forEach(b=>b.onclick=()=>{
     const a=b.dataset.a,arr=cur.cadeaux;
     if(a==='gal'){openGallery(g);return}
+    if(a==='upl'){upTarget=g;$('fGiftImg').value='';$('fGiftImg').click();return}
     if(a==='style'){openSt.has(g)?openSt.delete(g):openSt.add(g);drawGifts();return}
     if(a==='del')arr.splice(i,1);
     if(a==='up'&&i>0)[arr[i-1],arr[i]]=[arr[i],arr[i-1]];
@@ -1149,7 +1160,31 @@ function initEditor(){
  $('iTheme').innerHTML=THEME_GROUPS.map(([g,ids])=>`<optgroup label="${g}">`+ids.map(i=>`<option value="${i}">${THEMES[i][0]}</option>`).join('')+'</optgroup>').join('');
  $('iTheme').onchange=e=>{cur.theme=e.target.value;cur.accent=THEMES[cur.theme][1];fillSettings();preview(true)};$('iNoms').onchange=e=>{cur.afficherNoms=e.target.checked;drawGifts();preview(false)};bind('iBg','fondImage');bind('iBgMode','fondMode');bind('iBgOp','fondImageOp',Number);
 
- $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''});drawGifts();preview(false);const ins=$('giftList').querySelectorAll('.g-nom');ins[ins.length-1].focus()};
+ // Événements (follow, partage…) : une tuile comme un cadeau, déclenchée par Star-Pro avec cadeau = son nom
+document.querySelectorAll('[data-evt]').forEach(b=>b.onclick=()=>{
+ const n=b.dataset.evt,[ico,act]=EVTS[n];
+ if(!cur.afficherNoms&&!cur.webhook)toast('Astuce : coche « ⚡ Réagir aux cadeaux reçus » pour que Star-Pro déclenche cette tuile');
+ cur.cadeaux.push({icone:ico,nom:n,action:act,image:''});drawGifts();preview(false);pushLive();
+ toast('Tuile « '+n+' » ajoutée : clique 📤 pour mettre l\'image de ton véhicule');
+});
+// Envoi d'une image perso dans une tuile (réduite pour rester légère)
+let upTarget=null;
+$('fGiftImg').onchange=e=>{
+ const file=e.target.files[0];if(!file||!upTarget)return;
+ const im=new Image(),url=URL.createObjectURL(file);
+ im.onload=()=>{
+  const m=360,r=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');
+  c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  let data=c.toDataURL('image/webp',.82);if(!data.startsWith('data:image/webp'))data=c.toDataURL('image/png');
+  URL.revokeObjectURL(url);
+  const total=JSON.stringify(cur).length+data.length;
+  if(total>900000){toast('Trop d\'images envoyées dans cet overlay : utilise des liens ou la galerie pour les autres');return}
+  upTarget.image=data;upTarget=null;drawGifts();preview(false);pushLive();toast('Image ajoutée ✔');
+ };
+ im.onerror=()=>{URL.revokeObjectURL(url);toast('Image illisible')};
+ im.src=url;
+};
+$('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''});drawGifts();preview(false);const ins=$('giftList').querySelectorAll('.g-nom');ins[ins.length-1].focus()};
  let pushT=null;
  function pushLive(){if(!cloud()||!saved.some(o=>o.id===cur.id))return;clearTimeout(pushT);pushT=setTimeout(()=>saveCloud(true).catch(()=>{}),350)}
  /* ----- Accès : essai gratuit, abonnement (activé à la main), accès offerts ----- */
