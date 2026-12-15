@@ -558,6 +558,8 @@ async function resolveFond(c){
  return {...c,fondImage:fondCache[id]};
 }
 const clone=o=>JSON.parse(JSON.stringify(o));
+// Texte stable de tout l'objet (clés triées à tous les niveaux) pour détecter le moindre changement, même dans un cadeau
+const stableStr=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((r,x)=>(r[x]=v[x],r),{}):v);
 const defaut=()=>({id:uid(),nom:'Cadeaux jeux',titre:'',forme:'carre',panneau:false,disposition:'grille',afficherNoms:false,accent:'#ff2d55',fond:0.55,animation:true,miseEnAvant:true,cadeaux:[
  {icone:'🌹',nom:'Rose',action:'Merci + shout-out',image:''},
  {icone:'💖',nom:'Cœur',action:'Je fais un défi',image:''},
@@ -883,7 +885,7 @@ if(mf||me){
  const show=async(d,src)=>{
   if(!d)return;
   const mj=Number(d.maj)||0;if(mj&&mj<lastMaj)return;
-  const k=JSON.stringify({...d,maj:0,owner:0},Object.keys(d).sort());
+  const k=stableStr({...d,maj:0,owner:0});
   lastMaj=Math.max(lastMaj,mj);
   if(k===curStr)return;curStr=k;
   info.maj=mj?new Date(mj).toLocaleTimeString('fr-FR'):'-';info.source=src;showDbg();
