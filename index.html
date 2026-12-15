@@ -356,6 +356,7 @@ button.wide{width:100%}
        <p class="hint">Dans Star-Pro : déclencheur « Cadeau reçu → Tous les cadeaux », réaction « Webhook », méthode <b>POST</b>. Puis coche « Réagir aux cadeaux reçus » dans les réglages de chaque overlay.</p>
       </div>
      </div>
+     <button id="liveCp" class="wide primary" style="margin-bottom:8px">📺 Copier mon lien unique Live Studio</button>
      <button id="acOut" class="wide">Se déconnecter</button>
     </div>
     <p id="acNone" class="hint" hidden>Les comptes ne sont pas encore activés sur ce site : tes overlays restent enregistrés sur ce PC.</p>
@@ -768,7 +769,7 @@ function fit(stage,box,fill){
 }
 
 /* ---------- Mode affichage (Live Studio) ---------- */
-const m=location.hash.match(/^#o=(.+)$/), mid=location.hash.match(/^#id=([\w-]+)/), mf=location.hash.match(/^#f=([\w-]+)/), DEBUG=/[#&?]debug/.test(location.href);
+const m=location.hash.match(/^#o=(.+)$/), mid=location.hash.match(/^#id=([\w-]+)/), mf=location.hash.match(/^#f=([\w-]+)/), me=location.hash.match(/^#e=([\w-]+)/), DEBUG=/[#&?]debug/.test(location.href);
 function displayStage(){
  document.body.classList.add('display');
  document.getElementById('editor').hidden=true;
@@ -777,9 +778,9 @@ function displayStage(){
  addEventListener('hashchange',()=>location.reload());
  return st;
 }
-if(mf){
+if(mf||me){
  const st=displayStage();
- const id=mf[1];let lastMaj=-1,curStr='';
+ let id=mf?mf[1]:null;let lastMaj=-1,curStr='';
  const dbg=DEBUG?document.createElement('div'):null;
  if(dbg){dbg.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;background:rgba(0,0,0,.8);color:#7CFC00;font:16px monospace;padding:8px 12px;border-radius:8px;white-space:pre';document.body.appendChild(dbg)}
  const info={version:APP_VERSION,lectures:0,maj:'-',source:'-',erreur:'aucune',tempsReel:'en attente'};
@@ -839,11 +840,20 @@ if(mf){
  };
  function startGifts(){if(giftsOn)return;giftsOn=true;pollEtat();setInterval(pollGifts,2000);setInterval(pollEtat,10000)}
  // 1) Lecture directe toutes les 5 secondes (marche partout, même dans Live Studio)
- const poll=()=>restGet('overlays',id).then(d=>{info.lectures++;info.erreur='aucune';showDbg();return show(d,'lecture directe')})
+ const poll=()=>id&&restGet('overlays',id).then(d=>{info.lectures++;info.erreur='aucune';showDbg();return show(d,'lecture directe')})
   .catch(e=>{info.erreur=String(e.message||e);showDbg()});
  poll();setInterval(poll,5000);
+ // Lien unique : suit l'overlay « en direct » choisi dans l'éditeur
+ if(me){
+  info.tempsReel='lien unique';
+  const follow=()=>restGet('webhook',me[1]).then(e=>{
+   const nid=e&&e.enDirect;if(!nid||nid===id)return;
+   id=nid;lastMaj=-1;curStr='';firstShow=true;reachedBefore.clear();poll();
+  }).catch(e=>{info.erreur='lien unique : '+(e.message||e);showDbg()});
+  follow();setInterval(follow,2500);
+ }
  // 2) Temps réel en bonus, quand le navigateur le permet
- loadFB(false).then(fb=>{
+ if(mf)loadFB(false).then(fb=>{
   if(!fb)return;
   fb.F.onSnapshot(fb.F.doc(fb.db,'overlays',id),snap=>{info.tempsReel='actif';showDbg();if(snap.exists())show(snap.data(),'temps réel')},
    e=>{info.tempsReel='bloqué ('+(e.code||e.message)+')';showDbg()});
@@ -873,7 +883,7 @@ function initEditor(){
 
  const toast=(msg,ms)=>{const e=$('toast');e.textContent=msg;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),ms||1800)};
  let keepCur=false;
- let edAuto={}, whKey=null;
+ let edAuto={}, whKey=null, liveId=null;
  const viewCfg=()=>{
   if(cur.fondImage&&String(cur.fondImage).startsWith('fs:')){
    const id=cur.fondImage.slice(3);
@@ -900,10 +910,12 @@ function initEditor(){
   saved.forEach(o=>{
    const d=document.createElement('div');d.className='saved'+(o.id===cur.id?' on':'');
    const lbl={grille:'plein écran',bas:'bandeau bas',haut:'bandeau haut',droite:'colonne droite',gauche:'colonne gauche'}[o.disposition]||'';
-   d.innerHTML=`<div><b></b><small>${o.cadeaux.length} cadeau${o.cadeaux.length>1?'x':''} · ${lbl}</small></div><button title="Supprimer">🗑</button>`;
+   const live=cloud()&&liveId===o.id;
+   d.innerHTML=`<div><b></b><small>${live?'<span style="color:#ff3b5c;font-weight:800">● EN DIRECT</span> · ':''}${o.cadeaux.length} cadeau${o.cadeaux.length>1?'x':''} · ${lbl}</small></div>${cloud()?`<button class="goLive" title="Mettre en direct sur le lien unique" style="${live?'background:#ff3b5c;border-color:#ff3b5c':''}">📺</button>`:''}<button class="del" title="Supprimer">🗑</button>`;
    d.querySelector('b').textContent=o.nom||'Sans nom';
    d.onclick=()=>{cur=clone(o);setLast(o.id);refreshAll(true);toast('« '+(o.nom||'Sans nom')+' » chargé')};
-   d.querySelector('button').onclick=e=>{
+   const gl=d.querySelector('.goLive');if(gl)gl.onclick=e=>{e.stopPropagation();goLive(o)};
+   d.querySelector('.del').onclick=e=>{
     e.stopPropagation();
     if(!confirm('Supprimer « '+(o.nom||'Sans nom')+' » ?'))return;
     if(cloud()){fb.F.deleteDoc(fb.F.doc(fb.db,'overlays',o.id)).then(()=>toast('Supprimé')).catch(err=>toast('Suppression impossible ('+err.code+')'));return}
@@ -1104,15 +1116,36 @@ function initEditor(){
  const cp=async(id,msg)=>{try{await navigator.clipboard.writeText($(id).value);toast(msg)}catch(e){$(id).select();toast('Copie le texte sélectionné')}};
  $('whUrlCp').onclick=()=>cp('whUrl','URL copiée ✔');
  $('whBodyCp').onclick=()=>cp('whBody','Contenu copié ✔');
+ async function ensureKey(){
+  if(whKey)return whKey;
+  const {F,db}=fb, ref=F.doc(F.collection(db,'webhook'));
+  await F.setDoc(ref,{owner:user.uid,comptes:{},maj:Date.now()});
+  await F.setDoc(F.doc(db,'users',user.uid),{webhookKey:ref.id},{merge:true});
+  whKey=ref.id;whUi();return whKey;
+ }
  $('whCreate').onclick=async()=>{
   if(!cloud()){toast('Connecte-toi d\'abord');return}
-  try{
-   const {F,db}=fb, ref=F.doc(F.collection(db,'webhook'));
-   await F.setDoc(ref,{owner:user.uid,comptes:{},maj:Date.now()});
-   await F.setDoc(F.doc(db,'users',user.uid),{webhookKey:ref.id},{merge:true});
-   whKey=ref.id;whUi();toast('Adresse webhook créée ✔',3000);
-  }catch(e){toast('Création impossible ('+(e.code||e.message)+') : as-tu mis à jour les règles Firebase ?',6000)}
+  try{await ensureKey();toast('Adresse webhook créée ✔',3000)}
+  catch(e){toast('Création impossible ('+(e.code||e.message)+') : as-tu mis à jour les règles Firebase ?',6000)}
  };
+ /* ----- Lien unique Live Studio + overlay en direct ----- */
+ async function goLive(o){
+  try{
+   const k=await ensureKey();
+   await fb.F.updateDoc(fb.F.doc(fb.db,'webhook',k),{enDirect:o.id});
+   liveId=o.id;drawSaved();toast('📺 « '+(o.nom||'Sans nom')+' » est en direct',3000);
+  }catch(e){toast('Impossible ('+(e.code||e.message)+')',5000)}
+ }
+ $('liveCp').onclick=async()=>{
+  if(!cloud()){toast('Connecte-toi d\'abord');return}
+  try{
+   const k=await ensureKey();
+   const l=location.href.split('#')[0]+'#e='+k;$('linkOut').value=l;
+   try{await navigator.clipboard.writeText(l)}catch(e){$('linkOut').select()}
+   toast(liveId?'Lien unique copié ✔ Colle-le une fois dans Live Studio':'Lien copié ✔ Clique sur 📺 sur un overlay pour le mettre en direct',5000);
+  }catch(e){toast('Impossible ('+(e.code||e.message)+') : as-tu mis à jour les règles Firebase ?',6000)}
+ };
+ setInterval(()=>{if(cloud()&&whKey)restGet('webhook',whKey).then(e=>{const l=(e&&e.enDirect)||null;if(l!==liveId){liveId=l;drawSaved()}}).catch(()=>{})},5000);
  $('iWebhook').onchange=e=>{
   if(e.target.checked&&!whKey){e.target.checked=false;toast('Crée d\'abord ton adresse webhook dans « Mon compte »',4000);return}
   if(e.target.checked)cur.webhook=whKey;else delete cur.webhook;
@@ -1218,7 +1251,7 @@ function initEditor(){
      drawSaved();
     },err=>toast('Lecture impossible ('+err.code+')'));
     try{const d=await F.getDoc(F.doc(db,'users',u.uid));favs=new Set((d.exists()&&d.data().favoris)||[]);whKey=(d.exists()&&d.data().webhookKey)||null}catch(e){}
-    whUi();
+    whUi();if(whKey)restGet('webhook',whKey).then(e=>{liveId=(e&&e.enDirect)||null;drawSaved()}).catch(()=>{});
    }else{saved=localSaved;favs=new Set();drawSaved()}
    acUi();
   });
