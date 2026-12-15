@@ -1,32 +1,73 @@
 rules_version = '2';
-// Galu Overlay : chacun ne voit et ne modifie que ses propres overlays.
+// Galu Overlay (formule gratuite Spark, sans serveur)
+// - chacun ne voit et ne modifie que ses propres overlays
+// - créer ou modifier demande un accès valide : essai 7 jours, abonné, ou accès offert
+// - l'essai ne se crée qu'une seule fois ; le reste de l'accès n'est modifiable que par l'admin
 service cloud.firestore {
   match /databases/{database}/documents {
     function connecte() { return request.auth != null; }
     function proprio() { return connecte() && resource.data.owner == request.auth.uid; }
     function devientProprio() { return connecte() && request.resource.data.owner == request.auth.uid; }
+
+    function estAdmin() {
+      return connecte()
+        && exists(/databases/$(database)/documents/config/admin)
+        && request.auth.uid in get(/databases/$(database)/documents/config/admin).data.uids;
+    }
+    function accesValide(a) {
+      return a != null && (
+        (a.get('type', '') in ['offert', 'abonne'] && a.get('fin', null) == null)
+        || (a.get('fin', null) != null && a.fin > request.time)
+        || (a.get('bonusFin', null) != null && a.bonusFin > request.time)
+      );
+    }
+    function aAcces() {
+      let chemin = /databases/$(database)/documents/users/$(request.auth.uid);
+      return estAdmin() || (connecte() && exists(chemin) && accesValide(get(chemin).data.get('acces', null)));
+    }
+    // Essai gratuit : 7 jours maximum, créé par l'utilisateur une seule fois
+    function essaiValide(a) {
+      return a.get('type', '') == 'essai' && a.keys().hasOnly(['type', 'fin'])
+        && a.fin is timestamp && a.fin <= request.time + duration.value(7, 'd');
+    }
+
+    match /config/admin {
+      allow get: if connecte();
+      allow write: if estAdmin();
+    }
+
+    match /users/{uid} {
+      allow read: if (connecte() && request.auth.uid == uid) || estAdmin();
+      allow create: if connecte() && request.auth.uid == uid
+        && (!('acces' in request.resource.data) || essaiValide(request.resource.data.acces));
+      allow update: if estAdmin() || (connecte() && request.auth.uid == uid && (
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['acces'])
+        || (resource.data.get('acces', null) == null && essaiValide(request.resource.data.acces))
+      ));
+    }
+
     match /overlays/{id} {
       allow get: if true;
       allow list: if proprio();
-      allow create: if devientProprio();
-      allow update: if proprio() && devientProprio();
+      allow create: if devientProprio() && aAcces();
+      allow update: if proprio() && devientProprio() && aAcces();
       allow delete: if proprio();
     }
+
     match /fonds/{id} {
       allow get: if true;
       allow list: if proprio();
-      allow create: if devientProprio();
-      allow update: if proprio() && devientProprio();
+      allow create: if devientProprio() && aAcces();
+      allow update: if proprio() && devientProprio() && aAcces();
       allow delete: if proprio();
     }
-    match /users/{uid} {
-      allow read, write: if connecte() && request.auth.uid == uid;
-    }
+
     // Cadeaux en direct : Star-Pro écrit les cadeaux reçus, l'overlay les lit
     match /webhook/{key} {
       allow get: if true;
-      allow create: if devientProprio();
-      allow update: if proprio() || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['comptes']);
+      allow create: if devientProprio() && aAcces();
+      allow update: if (proprio() && aAcces())
+        || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['comptes']);
       allow delete: if proprio();
       match /cadeaux/{id} {
         allow create: if exists(/databases/$(database)/documents/webhook/$(key))
