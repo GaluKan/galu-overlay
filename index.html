@@ -123,6 +123,15 @@ button.wide{width:100%}
 .gal{position:relative}
 .fav{position:absolute;top:4px;right:4px;padding:2px 6px!important;font-size:13px!important;background:rgba(0,0,0,.5)!important;border:none!important;border-radius:20px!important}
 .gal .del{position:absolute;top:4px;left:4px;padding:2px 7px!important;font-size:12px!important;background:rgba(0,0,0,.6)!important;border:none!important;border-radius:20px!important}
+#admin{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:8;padding:16px}
+#admin .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:min(900px,100%);max-height:90vh;display:flex;flex-direction:column;padding:14px;gap:10px}
+#admin .top{display:flex;gap:8px;align-items:center}#admin .top b{flex:1}
+.admList{overflow:auto;display:flex;flex-direction:column;gap:6px;max-height:65vh}
+.admRow{display:flex;gap:10px;align-items:center;background:#111118;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;flex-wrap:wrap}
+.admRow img{width:32px;height:32px;border-radius:50%}
+.admRow .who2{flex:1;min-width:180px}.admRow .who2 b{display:block;color:#fff}.admRow small{color:var(--mut);word-break:break-all}
+.admRow .st{min-width:170px;font-size:12px}
+.admRow button{padding:5px 9px;font-size:12px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:#fff;color:#111;font-weight:700;padding:10px 18px;border-radius:30px;transition:transform .3s;z-index:9;font-size:14px}
 #toast.show{transform:translateX(-50%) translateY(0)}
 @media (max-width:900px){
@@ -356,6 +365,13 @@ button.wide{width:100%}
        <p class="hint">Dans Star-Pro : déclencheur « Cadeau reçu → Tous les cadeaux », réaction « Webhook », méthode <b>POST</b>. Puis coche « Réagir aux cadeaux reçus » dans les réglages de chaque overlay.</p>
       </div>
      </div>
+     <div id="abo" hidden style="border-top:1px dashed var(--line);margin:4px 0 10px;padding-top:10px">
+      <div class="lbl" style="color:#fff;font-weight:700">💳 Mon accès</div>
+      <p id="aboStatut" class="hint" style="margin-bottom:8px"></p>
+      <button id="aboPay" class="wide primary" style="margin-bottom:6px">S'abonner : 4,99 € / mois</button>
+      <button id="aboPortal" class="wide" hidden style="margin-bottom:6px">Gérer mon abonnement (carte, factures, résiliation)</button>
+      <button id="adminBtn" class="wide" hidden>👑 Administration</button>
+     </div>
      <button id="liveCp" class="wide primary" style="margin-bottom:8px">📺 Copier mon lien unique Live Studio</button>
      <button id="acOut" class="wide">Se déconnecter</button>
     </div>
@@ -422,6 +438,14 @@ button.wide{width:100%}
 
 <div class="stage" id="dispStage" hidden></div>
 <div id="toast"></div>
+<div id="admin" hidden>
+ <div class="box">
+  <div class="top"><b>👑 Administration · utilisateurs</b><button id="admReload">↻</button><button id="admClose">✕</button></div>
+  <input id="admSearch" placeholder="Rechercher un nom, un e-mail ou un identifiant">
+  <p class="hint">Quand Stripe t'annonce un nouvel abonné, retrouve-le ici par son e-mail (ou son identifiant, visible dans le paiement Stripe à « Référence client ») et clique sur ✅ Abonné. S'il résilie ou si son paiement échoue : ⛔ Retirer.</p>
+  <div id="admList" class="admList"></div>
+ </div>
+</div>
 <div id="modal" hidden>
  <div class="box">
   <div class="top"><b>🖼 Images des cadeaux</b><button id="galReload">↻</button><button id="galClose">✕</button></div>
@@ -462,6 +486,10 @@ const FIREBASE_CONFIG={
  messagingSenderId:"589539260062",
  appId:"1:589539260062:web:f7bb9f0bfed5d89c8f2d8f"
 };
+/* ===== Abonnement : liens Stripe (sans serveur) ===== */
+const STRIPE_PAYMENT_LINK='';   // lien de paiement Stripe de l'abonnement 4,99 €/mois
+const STRIPE_PORTAL_LINK='';    // lien du portail client Stripe (gérer / résilier)
+const ESSAI_JOURS=7;
 /* ========================================================================== */
 let FB=null;
 async function loadFB(withAuth){
@@ -1051,7 +1079,90 @@ function initEditor(){
  $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''});drawGifts();preview(false);const ins=$('giftList').querySelectorAll('.g-nom');ins[ins.length-1].focus()};
  let pushT=null;
  function pushLive(){if(!cloud()||!saved.some(o=>o.id===cur.id))return;clearTimeout(pushT);pushT=setTimeout(()=>saveCloud(true).catch(()=>{}),350)}
+ /* ----- Accès : essai gratuit, abonnement (activé à la main), accès offerts ----- */
+ let acces=null, aboMode=false, estAdmin=false;
+ const msOf=t=>t&&t.toMillis?t.toMillis():(t||0);
+ const finEff=a=>Math.max(msOf(a&&a.fin),msOf(a&&a.bonusFin));
+ const illimite=a=>a&&['offert','abonne'].includes(a.type)&&!a.fin;
+ function accesOk(){if(!aboMode||estAdmin)return true;return !!acces&&(illimite(acces)||finEff(acces)>Date.now())}
+ const dateFr=ms=>new Date(ms).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+ function aboUi(){
+  $('abo').hidden=!aboMode;if(!aboMode)return;
+  const a=acces||{},now=Date.now(),fe=finEff(a);let t;
+  if(estAdmin)t='👑 Admin : accès illimité.';
+  else if(a.type==='abonne'&&(illimite(a)||fe>now))t='✅ Abonné. Merci !';
+  else if(a.type==='offert'&&!a.fin)t='🎁 Accès offert.';
+  else if(a.type==='offert'&&fe>now)t=`🎁 Accès offert jusqu'au ${dateFr(fe)}.`;
+  else if(a.type==='essai'&&fe>now){const j=Math.ceil((fe-now)/86400000);t=`🎁 Essai gratuit : encore ${j} jour${j>1?'s':''} (jusqu'au ${dateFr(fe)}).`}
+  else t='⏳ Ton accès est terminé. Abonne-toi pour continuer à créer et modifier tes overlays (ceux déjà en live restent affichés).';
+  $('aboStatut').textContent=t;
+  $('aboPay').hidden=estAdmin||(a.type==='abonne'&&(illimite(a)||fe>now))||(a.type==='offert'&&(illimite(a)||fe>now));
+  $('aboPortal').hidden=!(a.type==='abonne'&&STRIPE_PORTAL_LINK);
+  $('adminBtn').hidden=!estAdmin;
+ }
+ async function initAcces(){
+  const {F,db}=fb, ref=F.doc(db,'users',user.uid);
+  try{const c=await F.getDoc(F.doc(db,'config','admin'));estAdmin=c.exists()&&(c.data().uids||[]).includes(user.uid)}catch(e){estAdmin=false}
+  try{
+   const profil={nom:user.displayName||'',email:user.email||'',photo:user.photoURL||'',vu:Date.now()};
+   const snap=await F.getDoc(ref);
+   acces=snap.exists()?snap.data().acces||null:null;
+   if(!acces){acces={type:'essai',fin:F.Timestamp.fromMillis(Date.now()+ESSAI_JOURS*86400000-60000)};await F.setDoc(ref,{profil,acces},{merge:true})}
+   else await F.setDoc(ref,{profil},{merge:true});
+   aboMode=true;
+  }catch(e){aboMode=false}   // règles pas encore mises à jour : tout reste ouvert
+  aboUi();
+ }
+ function bloque(){toast('Ton accès est terminé : abonne-toi (4,99 €/mois) pour continuer',5000);$('abo').scrollIntoView({behavior:'smooth',block:'center'});return true}
+ $('aboPay').onclick=()=>{
+  if(!STRIPE_PAYMENT_LINK){toast('L\'abonnement sera bientôt disponible',4000);return}
+  const u=new URL(STRIPE_PAYMENT_LINK);u.searchParams.set('client_reference_id',user.uid);if(user.email)u.searchParams.set('prefilled_email',user.email);
+  window.open(u.toString(),'_blank');
+  toast('Après le paiement, ton accès est activé sous peu ✔',6000);
+ };
+ $('aboPortal').onclick=()=>window.open(STRIPE_PORTAL_LINK,'_blank');
+
+ /* ----- Administration ----- */
+ let admUsers=[];
+ function statutTxt(a){
+  if(!a)return 'pas encore connecté depuis la mise en place';const now=Date.now(),fe=finEff(a);
+  if(illimite(a))return a.type==='abonne'?'✅ abonné':'🎁 offert à vie';
+  if(fe<=now)return '⏳ terminé ('+({essai:'essai',offert:'offert',abonne:'abonné',retire:'retiré'}[a.type]||a.type)+')';
+  return ({essai:'🎁 essai',offert:'🎁 offert',abonne:'✅ abonné'}[a.type]||a.type)+' → '+new Date(fe).toLocaleDateString('fr-FR');
+ }
+ async function admLoad(){
+  $('admList').innerHTML='<p class="hint">Chargement…</p>';
+  try{
+   const snap=await fb.F.getDocs(fb.F.collection(fb.db,'users'));
+   admUsers=snap.docs.map(d=>({uid:d.id,...d.data()})).sort((a,b)=>((b.profil&&b.profil.vu)||0)-((a.profil&&a.profil.vu)||0));
+   admDraw();
+  }catch(e){$('admList').innerHTML='<p class="hint">Lecture impossible ('+e.code+') : les nouvelles règles Firebase sont-elles publiées ?</p>'}
+ }
+ function admDraw(){
+  const q=$('admSearch').value.trim().toLowerCase(),L=$('admList');L.innerHTML='';
+  admUsers.filter(u=>!q||(JSON.stringify(u.profil||{})+u.uid).toLowerCase().includes(q)).forEach(u=>{
+   const p=u.profil||{},r=document.createElement('div');r.className='admRow';
+   r.innerHTML=`<img alt=""><div class="who2"><b></b><small></small></div><div class="st"></div>`;
+   r.querySelector('img').src=p.photo||'';r.querySelector('b').textContent=p.nom||'(sans nom)';
+   r.querySelector('small').textContent=(p.email||'')+' · '+u.uid;r.querySelector('.st').textContent=statutTxt(u.acces);
+   const btn=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;r.appendChild(b)};
+   const maj=async(acc,msg)=>{try{await fb.F.updateDoc(fb.F.doc(fb.db,'users',u.uid),{acces:acc});u.acces=acc;admDraw();toast(msg)}catch(e){toast('Refusé ('+e.code+')')}};
+   const TS=ms=>fb.F.Timestamp.fromMillis(ms);
+   btn('✅ Abonné',()=>maj({type:'abonne',fin:null,depuis:Date.now()},'Abonnement activé ✔'));
+   btn('+1 mois',()=>{const a=u.acces||{},base=Math.max(Date.now(),finEff(a));maj({type:'offert',fin:TS(base+30*86400000)},'1 mois offert ✔')});
+   btn('🎁 À vie',()=>maj({type:'offert',fin:null},'Accès offert à vie ✔'));
+   btn('⛔ Retirer',()=>{if(confirm('Retirer l\'accès de '+(p.nom||p.email||'cet utilisateur')+' ?\n(Pense à résilier aussi son abonnement dans Stripe si besoin.)'))maj({type:'retire',fin:TS(Date.now())},'Accès retiré')});
+   L.appendChild(r);
+  });
+  if(!L.children.length)L.innerHTML='<p class="hint">Aucun utilisateur.</p>';
+ }
+ $('adminBtn').onclick=()=>{$('admin').hidden=false;admLoad()};
+ $('admClose').onclick=()=>$('admin').hidden=true;
+ $('admReload').onclick=admLoad;
+ $('admSearch').oninput=admDraw;
+
  async function saveCloud(silent){
+  if(!accesOk()){if(!silent)bloque();throw new Error('acces')}
   const {F,db}=fb;
   if(!saved.some(o=>o.id===cur.id))cur.id=F.doc(F.collection(db,'overlays')).id;
   const data=clone(cur);delete data.id;data.owner=user.uid;data.maj=Date.now();
@@ -1061,7 +1172,7 @@ function initEditor(){
  }
  $('bSave').onclick=async()=>{
   if(!cur.nom.trim()){toast('Donne un nom à ton overlay');$('iNom').focus();return}
-  if(cloud()){try{await saveCloud()}catch(e){toast('Enregistrement impossible ('+(e.code||e.message)+')')}return}
+  if(cloud()){try{await saveCloud()}catch(e){if(e.message!=='acces')toast('Enregistrement impossible ('+(e.code||e.message)+')')}return}
   const i=localSaved.findIndex(o=>o.id===cur.id), copy=clone(cur);copy.maj=Date.now();
   if(i>=0)localSaved[i]=copy;else localSaved.unshift(copy);
   saved=localSaved;saveAll(localSaved);setLast(cur.id);drawSaved();
@@ -1083,6 +1194,7 @@ function initEditor(){
  $('bReplay').onclick=()=>preview(true);
  $('bShare').onclick=async()=>{
   if(!cloud()){toast('Connecte-toi pour partager un modèle');return}
+  if(!accesOk()){bloque();return}
   try{
    const {F,db}=fb, ref=F.doc(F.collection(db,'overlays'));
    const data=clone(cur);delete data.id;
@@ -1130,6 +1242,7 @@ function initEditor(){
  };
  /* ----- Lien unique Live Studio + overlay en direct ----- */
  async function goLive(o){
+  if(!accesOk()){bloque();return}
   try{
    const k=await ensureKey();
    await fb.F.updateDoc(fb.F.doc(fb.db,'webhook',k),{enDirect:o.id});
@@ -1251,6 +1364,7 @@ function initEditor(){
      drawSaved();
     },err=>toast('Lecture impossible ('+err.code+')'));
     try{const d=await F.getDoc(F.doc(db,'users',u.uid));favs=new Set((d.exists()&&d.data().favoris)||[]);whKey=(d.exists()&&d.data().webhookKey)||null}catch(e){}
+    initAcces();
     whUi();if(whKey)restGet('webhook',whKey).then(e=>{liveId=(e&&e.enDirect)||null;drawSaved()}).catch(()=>{});
    }else{saved=localSaved;favs=new Set();drawSaved()}
    acUi();
@@ -1294,6 +1408,7 @@ function initEditor(){
   throw new Error('image trop lourde');
  }
  $('fBg').onchange=async e=>{
+  if(!accesOk()){e.target.value='';bloque();return}
   const file=e.target.files[0];e.target.value='';if(!file)return;
   if(file.size>30e6){toast('Image trop lourde (30 Mo max)');return}
   toast('Envoi de l\'image…');
