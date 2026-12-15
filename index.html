@@ -115,10 +115,12 @@ button.wide{width:100%}
 @keyframes plus{0%{opacity:0;transform:translateY(20%) scale(.6)}15%{opacity:1;transform:translateY(0) scale(1.15)}100%{opacity:0;transform:translateY(-120%) scale(1)}}
 @keyframes reached{50%{transform:scale(1.1);filter:brightness(1.3)}}
 .g-imgrow button{padding:4px 9px;flex-shrink:0}
-.evt-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:8px;font-size:13px}
-.evt-row span{opacity:.75;margin-right:2px}
-.evt-row button{padding:5px 9px}
+.g-evts{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12px;color:var(--mut)}
+.g-evts button{padding:3px 7px;font-size:12px;opacity:.55}
+.g-evts button.on{opacity:1;background:#f5c542;color:#141414;border-color:#f5c542;font-weight:700}
 .gift.evt{border-left:3px solid #f5c542}
+.evb{position:absolute;top:5%;right:5%;z-index:5;display:flex;gap:.12em;background:rgba(0,0,0,.7);padding:.1em .28em;border-radius:1em;border:.06em solid #f5c542;line-height:1.15}
+.card:has(.combo:not(.out)) .evb{opacity:.18}
 .g-thumb{width:52px;height:52px;flex-shrink:0;border:1px solid var(--line);border-radius:8px;object-fit:contain;background:#0b0b10;padding:3px}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:8;padding:16px}
 #modal .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:min(760px,100%);max-height:88vh;display:flex;flex-direction:column;padding:14px;gap:10px}
@@ -434,7 +436,6 @@ button.wide{width:100%}
     <div id="giftList"></div>
     <button id="bResetGoals" class="wide" hidden style="margin-bottom:8px">↺ Remettre tous les objectifs à 0</button>
     <button id="bAdd" class="wide">➕ Ajouter un cadeau</button>
-    <div class="evt-row"><span>➕ Événement :</span><button data-evt="Follow">👤 Follow</button><button data-evt="Partage">🔁 Partage</button><button data-evt="Like">❤️ Like</button><button data-evt="Abonné">⭐ Abonné</button></div>
     <input type="file" id="fGiftImg" accept="image/*" hidden>
    </section>
   </aside>
@@ -656,7 +657,7 @@ function render(stage,cfg,animate){
     textStyle(lab,g,cfg,true);
     lab._lines=b?3:2;c.appendChild(lab);labs.push(lab);
    }
-   goalBadge(c,g,S,cfg);
+   evtBadge(c,g,S,goalBadge(c,g,S,cfg));
    addFx(wrap,c,g,cfg,i,S,S);
   });
   if(labs.length){
@@ -709,7 +710,7 @@ function render(stage,cfg,animate){
   if(g.image){const im=document.createElement('img');im.src=g.image;im.alt='';im.onerror=()=>{ico.textContent=g.icone||'🎁'};ico.appendChild(im)}
   else ico.textContent=g.icone||'🎁';
   c.appendChild(ico);
-  goalBadge(c,g,Math.min(cw,ch),cfg);
+  evtBadge(c,g,Math.min(cw,ch),goalBadge(c,g,Math.min(cw,ch),cfg));
   if(hasText){
    const t=document.createElement('div');t.className='txt';
    if(showNames&&g.nom){const nm=document.createElement('div');nm.className='nom';nm.textContent=g.nom;t.appendChild(nm)}
@@ -802,7 +803,17 @@ const giftKey=x=>'g_'+String(x||'').replace(/\.[a-z0-9]+$/i,'').replace(/\s*tikt
  .toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
 const EVTS={Follow:['👤','NOUVEAU | FOLLOW'],Partage:['🔁','MERCI | LE PARTAGE'],Like:['❤️','LIKE'],'Abonné':['⭐','NOUVEL | ABONNÉ']};
 const keyOfGift=g=>giftKey(g.nom||(g.image||'').split('/').pop());
-const countOf=(g,cfg)=>Math.max(0,(Number(g.compte)||0)+((cfg&&cfg._auto&&cfg._auto[keyOfGift(g)])||0));
+// Une tuile réagit à son cadeau + aux événements cochés (follow, partage…)
+const tileKeys=g=>[keyOfGift(g),...(Array.isArray(g.evts)?g.evts:[]).map(giftKey)];
+const matchKey=(g,gk)=>tileKeys(g).includes(gk);
+const autoOf=(g,a)=>tileKeys(g).reduce((s,k)=>s+((a&&a[k])||0),0);
+const countOf=(g,cfg)=>Math.max(0,(Number(g.compte)||0)+autoOf(g,cfg&&cfg._auto));
+function evtBadge(c,g,S,hasGoal){
+ const ev=(Array.isArray(g.evts)?g.evts:[]).filter(n=>EVTS[n]);if(!ev.length)return;
+ const b=document.createElement('div');b.className='evb';b.style.fontSize=S*.1+'px';
+ if(hasGoal)b.style.top='calc(5% + '+S*.2+'px)';
+ b.textContent=ev.map(n=>EVTS[n][0]).join('');b.title=ev.join(', ');c.appendChild(b);
+}
 function goalBadge(c,g,S,cfg){
  const t=Number(g.objectif)||0;if(t<=0)return false;
  const n=countOf(g,cfg),done=n>=t;
@@ -843,7 +854,7 @@ if(mf||me){
  function showBubble(gk,bump,palier){
   const c=combos[gk];if(!c)return;
   (lastCfg?.cadeaux||[]).forEach((g,i)=>{
-   if(keyOfGift(g)!==gk)return;
+   if(!matchKey(g,gk))return;
    const card=st.querySelectorAll('.card')[i];if(!card)return;
    let el=card.querySelector('.combo');
    if(!el){el=document.createElement('div');el.className='combo';el.innerHTML='<b></b><small></small>';card.appendChild(el)}
@@ -873,7 +884,7 @@ if(mf||me){
    clearInterval(c.anim);
    st.querySelectorAll('.combo').forEach(el=>{
     const card=el.closest('.card'),i=[...st.querySelectorAll('.card')].indexOf(card),g=(lastCfg?.cadeaux||[])[i];
-    if(g&&keyOfGift(g)===gk){el.classList.add('out');setTimeout(()=>el.remove(),500)}
+    if(g&&matchKey(g,gk)){el.classList.add('out');setTimeout(()=>el.remove(),500)}
    });
    delete combos[gk];
    Object.keys(streaks).forEach(k=>{if(k.startsWith(gk+'|'))delete streaks[k]}); // combo terminé : le suivant repart de zéro
@@ -904,7 +915,7 @@ if(mf||me){
  const seen=new Set();
  const flash=gk=>{
   (lastCfg?.cadeaux||[]).forEach((g,i)=>{
-   if(keyOfGift(g)!==gk)return;
+   if(!matchKey(g,gk))return;
    const c=st.querySelectorAll('.card')[i];if(!c||c.classList.contains('mega'))return;
    c.classList.remove('hit');void c.offsetWidth;c.classList.add('hit');
   });
@@ -924,7 +935,8 @@ if(mf||me){
    streaks[sk]={nb,t};
    inc[gk]=(inc[gk]||0)+n;auto[gk]=(auto[gk]||0)+n;
    info.cadeaux++;info.dernierCadeau=`${d.cadeau} ×${nb} → +${n} (${d.pseudo||'?'})`;
-   fl.push([gk,n,d.pseudo]);
+   const evn=Object.keys(EVTS).find(x=>giftKey(x)===gk); // un follow affiche « 👤 pseudo »
+   fl.push([gk,n,(evn?EVTS[evn][0]+' ':'')+(d.pseudo||'')]);
   }
   if(fl.length){draw(false);fl.forEach(([gk,n,ps])=>{flash(gk);comboAdd(gk,n,ps)})}
   if(Object.keys(inc).length)await restIncrement(whKey,inc);
@@ -1095,7 +1107,7 @@ function initEditor(){
   $('nbGifts').textContent=cur.cadeaux.length;
   cur.cadeaux.forEach((g,i)=>{
    const d=document.createElement('div');d.className='gift';
-   d.innerHTML=`<input class="g-ico" title="Emoji"><div class="g-main"><input class="g-nom" placeholder="Nom du cadeau"><div class="g-imgrow"><input class="g-act" placeholder="Texte (ex. : JET)"><input class="g-act2" placeholder="2e ligne en couleur (ex. : MAGIQUE)"></div><div class="g-imgrow"><input class="g-img" placeholder="Image : lien ou images/rose.png"><button data-a="gal" title="Choisir dans la galerie">🖼</button><button data-a="upl" title="Envoyer une image depuis ton PC (ex. : capture de ton véhicule)">📤</button></div><div class="g-goal"></div></div><div class="g-btns"><button data-a="style" title="Couleurs de ce cadeau">🎨</button><button data-a="up">↑</button><button data-a="down">↓</button><button data-a="del">✕</button></div>`;
+   d.innerHTML=`<input class="g-ico" title="Emoji"><div class="g-main"><input class="g-nom" placeholder="Nom du cadeau"><div class="g-imgrow"><input class="g-act" placeholder="Texte (ex. : JET)"><input class="g-act2" placeholder="2e ligne en couleur (ex. : MAGIQUE)"></div><div class="g-imgrow"><input class="g-img" placeholder="Image : lien ou images/rose.png"><button data-a="gal" title="Choisir dans la galerie">🖼</button><button data-a="upl" title="Envoyer une image depuis ton PC (ex. : capture de ton véhicule)">📤</button></div><div class="g-evts"></div><div class="g-goal"></div></div><div class="g-btns"><button data-a="style" title="Couleurs de ce cadeau">🎨</button><button data-a="up">↑</button><button data-a="down">↓</button><button data-a="del">✕</button></div>`;
    const f={'g-ico':'icone','g-nom':'nom','g-img':'image'};
    // Texte sur 2 champs (stocké « ligne 1 | ligne 2 »)
    const a1=d.querySelector('.g-act'),a2=d.querySelector('.g-act2');
@@ -1105,7 +1117,17 @@ function initEditor(){
    for(const cls in f){const inp=d.querySelector('.'+cls);inp.value=g[f[cls]]||'';inp.oninput=()=>{g[f[cls]]=inp.value;soon();if(cls==='g-img')thumb()}}
    const imIn=d.querySelector('.g-img');
    if(String(g.image||'').startsWith('data:')){imIn.value='';imIn.placeholder='✔ Image envoyée depuis ton PC (efface pour changer)';imIn.onkeydown=e=>{if(e.key==='Backspace'||e.key==='Delete'){g.image='';drawGifts();preview(false)}}}
-   if(EVTS[g.nom])d.classList.add('evt');
+   const ge=d.querySelector('.g-evts');
+   const drawEv=()=>{
+    const on=Array.isArray(g.evts)?g.evts:[];d.classList.toggle('evt',on.length>0);
+    ge.innerHTML='<span>Aussi avec :</span>';
+    Object.keys(EVTS).forEach(n=>{const b=document.createElement('button');b.textContent=EVTS[n][0]+' '+n;b.className=on.includes(n)?'on':'';
+     b.title='Activer/désactiver : un '+n+' déclenche aussi ce cadeau';
+     b.onclick=()=>{const l=new Set(Array.isArray(g.evts)?g.evts:[]);l.has(n)?l.delete(n):l.add(n);if(l.size)g.evts=[...l];else delete g.evts;
+      drawEv();preview(false);pushLive();if(l.has(n)&&!cur.webhook)toast('Coche « ⚡ Réagir aux cadeaux reçus » pour que Star-Pro déclenche ce cadeau')};
+     ge.appendChild(b)});
+   };
+   drawEv();
    const gn=d.querySelector('.g-nom');gn.hidden=!(cur.afficherNoms||cur.webhook);
    if(cur.webhook)gn.placeholder='Nom exact du cadeau TikTok ou de l\'événement (ex. : Rose, Follow)';
    const icoIn=d.querySelector('.g-ico'), th=document.createElement('img');th.className='g-thumb';th.alt='';
@@ -1113,7 +1135,7 @@ function initEditor(){
    const thumb=()=>{if(g.image){th.src=g.image;th.hidden=false;icoIn.hidden=true}else{th.hidden=true;icoIn.hidden=false}};
    th.onerror=()=>{th.hidden=true;icoIn.hidden=false};
    d.prepend(th);thumb();
-   d.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+   d.querySelectorAll('button[data-a]').forEach(b=>b.onclick=()=>{
     const a=b.dataset.a,arr=cur.cadeaux;
     if(a==='gal'){openGallery(g);return}
     if(a==='upl'){upTarget=g;$('fGiftImg').value='';$('fGiftImg').click();return}
@@ -1132,9 +1154,9 @@ function initEditor(){
     const val=document.createElement('b');val.className='g-val';val.textContent=countOf(g,{_auto:edAuto});
     const obj=document.createElement('input');obj.type='number';obj.min=1;obj.value=g.objectif;obj.title='Objectif';
     obj.onchange=()=>{g.objectif=Math.max(1,Number(obj.value)||1);preview(false);pushLive()};
-    const step=dlt=>{const a=edAuto[keyOfGift(g)]||0;g.compte=Math.max(-a,(Number(g.compte)||0)+dlt);val.textContent=countOf(g,{_auto:edAuto});preview(false);pushLive();resetVis()};
+    const step=dlt=>{const a=autoOf(g,edAuto);g.compte=Math.max(-a,(Number(g.compte)||0)+dlt);val.textContent=countOf(g,{_auto:edAuto});preview(false);pushLive();resetVis()};
     gg.append('🎯',mk('−',()=>step(-1),'Retirer 1'),val,'/',obj,mk('+',()=>step(1),'Ajouter 1'),
-     mk('↺',()=>{g.compte=0;zeroAuto([keyOfGift(g)]);val.textContent=0;preview(false);pushLive();resetVis()},'Remettre à 0'),
+     mk('↺',()=>{g.compte=0;zeroAuto(tileKeys(g));val.textContent=0;preview(false);pushLive();resetVis()},'Remettre à 0'),
      mk('✕',()=>{delete g.objectif;delete g.compte;drawGoal();preview(false);pushLive();resetVis()},'Enlever l\'objectif'));
    };
    drawGoal();
@@ -1161,12 +1183,6 @@ function initEditor(){
  $('iTheme').onchange=e=>{cur.theme=e.target.value;cur.accent=THEMES[cur.theme][1];fillSettings();preview(true)};$('iNoms').onchange=e=>{cur.afficherNoms=e.target.checked;drawGifts();preview(false)};bind('iBg','fondImage');bind('iBgMode','fondMode');bind('iBgOp','fondImageOp',Number);
 
  // Événements (follow, partage…) : une tuile comme un cadeau, déclenchée par Star-Pro avec cadeau = son nom
-document.querySelectorAll('[data-evt]').forEach(b=>b.onclick=()=>{
- const n=b.dataset.evt,[ico,act]=EVTS[n];
- if(!cur.afficherNoms&&!cur.webhook)toast('Astuce : coche « ⚡ Réagir aux cadeaux reçus » pour que Star-Pro déclenche cette tuile');
- cur.cadeaux.push({icone:ico,nom:n,action:act,image:''});drawGifts();preview(false);pushLive();
- toast('Tuile « '+n+' » ajoutée : clique 📤 pour mettre l\'image de ton véhicule');
-});
 // Envoi d'une image perso dans une tuile (réduite pour rester légère)
 let upTarget=null;
 $('fGiftImg').onchange=e=>{
@@ -1392,7 +1408,7 @@ $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''}
   keys.forEach(k=>edAuto[k]=0);
   try{const upd={};keys.forEach(k=>upd['comptes.'+k]=0);await fb.F.updateDoc(fb.F.doc(fb.db,'webhook',cur.webhook),upd)}catch(e){}
  }
- $('bResetGoals').onclick=()=>{cur.cadeaux.forEach(g=>{if(Number(g.objectif)>0)g.compte=0});zeroAuto(cur.cadeaux.filter(g=>Number(g.objectif)>0).map(keyOfGift));drawGifts();preview(false);pushLive();toast('Objectifs remis à 0')};
+ $('bResetGoals').onclick=()=>{cur.cadeaux.forEach(g=>{if(Number(g.objectif)>0)g.compte=0});zeroAuto(cur.cadeaux.filter(g=>Number(g.objectif)>0).flatMap(tileKeys));drawGifts();preview(false);pushLive();toast('Objectifs remis à 0')};
 
  /* ----- Télécharger l'image de l'overlay (PNG 1920x1080, fond transparent) ----- */
  const loadH2I=()=>window.htmlToImage?Promise.resolve():new Promise((ok,ko)=>{
