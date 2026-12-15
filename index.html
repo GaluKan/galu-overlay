@@ -975,8 +975,13 @@ function initEditor(){
   $('nbGifts').textContent=cur.cadeaux.length;
   cur.cadeaux.forEach((g,i)=>{
    const d=document.createElement('div');d.className='gift';
-   d.innerHTML=`<input class="g-ico" title="Emoji"><div class="g-main"><input class="g-nom" placeholder="Nom du cadeau"><input class="g-act" placeholder="Texte (ex. : JET | MAGIQUE → 2e ligne en couleur)"><div class="g-imgrow"><input class="g-img" placeholder="Image : lien ou images/rose.png"><button data-a="gal" title="Choisir dans la galerie">🖼</button></div><div class="g-goal"></div></div><div class="g-btns"><button data-a="style" title="Couleurs de ce cadeau">🎨</button><button data-a="up">↑</button><button data-a="down">↓</button><button data-a="del">✕</button></div>`;
-   const f={'g-ico':'icone','g-nom':'nom','g-act':'action','g-img':'image'};
+   d.innerHTML=`<input class="g-ico" title="Emoji"><div class="g-main"><input class="g-nom" placeholder="Nom du cadeau"><div class="g-imgrow"><input class="g-act" placeholder="Texte (ex. : JET)"><input class="g-act2" placeholder="2e ligne en couleur (ex. : MAGIQUE)"></div><div class="g-imgrow"><input class="g-img" placeholder="Image : lien ou images/rose.png"><button data-a="gal" title="Choisir dans la galerie">🖼</button></div><div class="g-goal"></div></div><div class="g-btns"><button data-a="style" title="Couleurs de ce cadeau">🎨</button><button data-a="up">↑</button><button data-a="down">↓</button><button data-a="del">✕</button></div>`;
+   const f={'g-ico':'icone','g-nom':'nom','g-img':'image'};
+   // Texte sur 2 champs (stocké « ligne 1 | ligne 2 »)
+   const a1=d.querySelector('.g-act'),a2=d.querySelector('.g-act2');
+   const parts=String(g.action||'').split('|');a1.value=(parts[0]||'').trim();a2.value=parts.slice(1).join(' ').trim();
+   const joinAct=()=>{const x=a1.value.trim(),y=a2.value.trim();g.action=y?(x+' | '+y):x;soon()};
+   a1.oninput=a2.oninput=joinAct;
    for(const cls in f){const inp=d.querySelector('.'+cls);inp.value=g[f[cls]]||'';inp.oninput=()=>{g[f[cls]]=inp.value;soon();if(cls==='g-img')thumb()}}
    const gn=d.querySelector('.g-nom');gn.hidden=!(cur.afficherNoms||cur.webhook);
    if(cur.webhook)gn.placeholder='Nom exact du cadeau TikTok (ex. : Rose)';
