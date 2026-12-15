@@ -98,6 +98,20 @@ button.wide{width:100%}
 @keyframes hit{0%{transform:scale(1)}12%{transform:scale(1.2);filter:brightness(1.7) drop-shadow(0 0 30px #fff)}100%{transform:scale(1)}}
 .plus{position:absolute;left:0;right:0;top:30%;text-align:center;z-index:9;font-family:'Lilita One',Poppins,sans-serif;color:#fff;
  text-shadow:0 0 .1em #000,0 .06em 0 #000,0 0 .4em var(--accent);animation:plus 1.8s ease-out forwards;pointer-events:none}
+.combo{position:absolute;left:0;right:0;top:14%;text-align:center;z-index:9;font-family:'Lilita One',Poppins,sans-serif;color:#fff;line-height:.95;pointer-events:none;
+ text-shadow:-.05em -.05em 0 #141414,.05em -.05em 0 #141414,-.05em .05em 0 #141414,.05em .05em 0 #141414,0 .08em 0 #141414,0 0 .35em var(--accent)}
+.card:has(.combo:not(.out)) .lab,.card:has(.combo:not(.out)) .goal{opacity:.18;transition:opacity .2s}
+.combo small{display:block;font-size:.26em;margin-top:.15em;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6%}
+.combo.bump b{display:inline-block;animation:cbump .35s ease-out}
+.combo.t10{color:#ffe14d}
+.combo.t50{color:#ff9a3d;filter:drop-shadow(0 0 .15em #ff6a00)}
+.combo.t100{color:#fff;filter:drop-shadow(0 0 .2em #ffd84d) drop-shadow(0 0 .45em #ff2d95);animation:crainbow 1.2s linear infinite}
+.combo.out{animation:cout .45s ease-in forwards}
+.card.mega{animation:mega 1.6s ease-in-out}
+@keyframes cbump{0%{transform:scale(1.6)}60%{transform:scale(.92)}100%{transform:scale(1)}}
+@keyframes crainbow{to{filter:drop-shadow(0 0 .2em #ffd84d) drop-shadow(0 0 .45em #ff2d95) hue-rotate(360deg)}}
+@keyframes cout{to{opacity:0;transform:translateY(-40%) scale(.8)}}
+@keyframes mega{0%,100%{transform:none}10%,30%,50%,70%{transform:scale(1.12) rotate(-3deg);filter:brightness(1.5)}20%,40%,60%,80%{transform:scale(1.12) rotate(3deg);filter:brightness(1.8)}}
 @keyframes plus{0%{opacity:0;transform:translateY(20%) scale(.6)}15%{opacity:1;transform:translateY(0) scale(1.15)}100%{opacity:0;transform:translateY(-120%) scale(1)}}
 @keyframes reached{50%{transform:scale(1.1);filter:brightness(1.3)}}
 .g-imgrow button{padding:4px 9px;flex-shrink:0}
@@ -815,6 +829,47 @@ if(mf||me){
  const showDbg=()=>{if(dbg)dbg.textContent=`Galu Overlay ${info.version}\nLectures : ${info.lectures} (dernière ${new Date().toLocaleTimeString('fr-FR')})\nDernière mise à jour affichée : ${info.maj} via ${info.source}\nTemps réel : ${info.tempsReel}\nCadeaux reçus : ${info.cadeaux??0} · dernier : ${info.dernierCadeau??'-'}\nErreur : ${info.erreur}`};
  const reachedBefore=new Set();let firstShow=true,lastCfg=null,auto={},whKey=null;
  info.cadeaux=0;info.dernierCadeau='-';
+ // Combos : un compteur par cadeau, qui additionne les envois successifs
+ const combos={}, streaks={};
+ function showBubble(gk,bump,palier){
+  const c=combos[gk];if(!c)return;
+  (lastCfg?.cadeaux||[]).forEach((g,i)=>{
+   if(keyOfGift(g)!==gk)return;
+   const card=st.querySelectorAll('.card')[i];if(!card)return;
+   let el=card.querySelector('.combo');
+   if(!el){el=document.createElement('div');el.className='combo';el.innerHTML='<b></b><small></small>';card.appendChild(el)}
+   const shown=c.shown;
+   el.className='combo'+(shown>=100?' t100':shown>=50?' t50':shown>=10?' t10':'');
+   el.querySelector('b').textContent='+'+shown;
+   el.querySelector('small').textContent=c.pseudo||'';
+   let fs=card.offsetHeight*(0.3+0.07*Math.min(3,Math.log10(shown+1)));el.style.fontSize=fs+'px';
+   const bb=el.querySelector('b');for(let k=0;k<20&&bb.offsetWidth>card.clientWidth*.9&&fs>8;k++){fs*=.9;el.style.fontSize=fs+'px'}
+   if(bump){void el.offsetWidth;el.classList.add('bump')}
+   if(palier){card.classList.remove('mega');void card.offsetWidth;card.classList.add('mega')}
+  });
+ }
+ function comboAdd(gk,n,pseudo){
+  const c=combos[gk]||(combos[gk]={n:0,shown:0});
+  const before=c.n;c.n+=n;c.pseudo=pseudo||c.pseudo;
+  clearTimeout(c.fin);clearInterval(c.anim);
+  // le compteur monte progressivement jusqu'au nouveau total
+  const step=Math.max(1,Math.ceil((c.n-c.shown)/12));
+  c.anim=setInterval(()=>{
+   const prev=c.shown;c.shown=Math.min(c.n,c.shown+step);
+   const palier=[10,50,100,500,1000].some(p=>prev<p&&c.shown>=p);
+   showBubble(gk,true,palier);
+   if(c.shown>=c.n)clearInterval(c.anim);
+  },60);
+  c.fin=setTimeout(()=>{
+   clearInterval(c.anim);
+   st.querySelectorAll('.combo').forEach(el=>{
+    const card=el.closest('.card'),i=[...st.querySelectorAll('.card')].indexOf(card),g=(lastCfg?.cadeaux||[])[i];
+    if(g&&keyOfGift(g)===gk){el.classList.add('out');setTimeout(()=>el.remove(),500)}
+   });
+   delete combos[gk];
+   Object.keys(streaks).forEach(k=>{if(k.startsWith(gk+'|'))delete streaks[k]}); // combo terminé : le suivant repart de zéro
+  },2500+Math.min(2000,(c.n-before)*60));
+ }
  const draw=(anim)=>{
   if(!lastCfg)return;
   render(st,{...lastCfg,_auto:auto},anim);
@@ -823,6 +878,7 @@ if(mf||me){
    if(ok&&!reachedBefore.has(i)&&!firstShow){const c=st.querySelectorAll('.card')[i];if(c)c.classList.add('reached')}
    ok?reachedBefore.add(i):reachedBefore.delete(i);
   });
+  Object.keys(combos).forEach(k=>showBubble(k,false,false));
  };
  const show=async(d,src)=>{
   if(!d)return;
@@ -838,13 +894,11 @@ if(mf||me){
  // Cadeaux reçus via le webhook Star-Pro
  let giftsOn=false;const seen=new Set();
  const pollEtat=()=>whKey&&restGet('webhook',whKey).then(e=>{if(!e)return;const a=e.comptes||{};if(JSON.stringify(a)!==JSON.stringify(auto)){auto=a;draw(false)}}).catch(()=>{});
- const flash=(gk,n)=>{
+ const flash=gk=>{
   (lastCfg?.cadeaux||[]).forEach((g,i)=>{
    if(keyOfGift(g)!==gk)return;
-   const c=st.querySelectorAll('.card')[i];if(!c)return;
+   const c=st.querySelectorAll('.card')[i];if(!c||c.classList.contains('mega'))return;
    c.classList.remove('hit');void c.offsetWidth;c.classList.add('hit');
-   const p=document.createElement('div');p.className='plus';p.textContent='+'+n;p.style.fontSize=c.offsetHeight*.3+'px';c.appendChild(p);
-   setTimeout(()=>p.remove(),1900);
   });
  };
  const pollGifts=async()=>{
@@ -856,12 +910,16 @@ if(mf||me){
     if(seen.has(d.name))continue;seen.add(d.name);
     if(!(await restDelete(d.name)))continue; // un autre affichage l'a déjà traité
     const age=Date.now()-Date.parse(d.createTime);if(age>10*60*1000)continue;
-    const gk=giftKey(d.cadeau),n=Math.max(1,parseInt(d.nombre,10)||1);
+    const gk=giftKey(d.cadeau),nb=Math.max(1,parseInt(d.nombre,10)||1),sk=gk+'|'+(d.pseudo||'');
+    // Si le même spectateur renvoie un nombre plus grand juste après (1, 2, 3…), c'est un combo qui continue : on ne compte que la différence
+    const pr=streaks[sk],t=Date.parse(d.createTime)||Date.now();
+    const n=(pr&&t-pr.t<8000&&nb>pr.nb)?nb-pr.nb:nb;
+    streaks[sk]={nb,t};
     inc[gk]=(inc[gk]||0)+n;auto[gk]=(auto[gk]||0)+n;
-    info.cadeaux++;info.dernierCadeau=`${d.cadeau} ×${n} (${d.pseudo||'?'})`;
-    fl.push([gk,n]);
+    info.cadeaux++;info.dernierCadeau=`${d.cadeau} ×${nb} → +${n} (${d.pseudo||'?'})`;
+    fl.push([gk,n,d.pseudo]);
    }
-   if(fl.length){draw(false);fl.forEach(([gk,n])=>flash(gk,n))}
+   if(fl.length){draw(false);fl.forEach(([gk,n,ps])=>{flash(gk);comboAdd(gk,n,ps)})}
    if(Object.keys(inc).length)await restIncrement(whKey,inc);
    showDbg();
   }catch(e){info.erreur='cadeaux : '+(e.message||e);showDbg()}
