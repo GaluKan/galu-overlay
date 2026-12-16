@@ -446,6 +446,8 @@ button.wide{width:100%}
     <input id="iAlFTxt" placeholder="MERCI POUR LE FOLLOW" style="margin-bottom:6px">
     <label class="chk"><input type="checkbox" id="iAlL"> ⬆️ Annoncer les level up</label>
     <input id="iAlLTxt" placeholder="LEVEL UP" style="margin-bottom:6px">
+    <label class="chk"><input type="checkbox" id="iAlSep"> 🪟 Dans un overlay séparé (à ajouter comme une autre source dans Live Studio)</label>
+    <button id="bAlLink" class="wide" hidden style="margin-bottom:6px">🔗 Copier le lien de l'overlay d'alertes</button>
     <button id="bAlTest" class="wide">▶ Tester les alertes</button>
    </section>
 
@@ -879,7 +881,32 @@ function displayStage(){
  addEventListener('hashchange',()=>location.reload());
  return st;
 }
-if(mf||me){
+const mal=location.hash.match(/^#al=([\w-]+)/);
+if(mal){
+ // ----- Overlay d'alertes séparé (follow, level up) : écran transparent, n'affiche que les alertes -----
+ document.body.classList.add('display');document.getElementById('editor').hidden=true;
+ addEventListener('hashchange',()=>location.reload());
+ const P=new URLSearchParams(location.hash.slice(1)),key=mal[1];
+ const cfg={alerteFollow:P.get('f')!=='0',alerteLevel:P.get('l')!=='0',txtFollow:P.get('tf')||'',txtLevel:P.get('tl')||''};
+ if(P.get('c'))document.documentElement.style.setProperty('--accent','#'+P.get('c').replace(/[^0-9a-f]/gi,''));
+ const vus=new Set(),t0=Date.now()-5000;let rtOk=false;
+ const traite=docs=>docs.forEach(d=>{
+  if(vus.has(d.id))return;vus.add(d.id);
+  const t=d.t||Date.now();if(t<t0||Date.now()-t>60000)return; // pas les vieux
+  const gk=giftKey(d.cadeau);
+  if(gk===TEST_KEY){showAlert('follow',d.pseudo,0,cfg);showAlert('level',d.pseudo,0,cfg)}
+  else if(gk===FOLLOW_KEY&&cfg.alerteFollow)showAlert('follow',d.pseudo,0,cfg);
+  else if(LEVEL_KEYS.has(gk)&&cfg.alerteLevel)showAlert('level',d.pseudo,d.nombre,cfg);
+ });
+ loadFB(false).then(fb=>{if(!fb)return;
+  fb.F.onSnapshot(fb.F.collection(fb.db,'webhook',key,'cadeaux'),snap=>{rtOk=true;
+   traite(snap.docChanges().filter(c=>c.type==='added').map(c=>({id:c.doc.id,t:Date.now(),...c.doc.data()})));
+  },()=>{rtOk=false});
+ }).catch(()=>{});
+ // secours si le temps réel ne marche pas (lent, pour ménager le quota)
+ setInterval(()=>{if(rtOk)return;restList(`webhook/${key}/cadeaux`).then(l=>traite(l.map(d=>({id:d.name,t:d.createTime?Date.parse(d.createTime):Date.now(),...d})))).catch(()=>{})},10000);
+ if(DEBUG)setTimeout(()=>showAlert('follow','Overlay d\'alertes prêt',0,cfg),800);
+}else if(mf||me){
  const st=displayStage();
  let id=mf?mf[1]:null;let lastMaj=-1,curStr='';
  const dbg=DEBUG?document.createElement('div'):null;
@@ -964,19 +991,21 @@ if(mf||me){
   const inc={},fl=[];
   for(const d of docs){
    if(seen.has(d.name))continue;seen.add(d.name);
-   if(!(await restDelete(d.name)))continue; // un autre affichage l'a déjà traité
+   const gk0=giftKey(d.cadeau);
+   if(gk0===TEST_KEY||LEVEL_KEYS.has(gk0)||(gk0===FOLLOW_KEY&&lastCfg?.alertesSeparees))setTimeout(()=>restDelete(d.name),15000); // rien à compter : on laisse l'overlay d'alertes le voir
+   else if(!(await restDelete(d.name)))continue; // un autre affichage l'a déjà traité
    const t=d.createTime?Date.parse(d.createTime):Date.now();
    if(Date.now()-t>10*60*1000)continue;
    const gk=giftKey(d.cadeau),nb=Math.max(1,parseInt(d.nombre,10)||1),sk=gk+'|'+(d.pseudo||'');
    if(gk===TEST_KEY){ // bouton « Tester » de l'éditeur : les deux alertes, sans rien compter
-    showAlert('follow',d.pseudo,0,{...lastCfg,alerteFollow:true});showAlert('level',d.pseudo,0,{...lastCfg,alerteLevel:true});
+    if(!lastCfg?.alertesSeparees){showAlert('follow',d.pseudo,0,lastCfg);showAlert('level',d.pseudo,0,lastCfg)}
     info.cadeaux++;info.dernierCadeau='test des alertes';showDbg();continue;
    }
    if(LEVEL_KEYS.has(gk)){ // level up : seulement l'alerte (le nombre = le niveau, on ne le compte pas)
-    if(lastCfg?.alerteLevel)showAlert('level',d.pseudo,d.nombre,lastCfg);
+    if(lastCfg?.alerteLevel&&!lastCfg.alertesSeparees)showAlert('level',d.pseudo,d.nombre,lastCfg);
     info.cadeaux++;info.dernierCadeau=`Level up ${d.nombre||''} (${d.pseudo||'?'})`;continue;
    }
-   if(gk===FOLLOW_KEY&&lastCfg?.alerteFollow)showAlert('follow',d.pseudo,0,lastCfg);
+   if(gk===FOLLOW_KEY&&lastCfg?.alerteFollow&&!lastCfg.alertesSeparees)showAlert('follow',d.pseudo,0,lastCfg);
    // Si le même spectateur renvoie un nombre plus grand juste après (1, 2, 3…), c'est un combo qui continue : on ne compte que la différence
    const pr=streaks[sk];
    const n=(pr&&t-pr.t<8000&&nb>pr.nb)?nb-pr.nb:nb;
@@ -1067,7 +1096,7 @@ function initEditor(){
  function fillSettings(){
   $('iNom').value=cur.nom;$('iTitre').value=cur.titre;$('iDisp').value=cur.disposition;
   $('iFond').value=cur.fond;globalStyleUI();$('iAnim').checked=cur.animation;$('iFocus').checked=cur.miseEnAvant;$('iWebhook').checked=!!cur.webhook;$('iFormat').value=cur.format||'paysage';$('iForme').value=cur.forme||'carre';$('iPanneau').checked=!!cur.panneau;$('iTheme').value=cur.theme||'neon';$('iNoms').checked=!!cur.afficherNoms;
-  $('iAlF').checked=!!cur.alerteFollow;$('iAlL').checked=!!cur.alerteLevel;$('iAlFTxt').value=cur.txtFollow||'';$('iAlLTxt').value=cur.txtLevel||'';
+  $('iAlF').checked=!!cur.alerteFollow;$('iAlL').checked=!!cur.alerteLevel;$('iAlFTxt').value=cur.txtFollow||'';$('iAlLTxt').value=cur.txtLevel||'';$('iAlSep').checked=!!cur.alertesSeparees;$('bAlLink').hidden=!cur.alertesSeparees;
   const fsBg=String(cur.fondImage||'').startsWith('fs:');
   $('iBg').value=fsBg?'':(cur.fondImage||'');$('iBg').placeholder=fsBg?'Ton image envoyée ✔ (✕ pour la retirer)':'Lien d\'image, ou envoie la tienne →';$('iBgMode').value=cur.fondMode||'ecran';$('iBgOp').value=cur.fondImageOp??1;
   document.documentElement.style.setProperty('--accent',cur.accent);
@@ -1457,6 +1486,14 @@ $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''}
  $('iAlL').onchange=e=>{alSet('alerteLevel',e.target.checked);if(e.target.checked&&!cur.webhook)toast('Coche aussi « ⚡ Réagir aux cadeaux reçus »')};
  $('iAlFTxt').oninput=e=>alSet('txtFollow',e.target.value.trim());
  $('iAlLTxt').oninput=e=>alSet('txtLevel',e.target.value.trim());
+ $('iAlSep').onchange=e=>{alSet('alertesSeparees',e.target.checked);$('bAlLink').hidden=!e.target.checked;if(e.target.checked)toast('Copie le lien et ajoute-le comme nouvelle source dans Live Studio',4000)};
+ $('bAlLink').onclick=async()=>{
+  if(!whKey){toast('Crée d\'abord ton adresse webhook dans « Mon compte »',4000);return}
+  const q=new URLSearchParams();if(!cur.alerteFollow)q.set('f','0');if(!cur.alerteLevel)q.set('l','0');
+  if(cur.txtFollow)q.set('tf',cur.txtFollow);if(cur.txtLevel)q.set('tl',cur.txtLevel);if(cur.accent)q.set('c',String(cur.accent).replace('#',''));
+  const url=location.origin+location.pathname+'#al='+whKey+(q.toString()?'&'+q:'');
+  try{await navigator.clipboard.writeText(url);toast('Lien de l\'overlay d\'alertes copié ✔ (ne le montre pas en live)',4000)}catch(e){prompt('Copie ce lien :',url)}
+ };
  $('bAlTest').onclick=async()=>{
   showAlert('follow','Pseudo_du_viewer',0,cur);showAlert('level','Pseudo_du_viewer',0,cur);
   if(!cur.webhook){toast('Test ici seulement : coche « ⚡ Réagir aux cadeaux reçus » pour l\'envoyer aussi dans Live Studio',4500);return}
