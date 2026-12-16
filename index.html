@@ -71,7 +71,12 @@ button.wide{width:100%}
 .g-ico{width:52px;flex-shrink:0;font-size:24px;text-align:center;padding:4px}
 .g-main{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}
 .g-main input{padding:6px 8px;font-size:13px}
-.g-btns{display:flex;flex-direction:column;gap:4px}
+.g-btns{display:grid;grid-template-columns:repeat(2,auto);gap:4px;align-content:start}
+.g-btns .drag{cursor:grab;touch-action:none}
+.gift.dragging{opacity:.35}
+.gift.over-top{box-shadow:0 -3px 0 #f5c542}
+.gift.over-bot{box-shadow:0 3px 0 #f5c542}
+.hist{display:flex;gap:6px}.hist button{flex:1}.hist button:disabled{opacity:.35}
 .gift{flex-wrap:wrap}
 .g-style{flex-basis:100%;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 8px;padding-top:8px;margin-top:2px;border-top:1px dashed var(--line)}
 .g-style label{margin:0}.g-style .full{grid-column:1/-1}
@@ -380,6 +385,7 @@ button.wide{width:100%}
     <h2>Mes overlays <span id="nbSaved"></span></h2>
     <div id="savedList"></div>
     <div class="row"><button id="bNew">➕ Nouveau</button><button id="bDup">⧉ Dupliquer</button></div>
+    <div class="hist" style="margin-top:6px"><button id="bUndo" title="Annuler (Ctrl+Z)" disabled>↶ Annuler</button><button id="bRedo" title="Rétablir (Ctrl+Y)" disabled>↷ Rétablir</button></div>
     <div class="row"><button id="bExport">⬇ Exporter</button><label class="btn">⬆ Importer<input type="file" id="fImport" accept=".json,application/json" hidden></label></div>
    </section>
 
@@ -1111,7 +1117,31 @@ function initEditor(){
   }
   return {...cur,_auto:edAuto};
  };
- const preview=anim=>{render(st,viewCfg(),anim);fit(st,pv);autoLive()};
+ const preview=anim=>{render(st,viewCfg(),anim);fit(st,pv);autoLive();histNote()};
+ // ----- Annuler / rétablir -----
+ let hist=[],hPos=-1,hId=null,hT=null,hBusy=false;
+ function histNote(){if(hBusy)return;clearTimeout(hT);hT=setTimeout(histSnap,450)}
+ function histSnap(){
+  const j=JSON.stringify(cur);
+  if(cur.id!==hId){hId=cur.id;hist=[j];hPos=0;histUi();return} // autre overlay : historique neuf
+  if(hist[hPos]===j)return;
+  hist=hist.slice(0,hPos+1);hist.push(j);if(hist.length>60)hist.shift();hPos=hist.length-1;histUi();
+ }
+ function histGo(dir){
+  clearTimeout(hT);histSnap();
+  const n=hPos+dir;if(n<0||n>=hist.length)return;
+  hPos=n;hBusy=true;cur=JSON.parse(hist[hPos]);
+  try{refreshAll(false)}finally{hBusy=false}
+  histUi();toast(dir<0?'↶ Annulé':'↷ Rétabli',1200);
+ }
+ function histUi(){const u=$('bUndo'),r=$('bRedo');if(u)u.disabled=hPos<=0;if(r)r.disabled=hPos>=hist.length-1}
+ addEventListener('keydown',e=>{
+  if(!(e.ctrlKey||e.metaKey))return;const k=e.key.toLowerCase();
+  const t=e.target,texte=t&&(t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&/^(text|search|url|number|)$/.test(t.type)));
+  if(texte)return; // dans un champ de texte : Ctrl+Z normal du navigateur
+  if(k==='z'&&!e.shiftKey){e.preventDefault();histGo(-1)}
+  else if(k==='y'||(k==='z'&&e.shiftKey)){e.preventDefault();histGo(1)}
+ });
  const soon=()=>{clearTimeout(t);t=setTimeout(()=>preview(false),120)};
  new ResizeObserver(()=>fit(st,pv)).observe(pv);
 
@@ -1201,13 +1231,15 @@ function initEditor(){
    (k,v)=>{if(k==='cadre')cur.sansCadre=!v;else cur[SKEYS[k]]=v;if(k==='bord')document.documentElement.style.setProperty('--accent',v)},
    ()=>soon());
  }
+ let dragFrom=-1,dragOk=false;
+ addEventListener('pointerup',()=>{dragOk=false});
  function drawGifts(){
   resetVis();
   const L=$('giftList');L.innerHTML='';
   $('nbGifts').textContent=cur.cadeaux.length;
   cur.cadeaux.forEach((g,i)=>{
    const d=document.createElement('div');d.className='gift';
-   d.innerHTML=`<input class="g-ico" title="Emoji"><div class="g-main"><input class="g-nom" placeholder="Nom du cadeau"><div class="g-imgrow"><input class="g-act" placeholder="Texte (ex. : JET)"><input class="g-act2" placeholder="2e ligne en couleur (ex. : MAGIQUE)"></div><div class="g-imgrow"><input class="g-img" placeholder="Image : lien ou images/rose.png"><button data-a="gal" title="Choisir dans la galerie">🖼</button><button data-a="upl" title="Envoyer une image depuis ton PC (ex. : capture de ton véhicule)">📤</button></div><div class="g-evts"></div><div class="g-goal"></div></div><div class="g-btns"><button data-a="style" title="Couleurs de ce cadeau">🎨</button><button data-a="up">↑</button><button data-a="down">↓</button><button data-a="del">✕</button></div>`;
+   d.innerHTML=`<input class="g-ico" title="Emoji"><div class="g-main"><input class="g-nom" placeholder="Nom du cadeau"><div class="g-imgrow"><input class="g-act" placeholder="Texte (ex. : JET)"><input class="g-act2" placeholder="2e ligne en couleur (ex. : MAGIQUE)"></div><div class="g-imgrow"><input class="g-img" placeholder="Image : lien ou images/rose.png"><button data-a="gal" title="Choisir dans la galerie">🖼</button><button data-a="upl" title="Envoyer une image depuis ton PC (ex. : capture de ton véhicule)">📤</button></div><div class="g-evts"></div><div class="g-goal"></div></div><div class="g-btns"><button data-a="drag" class="drag" title="Glisser pour déplacer">⠿</button><button data-a="style" title="Couleurs de ce cadeau">🎨</button><button data-a="up" title="Monter">↑</button><button data-a="dup" title="Dupliquer ce cadeau">⧉</button><button data-a="down" title="Descendre">↓</button><button data-a="del" title="Supprimer">✕</button></div>`;
    const f={'g-ico':'icone','g-nom':'nom','g-img':'image'};
    // Texte sur 2 champs (stocké « ligne 1 | ligne 2 »)
    const a1=d.querySelector('.g-act'),a2=d.querySelector('.g-act2');
@@ -1240,11 +1272,23 @@ function initEditor(){
     if(a==='gal'){openGallery(g);return}
     if(a==='upl'){upTarget=g;$('fGiftImg').value='';$('fGiftImg').click();return}
     if(a==='style'){openSt.has(g)?openSt.delete(g):openSt.add(g);drawGifts();return}
+    if(a==='drag')return;
+    if(a==='dup'){const c=clone(g);arr.splice(i+1,0,c);if(openSt.has(g))openSt.add(c);drawGifts();preview(false);toast('Cadeau dupliqué');return}
     if(a==='del')arr.splice(i,1);
     if(a==='up'&&i>0)[arr[i-1],arr[i]]=[arr[i],arr[i-1]];
     if(a==='down'&&i<arr.length-1)[arr[i+1],arr[i]]=[arr[i],arr[i+1]];
     drawGifts();preview(false);
    });
+   // Glisser-déposer (par la poignée ⠿)
+   const hd=d.querySelector('.drag');
+   d.draggable=true;
+   hd.onpointerdown=()=>{dragOk=true};
+   d.ondragstart=e=>{if(!dragOk||e.target!==d){e.preventDefault();return}dragOk=false;dragFrom=i;d.classList.add('dragging');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',String(i))}catch(x){}};
+   d.ondragend=()=>{dragFrom=-1;d.classList.remove('dragging');document.querySelectorAll('.gift.over-top,.gift.over-bot').forEach(x=>x.classList.remove('over-top','over-bot'))};
+   d.ondragover=e=>{if(dragFrom<0)return;e.preventDefault();const r=d.getBoundingClientRect(),bas=e.clientY>r.top+r.height/2;d.classList.toggle('over-bot',bas);d.classList.toggle('over-top',!bas)};
+   d.ondragleave=()=>d.classList.remove('over-top','over-bot');
+   d.ondrop=e=>{e.preventDefault();if(dragFrom<0)return;const r=d.getBoundingClientRect();let to=i+(e.clientY>r.top+r.height/2?1:0);
+    const arr=cur.cadeaux,[m]=arr.splice(dragFrom,1);if(dragFrom<to)to--;arr.splice(to,0,m);dragFrom=-1;drawGifts();preview(false)};
    // Objectif
    const gg=d.querySelector('.g-goal');
    const drawGoal=()=>{
@@ -1403,6 +1447,7 @@ $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''}
   toast((i>=0?'Overlay mis à jour':'Overlay sauvegardé')+' ✔ (sur ce PC)');
  };
  $('bNew').onclick=()=>{cur={...defaut(),nom:'Nouvel overlay',titre:'',cadeaux:[]};refreshAll(false);$('iNom').select()};
+ $('bUndo').onclick=()=>histGo(-1);$('bRedo').onclick=()=>histGo(1);
  $('bDup').onclick=()=>{cur=clone(cur);cur.id=uid();cur.nom+=' (copie)';refreshAll(false);toast('Copie créée : pense à sauvegarder')};
  const link=()=>{
   const base=location.href.split('#')[0];
