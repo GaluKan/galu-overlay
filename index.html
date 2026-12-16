@@ -1214,7 +1214,7 @@ function initEditor(){
  let t=null;
 
  const toast=(msg,ms)=>{const e=$('toast');e.textContent=msg;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),ms||1800)};
- let keepCur=false;
+ let keepCur=false,syncBase=null; // syncBase = l'overlay tel qu'il est dans le cloud (chargé ou enregistré)
  let edAuto={}, whKey=null, liveId=null;
  const viewCfg=()=>{
   if(cur.fondImage&&String(cur.fondImage).startsWith('fs:')){
@@ -1299,7 +1299,7 @@ function initEditor(){
    const live=cloud()&&liveId===o.id;
    d.innerHTML=`<div><b></b><small>${live?'<span style="color:#ff3b5c;font-weight:800">● EN DIRECT</span> · ':''}${o.cadeaux.length} cadeau${o.cadeaux.length>1?'x':''} · ${lbl}</small></div>${cloud()?`<button class="goLive" title="Mettre en direct sur le lien unique" style="${live?'background:#ff3b5c;border-color:#ff3b5c':''}">📺</button>`:''}<button class="del" title="Supprimer">🗑</button>`;
    d.querySelector('b').textContent=o.nom||'Sans nom';
-   d.onclick=()=>{cur=clone(o);setLast(o.id);refreshAll(true);
+   d.onclick=()=>{cur=clone(o);syncBase=cloud()?norm(o):null;setLast(o.id);refreshAll(true);
     let auto=false;try{auto=localStorage.getItem('galu_autoDirect')==='1'}catch(e){}
     if(auto&&liveId&&o.id!==liveId)goLive(o);else toast('« '+(o.nom||'Sans nom')+' » chargé')};
    const gl=d.querySelector('.goLive');if(gl)gl.onclick=e=>{e.stopPropagation();goLive(o)};
@@ -1572,7 +1572,9 @@ $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''}
   const {F,db}=fb;
   if(!saved.some(o=>o.id===cur.id))cur.id=F.doc(F.collection(db,'overlays')).id;
   const data=clone(cur);delete data.id;data.owner=user.uid;data.maj=Date.now();
+  const envoye=norm(cur);
   await F.setDoc(F.doc(db,'overlays',cur.id),data);
+  syncBase=envoye;
   setLast(cur.id);
   if(!silent)toast('Enregistré ✔ Le live est à jour');
  }
@@ -1773,10 +1775,11 @@ $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''}
  };
 
  /* ----- Live en direct (sauvegarde automatique) ----- */
- const norm=o=>{const c=clone(o);delete c.maj;delete c.id;delete c.owner;return JSON.stringify(c)};
+ const norm=o=>{const c=clone(o);delete c.maj;delete c.id;delete c.owner;return stableStr(c)};
  let autoT=null;
  function autoLive(){
   if(!cloud()||!$('iAuto').checked)return;
+  if(syncBase!==null&&norm(cur)===syncBase)return; // aucune modification de ma part : on n'écrase rien
   const sv=saved.find(o=>o.id===cur.id);if(!sv||norm(sv)===norm(cur))return;
   clearTimeout(autoT);autoT=setTimeout(()=>saveCloud(true).catch(()=>{}),1200);
  }
@@ -1804,7 +1807,13 @@ $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''}
    if(u){
     unsubList=F.onSnapshot(F.query(F.collection(db,'overlays'),F.where('owner','==',u.uid)),snap=>{
      saved=snap.docs.filter(d=>!d.data().modele).map(d=>{const o={...d.data(),id:d.id};delete o.owner;return o}).sort((a,b)=>(b.maj||0)-(a.maj||0));
-     if(!keepCur&&!saved.some(o=>o.id===cur.id)&&saved.length&&getLast()&&saved.some(o=>o.id===getLast())){cur=clone(saved.find(o=>o.id===getLast()));refreshAll(false)}
+     if(!keepCur&&!saved.some(o=>o.id===cur.id)&&saved.length&&getLast()&&saved.some(o=>o.id===getLast())){cur=clone(saved.find(o=>o.id===getLast()));syncBase=norm(cur);refreshAll(false)}
+     else{
+      // Version du cloud plus récente (autre onglet, autre PC, ou copie locale périmée au chargement) : on la reprend si je n'ai rien modifié ici
+      const r=saved.find(o=>o.id===cur.id);
+      if(r&&norm(r)!==norm(cur)&&(syncBase===null||norm(cur)===syncBase)){cur=clone(r);syncBase=norm(cur);refreshAll(false)}
+      else if(r&&syncBase===null)syncBase=norm(r);
+     }
      drawSaved();
     },err=>toast('Lecture impossible ('+err.code+')'));
     try{const d=await F.getDoc(F.doc(db,'users',u.uid));favs=new Set((d.exists()&&d.data().favoris)||[]);whKey=(d.exists()&&d.data().webhookKey)||null}catch(e){}
