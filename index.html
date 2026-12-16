@@ -76,6 +76,11 @@ button.wide{width:100%}
 .gift.dragging{opacity:.35}
 .gift.over-top{box-shadow:0 -3px 0 #f5c542}
 .gift.over-bot{box-shadow:0 3px 0 #f5c542}
+#quotaBar{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:12px;color:var(--mut)}
+#quotaBar .qb{flex:1;height:8px;background:rgba(255,255,255,.08);border-radius:5px;overflow:hidden}
+#quotaBar i{display:block;height:100%;width:0;background:#2ecc71;border-radius:5px;transition:width .6s,background .6s}
+#quotaBar.warn{color:#ffd28a}#quotaBar.warn i{background:#f5a623}
+#quotaBar.crit{color:#ff8a8a;font-weight:700}#quotaBar.crit i{background:#e74c3c}
 #liveBar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px;padding:8px 12px;border-radius:10px;font-size:14px;font-weight:600}
 #liveBar.on{background:rgba(46,204,113,.15);border:1px solid #2ecc71;color:#7dffb0}
 #liveBar.off{background:rgba(245,166,35,.15);border:1px solid #f5a623;color:#ffd28a}
@@ -490,6 +495,7 @@ button.wide{width:100%}
     <button id="bShare">🤝 Partager comme modèle</button>
    </div>
    <label class="chk" style="margin:0"><input type="checkbox" id="iAuto"> Live en direct : chaque modification est enregistrée et apparaît tout de suite dans Live Studio</label>
+   <div id="quotaBar" title="Estimation : lectures Firebase de tous les utilisateurs de Galu Overlay aujourd'hui"><span id="quotaTxt">Firebase aujourd'hui : …</span><div class="qb"><i id="quotaFill"></i></div></div>
    <div id="liveBar" hidden></div>
    <div id="pv"><div class="stage" id="pvStage"></div></div>
    <input id="linkOut" readonly placeholder="Le lien pour TikTok Live Studio apparaîtra ici">
@@ -563,7 +569,12 @@ async function loadFB(withAuth){
   const a=app.initializeApp(FIREBASE_CONFIG);let db;
   // Détection automatique du mode « long polling » : plus fiable dans les navigateurs intégrés (Live Studio, OBS…)
   try{db=F.initializeFirestore(a,{experimentalAutoDetectLongPolling:true})}catch(e){db=F.getFirestore(a)}
-  FB={app:a,F,db};
+  // On compte les lectures pour la jauge du quota (estimation)
+  const W={...F};
+  W.onSnapshot=(ref,next,err)=>F.onSnapshot(ref,snap=>{try{if(!snap.metadata||!snap.metadata.fromCache)compteLu(snap.docChanges?Math.max(1,snap.docChanges().length):1)}catch(e){}next(snap)},err);
+  W.getDocs=async q=>{const r=await F.getDocs(q);compteLu(Math.max(1,r.size));return r};
+  W.getDoc=async d=>{const r=await F.getDoc(d);compteLu(1);return r};
+  FB={app:a,F:W,db};
  }
  if(withAuth&&!FB.A){FB.A=await import(base+'firebase-auth.js');FB.auth=FB.A.getAuth(FB.app)}
  return FB;
@@ -573,7 +584,22 @@ const fv=v=>{if(!v)return null;if('stringValue'in v)return v.stringValue;if('int
  if('booleanValue'in v)return v.booleanValue;if('nullValue'in v)return null;if('arrayValue'in v)return (v.arrayValue.values||[]).map(fv);if('mapValue'in v)return fm(v.mapValue.fields);
  if('timestampValue'in v)return v.timestampValue;return null};
 const fm=f=>{const o={};for(const k in (f||{}))o[k]=fv(f[k]);return o};
+// ----- Estimation du quota Firebase (50 000 lectures par jour, tout le projet) -----
+const QUOTA_JOUR=50000;
+const jourQuota=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date()); // Google remet à zéro à minuit (heure de Californie) = 9 h à Paris
+let luAEnvoyer=0,luSession=0;
+function compteLu(n){n=Math.max(0,n|0);luAEnvoyer+=n;luSession+=n}
+function envoieLus(){
+ const n=Math.min(luAEnvoyer,4000);if(!n)return;luAEnvoyer-=n;
+ const P=FIREBASE_CONFIG.projectId;
+ fetch(`https://firestore.googleapis.com/v1/projects/${P}/databases/(default)/documents:commit?key=${FIREBASE_CONFIG.apiKey}`,
+  {method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({writes:[{transform:{document:`projects/${P}/databases/(default)/documents/stats/${jourQuota()}`,fieldTransforms:[{fieldPath:'lectures',increment:{integerValue:String(n)}}]}}]})})
+  .then(r=>{if(!r.ok)luAEnvoyer+=n}).catch(()=>{luAEnvoyer+=n});
+}
+setInterval(envoieLus,5*60*1000);
+addEventListener('pagehide',envoieLus);
 async function restGet(col,id){
+ compteLu(1);
  const r=await fetch(`https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/${col}/${encodeURIComponent(id)}?key=${FIREBASE_CONFIG.apiKey}`,{cache:'no-store'});
  if(r.status===404)return null;
  if(!r.ok)throw new Error('HTTP '+r.status);
@@ -582,8 +608,9 @@ async function restGet(col,id){
 const FS_BASE=()=>`https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents`;
 async function restList(path){
  const r=await fetch(`${FS_BASE()}/${path}?key=${FIREBASE_CONFIG.apiKey}&pageSize=100`,{cache:'no-store'});
- if(!r.ok)throw new Error('HTTP '+r.status);
- return ((await r.json()).documents||[]).map(d=>({name:d.name,createTime:d.createTime,...fm(d.fields)}));
+ if(!r.ok){compteLu(1);throw new Error('HTTP '+r.status)}
+ const docs=(await r.json()).documents||[];compteLu(Math.max(1,docs.length));
+ return docs.map(d=>({name:d.name,createTime:d.createTime,...fm(d.fields)}));
 }
 async function restDelete(name){
  const r=await fetch(`https://firestore.googleapis.com/v1/${name}?key=${FIREBASE_CONFIG.apiKey}&currentDocument.exists=true`,{method:'DELETE'});
@@ -1162,6 +1189,21 @@ function initEditor(){
   document.documentElement.style.setProperty('--accent',cur.accent);
  }
  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ // Jauge du quota : relue toutes les 5 minutes
+ let quotaBlo=false;
+ async function majQuota(){
+  envoieLus();
+  let n=0;
+  try{const d=await restGet('stats',jourQuota());n=(d&&d.lectures)||0;quotaBlo=false}
+  catch(e){if(String(e.message).includes('429'))quotaBlo=true}
+  n+=luAEnvoyer;
+  const pc=quotaBlo?100:Math.min(100,Math.round(n/QUOTA_JOUR*100));
+  const b=$('quotaBar');b.className=pc>=85?'crit':pc>=60?'warn':'';
+  $('quotaFill').style.width=Math.max(2,pc)+'%';
+  $('quotaTxt').textContent=quotaBlo?'⛔ Quota Firebase épuisé : tout reprend à 9 h':
+   `Firebase aujourd'hui : ≈ ${pc} % (${n.toLocaleString('fr-FR')} / 50 000 lectures)`+(pc>=85?' · ⚠️ attention, remise à zéro à 9 h':'');
+ }
+ setTimeout(majQuota,4000);setInterval(majQuota,5*60*1000);
  function liveBarUi(){
   const b=$('liveBar');if(!b)return;
   const estSauve=saved.some(o=>o.id===cur.id),enDir=saved.find(o=>o.id===liveId);

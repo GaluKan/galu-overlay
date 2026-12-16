@@ -62,6 +62,17 @@ service cloud.firestore {
       allow delete: if proprio();
     }
 
+    // Jauge du quota : chaque overlay ajoute ses lectures du jour (estimation)
+    match /stats/{jour} {
+      allow get: if true;
+      allow create: if request.resource.data.keys().hasOnly(['lectures'])
+        && request.resource.data.lectures is int && request.resource.data.lectures <= 5000;
+      allow update: if request.resource.data.keys().hasOnly(['lectures'])
+        && request.resource.data.lectures is int
+        && request.resource.data.lectures >= resource.data.lectures
+        && request.resource.data.lectures <= resource.data.lectures + 5000;
+    }
+
     // Cadeaux en direct : Star-Pro écrit les cadeaux reçus, l'overlay les lit
     match /webhook/{key} {
       allow get: if true;
