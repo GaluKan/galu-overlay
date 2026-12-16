@@ -908,7 +908,8 @@ if(mal){
  let cfg={alerteFollow:P.get('f')!=='0',alerteLevel:P.get('l')!=='0',txtFollow:P.get('tf')||'',txtLevel:P.get('tl')||'',theme:P.get('th')||'',alerteTheme:P.get('at')||''};
  if(P.get('c'))cfg.accent='#'+P.get('c').replace(/[^0-9a-f]/gi,'');
  // Réglages repris de l'overlay en direct (bouton 📺) ou de celui du lien : thème, textes, cases
- const prendCfg=d=>{if(!d)return;cfg={alerteFollow:!!d.alerteFollow,alerteLevel:!!d.alerteLevel,txtFollow:d.txtFollow||'',txtLevel:d.txtLevel||'',theme:d.theme||'neon',alerteTheme:d.alerteTheme||'',accent:d.accent||''}};
+ let dernierNom='';
+ const prendCfg=d=>{if(!d)return;if(DEBUG&&d.nom!==dernierNom){dernierNom=d.nom;setTimeout(()=>showAlert('follow','Suit : '+(d.nom||'?')+' ('+(THEMES[d.alerteTheme]?THEMES[d.alerteTheme][0]:'thème des cadeaux')+')',0,cfg),50)}cfg={alerteFollow:!!d.alerteFollow,alerteLevel:!!d.alerteLevel,txtFollow:d.txtFollow||'',txtLevel:d.txtLevel||'',theme:d.theme||'neon',alerteTheme:d.alerteTheme||'',accent:d.accent||''}};
  let ovId=null,unsubO=null,fbA=null,rtCfg=false;
  const suivre=id=>{id=id||P.get('o');if(!id||id===ovId)return;ovId=id;
   if(fbA){if(unsubO)unsubO();unsubO=fbA.F.onSnapshot(fbA.F.doc(fbA.db,'overlays',id),sn=>{rtCfg=true;if(sn.exists())prendCfg(sn.data())},()=>{rtCfg=false})}
@@ -930,10 +931,11 @@ if(mal){
   },()=>{rtOk=false});
  }).catch(()=>{});
  restGet('webhook',key).then(e=>suivre(e&&e.enDirect)).catch(()=>suivre(null));
- setInterval(()=>{if(rtCfg)return;restGet('webhook',key).then(e=>{const id=(e&&e.enDirect)||P.get('o');ovId=null;suivre(id)}).catch(()=>{})},60000);
+ setInterval(()=>{if(rtCfg)return;restGet('webhook',key).then(e=>{const id=(e&&e.enDirect)||P.get('o');ovId=null;suivre(id)}).catch(()=>{})},15000);
  // secours si le temps réel ne marche pas (lent, pour ménager le quota)
  setInterval(()=>{if(rtOk)return;restList(`webhook/${key}/cadeaux`).then(l=>traite(l.map(d=>({id:d.name,t:d.createTime?Date.parse(d.createTime):Date.now(),...d})))).catch(()=>{})},10000);
  if(DEBUG)setTimeout(()=>showAlert('follow','Overlay d\'alertes prêt',0,cfg),800);
+ window._alCfg=()=>cfg; // diagnostic
 }else if(mf||me){
  const st=displayStage();
  let id=mf?mf[1]:null;let lastMaj=-1,curStr='';
