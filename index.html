@@ -112,6 +112,18 @@ button.wide{width:100%}
 @keyframes crainbow{to{filter:drop-shadow(0 0 .2em #ffd84d) drop-shadow(0 0 .45em #ff2d95) hue-rotate(360deg)}}
 @keyframes cout{to{opacity:0;transform:translateY(-40%) scale(.8)}}
 @keyframes mega{0%,100%{transform:none}10%,30%,50%,70%{transform:scale(1.12) rotate(-3deg);filter:brightness(1.5)}20%,40%,60%,80%{transform:scale(1.12) rotate(3deg);filter:brightness(1.8)}}
+/* Alertes au centre (follow, level up) */
+.alertL{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:60;pointer-events:none}
+.alertC{font-family:'Lilita One',Poppins,sans-serif;color:#fff;text-align:center;line-height:1;font-size:min(9vh,6vw);max-width:86vw;
+ background:rgba(12,12,22,.95);backdrop-filter:blur(6px);border:.06em solid var(--accent,#ff2d6f);border-radius:.45em;padding:.3em .8em .35em;
+ box-shadow:0 0 .5em var(--accent,#ff2d6f),inset 0 0 .4em rgba(255,255,255,.12);animation:alIn .55s cubic-bezier(.2,1.6,.4,1) both}
+.alertC.out{animation:alOut .45s ease-in forwards}
+.alertC .ai{display:block;font-size:.9em;margin-bottom:.08em}
+.alertC .at{display:block;text-shadow:0 .06em 0 #000,0 0 .3em var(--accent,#ff2d6f)}
+.alertC .al{display:block;font-size:1.25em;color:#f5c542;text-shadow:0 .05em 0 #000,0 0 .35em #f5c542;margin-top:.06em}
+.alertC .ap{display:block;font-size:.55em;color:#f5c542;margin-top:.15em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes alIn{0%{opacity:0;transform:scale(.3) rotate(-6deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes alOut{to{opacity:0;transform:scale(1.25)}}
 @keyframes plus{0%{opacity:0;transform:translateY(20%) scale(.6)}15%{opacity:1;transform:translateY(0) scale(1.15)}100%{opacity:0;transform:translateY(-120%) scale(1)}}
 @keyframes reached{50%{transform:scale(1.1);filter:brightness(1.3)}}
 .g-imgrow button{padding:4px 9px;flex-shrink:0}
@@ -429,6 +441,12 @@ button.wide{width:100%}
     <label class="chk"><input type="checkbox" id="iFocus"> Mise en avant tournante</label>
     <label class="chk"><input type="checkbox" id="iNoms"> Afficher le nom des cadeaux</label>
     <label class="chk"><input type="checkbox" id="iWebhook"> ⚡ Réagir aux cadeaux reçus (Star-Pro)</label>
+    <div class="lbl">Alertes au centre de l'écran (Star-Pro)</div>
+    <label class="chk"><input type="checkbox" id="iAlF"> 👤 Remercier chaque nouveau follow</label>
+    <input id="iAlFTxt" placeholder="MERCI POUR LE FOLLOW" style="margin-bottom:6px">
+    <label class="chk"><input type="checkbox" id="iAlL"> ⬆️ Annoncer les level up (avec le niveau si Star-Pro le donne)</label>
+    <input id="iAlLTxt" placeholder="LEVEL UP !" style="margin-bottom:6px">
+    <button id="bAlTest" class="wide">▶ Tester les alertes</button>
    </section>
 
    <section>
@@ -802,6 +820,27 @@ function addFx(wrap,c,g,cfg,i,w,h){
 const giftKey=x=>'g_'+String(x||'').replace(/\.[a-z0-9]+$/i,'').replace(/\s*tiktok gift$/i,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
  .toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
 const EVTS={Follow:['👤','NOUVEAU | FOLLOW'],Partage:['🔁','MERCI | LE PARTAGE'],Like:['❤️','LIKE'],'Abonné':['⭐','NOUVEL | ABONNÉ']};
+// ----- Alertes au centre de l'écran -----
+const FOLLOW_KEY=giftKey('Follow'), LEVEL_KEYS=new Set(['LevelUp','Level up','Level','Niveau'].map(giftKey));
+const alertQ=[];let alertBusy=false;
+function showAlert(type,pseudo,niveau,cfg){
+ cfg=cfg||{};
+ const lv=type==='level'&&/^\d+$/.test(String(niveau||'').trim())?String(niveau).trim():'';
+ alertQ.push({type,pseudo:String(pseudo||'').replace(/^\{.*\}$/,''),lv,cfg});
+ if(alertQ.length>6)alertQ.splice(1,alertQ.length-6); // pas de file interminable
+ if(!alertBusy)nextAlert();
+}
+function nextAlert(){
+ const a=alertQ.shift();if(!a){alertBusy=false;return}alertBusy=true;
+ let L=document.querySelector('.alertL');if(!L){L=document.createElement('div');L.className='alertL';document.body.appendChild(L)}
+ const c=document.createElement('div');c.className='alertC';
+ const add=(cls,t)=>{if(!t)return;const e=document.createElement('span');e.className=cls;e.textContent=t;c.appendChild(e)};
+ if(a.type==='follow'){add('ai','👤');add('at',a.cfg.txtFollow||'MERCI POUR LE FOLLOW')}
+ else{add('ai','⬆️');add('at',a.cfg.txtLevel||'LEVEL UP !');if(a.lv)add('al','NIVEAU '+a.lv)}
+ add('ap',a.pseudo);
+ L.innerHTML='';L.appendChild(c);
+ setTimeout(()=>{c.classList.add('out');setTimeout(()=>{c.remove();nextAlert()},450)},alertQ.length?2200:3800);
+}
 const keyOfGift=g=>giftKey(g.nom||(g.image||'').split('/').pop());
 // Une tuile réagit à son cadeau + aux événements cochés (follow, partage…)
 const tileKeys=g=>[keyOfGift(g),...(Array.isArray(g.evts)?g.evts:[]).map(giftKey)];
@@ -929,6 +968,11 @@ if(mf||me){
    const t=d.createTime?Date.parse(d.createTime):Date.now();
    if(Date.now()-t>10*60*1000)continue;
    const gk=giftKey(d.cadeau),nb=Math.max(1,parseInt(d.nombre,10)||1),sk=gk+'|'+(d.pseudo||'');
+   if(LEVEL_KEYS.has(gk)){ // level up : seulement l'alerte (le nombre = le niveau, on ne le compte pas)
+    if(lastCfg?.alerteLevel)showAlert('level',d.pseudo,d.nombre,lastCfg);
+    info.cadeaux++;info.dernierCadeau=`Level up ${d.nombre||''} (${d.pseudo||'?'})`;continue;
+   }
+   if(gk===FOLLOW_KEY&&lastCfg?.alerteFollow)showAlert('follow',d.pseudo,0,lastCfg);
    // Si le même spectateur renvoie un nombre plus grand juste après (1, 2, 3…), c'est un combo qui continue : on ne compte que la différence
    const pr=streaks[sk];
    const n=(pr&&t-pr.t<8000&&nb>pr.nb)?nb-pr.nb:nb;
@@ -1019,6 +1063,7 @@ function initEditor(){
  function fillSettings(){
   $('iNom').value=cur.nom;$('iTitre').value=cur.titre;$('iDisp').value=cur.disposition;
   $('iFond').value=cur.fond;globalStyleUI();$('iAnim').checked=cur.animation;$('iFocus').checked=cur.miseEnAvant;$('iWebhook').checked=!!cur.webhook;$('iFormat').value=cur.format||'paysage';$('iForme').value=cur.forme||'carre';$('iPanneau').checked=!!cur.panneau;$('iTheme').value=cur.theme||'neon';$('iNoms').checked=!!cur.afficherNoms;
+  $('iAlF').checked=!!cur.alerteFollow;$('iAlL').checked=!!cur.alerteLevel;$('iAlFTxt').value=cur.txtFollow||'';$('iAlLTxt').value=cur.txtLevel||'';
   const fsBg=String(cur.fondImage||'').startsWith('fs:');
   $('iBg').value=fsBg?'':(cur.fondImage||'');$('iBg').placeholder=fsBg?'Ton image envoyée ✔ (✕ pour la retirer)':'Lien d\'image, ou envoie la tienne →';$('iBgMode').value=cur.fondMode||'ecran';$('iBgOp').value=cur.fondImageOp??1;
   document.documentElement.style.setProperty('--accent',cur.accent);
@@ -1403,6 +1448,12 @@ $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''}
   drawGifts();preview(false);autoLive();
   toast(e.target.checked?'Pense à sauvegarder, puis à mettre le nom exact de chaque cadeau':'Réaction aux cadeaux désactivée',3500);
  };
+ const alSet=(k,v)=>{if(v)cur[k]=v;else delete cur[k];autoLive()};
+ $('iAlF').onchange=e=>{alSet('alerteFollow',e.target.checked);if(e.target.checked&&!cur.webhook)toast('Coche aussi « ⚡ Réagir aux cadeaux reçus »')};
+ $('iAlL').onchange=e=>{alSet('alerteLevel',e.target.checked);if(e.target.checked&&!cur.webhook)toast('Coche aussi « ⚡ Réagir aux cadeaux reçus »')};
+ $('iAlFTxt').oninput=e=>alSet('txtFollow',e.target.value.trim());
+ $('iAlLTxt').oninput=e=>alSet('txtLevel',e.target.value.trim());
+ $('bAlTest').onclick=()=>{showAlert('follow','Pseudo_du_viewer',0,cur);showAlert('level','Pseudo_du_viewer',12,cur)};
  async function zeroAuto(keys){
   keys=keys.filter(k=>edAuto[k]);if(!keys.length||!cur.webhook||!cloud())return;
   keys.forEach(k=>edAuto[k]=0);
