@@ -114,16 +114,20 @@ button.wide{width:100%}
 @keyframes mega{0%,100%{transform:none}10%,30%,50%,70%{transform:scale(1.12) rotate(-3deg);filter:brightness(1.5)}20%,40%,60%,80%{transform:scale(1.12) rotate(3deg);filter:brightness(1.8)}}
 /* Alertes au centre (follow, level up) */
 .alertL{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:60;pointer-events:none}
-.alertC{font-family:'Lilita One',Poppins,sans-serif;color:#fff;text-align:center;line-height:1;font-size:min(9vh,6vw);max-width:86vw;
- background:rgba(12,12,22,.95);backdrop-filter:blur(6px);border:.06em solid var(--accent,#ff2d6f);border-radius:.45em;padding:.3em .8em .35em;
- box-shadow:0 0 .5em var(--accent,#ff2d6f),inset 0 0 .4em rgba(255,255,255,.12);animation:alIn .55s cubic-bezier(.2,1.6,.4,1) both}
+.alertC{font-family:'Lilita One',Poppins,sans-serif;text-align:center;line-height:1;font-size:min(9vh,6vw);max-width:86vw;
+ flex-direction:column!important;padding:.35em .9em .4em!important;animation:alIn .55s cubic-bezier(.2,1.6,.4,1) both;position:relative}
 .alertC.out{animation:alOut .45s ease-in forwards}
-.alertC .ai{display:block;font-size:.9em;margin-bottom:.08em}
-.alertC .at{display:block;text-shadow:0 .06em 0 #000,0 0 .3em var(--accent,#ff2d6f)}
-.alertC .al{display:block;font-size:1.25em;color:#f5c542;text-shadow:0 .05em 0 #000,0 0 .35em #f5c542;margin-top:.06em}
-.alertC .ap{display:block;font-size:.55em;color:#f5c542;margin-top:.15em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alertC>span{position:relative;z-index:4}
+.alertC .ai{display:block;font-size:.85em;margin-bottom:.08em}
+.alertC .at{display:block;font-size:1em;line-height:1.05;font-weight:800}
+.alertC .ap{display:block;font-size:.55em;color:var(--accent);margin-top:.18em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;text-shadow:0 .04em .12em rgba(0,0,0,.35)}
 @keyframes alIn{0%{opacity:0;transform:scale(.3) rotate(-6deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
 @keyframes alOut{to{opacity:0;transform:scale(1.25)}}
+.alertL.th-neon .alertC,.alertL.th-verre .alertC{background:rgba(14,14,26,.85);backdrop-filter:blur(8px)}
+.alertL.th-neon .alertC{box-shadow:0 0 .4em var(--accent)}
+.alertL.th-fete .alertC .ap{color:#ffd23f}.alertL.th-noel .alertC .ap{color:#f5d27a}.alertL.th-horreur .alertC .ap{color:#ff5252}
+.alertL.th-ville .alertC{animation-name:alInV}.alertL.th-ville .alertC.out{animation-name:alOut}
+@keyframes alInV{0%{opacity:0;transform:skewX(-7deg) scale(.3)}100%{opacity:1;transform:skewX(-7deg) scale(1)}}
 @keyframes plus{0%{opacity:0;transform:translateY(20%) scale(.6)}15%{opacity:1;transform:translateY(0) scale(1.15)}100%{opacity:0;transform:translateY(-120%) scale(1)}}
 @keyframes reached{50%{transform:scale(1.1);filter:brightness(1.3)}}
 .g-imgrow button{padding:4px 9px;flex-shrink:0}
@@ -450,6 +454,7 @@ button.wide{width:100%}
     <input id="iAlFTxt" placeholder="MERCI POUR LE FOLLOW" style="margin-bottom:6px">
     <label class="chk"><input type="checkbox" id="iAlL"> ⬆️ Annoncer les level up</label>
     <input id="iAlLTxt" placeholder="LEVEL UP" style="margin-bottom:6px">
+    <label>Thème des alertes<select id="iAlTh"></select></label>
     <label class="chk"><input type="checkbox" id="iAlSep"> 🪟 Dans un overlay séparé (à ajouter comme une autre source dans Live Studio)</label>
     <button id="bAlLink" class="wide" hidden style="margin-bottom:6px">🔗 Copier le lien de l'overlay d'alertes</button>
     <button id="bAlTest" class="wide">▶ Tester les alertes</button>
@@ -838,11 +843,14 @@ function showAlert(type,pseudo,niveau,cfg){
 }
 function nextAlert(){
  const a=alertQ.shift();if(!a){alertBusy=false;return}alertBusy=true;
- let L=document.querySelector('.alertL');if(!L){L=document.createElement('div');L.className='alertL';document.body.appendChild(L)}
- const c=document.createElement('div');c.className='alertC';
+ let L=document.querySelector('.alertL');if(!L){L=document.createElement('div');document.body.appendChild(L)}
+ const th=THEMES[a.cfg.alerteTheme]?a.cfg.alerteTheme:(THEMES[a.cfg.theme]?a.cfg.theme:'neon');
+ L.className='alertL th-'+th;
+ L.style.setProperty('--accent',a.cfg.alerteTheme&&THEMES[a.cfg.alerteTheme]?THEMES[th][1]:(a.cfg.accent||THEMES[th][1]));
+ const c=document.createElement('div');c.className='card v alertC';
  const add=(cls,t)=>{if(!t)return;const e=document.createElement('span');e.className=cls;e.textContent=t;c.appendChild(e)};
- if(a.type==='follow'){add('ai','👤');add('at',a.cfg.txtFollow||'MERCI POUR LE FOLLOW')}
- else{add('ai','⬆️');add('at',a.cfg.txtLevel||'LEVEL UP')}
+ if(a.type==='follow'){add('ai','👤');add('at act',a.cfg.txtFollow||'MERCI POUR LE FOLLOW')}
+ else{add('ai','⬆️');add('at act',a.cfg.txtLevel||'LEVEL UP')}
  add('ap',a.pseudo);
  L.innerHTML='';L.appendChild(c);
  setTimeout(()=>{c.classList.add('out');setTimeout(()=>{c.remove();nextAlert()},450)},alertQ.length?2200:3800);
@@ -891,8 +899,15 @@ if(mal){
  document.body.classList.add('display');document.getElementById('editor').hidden=true;
  addEventListener('hashchange',()=>location.reload());
  const P=new URLSearchParams(location.hash.slice(1)),key=mal[1];
- const cfg={alerteFollow:P.get('f')!=='0',alerteLevel:P.get('l')!=='0',txtFollow:P.get('tf')||'',txtLevel:P.get('tl')||''};
- if(P.get('c'))document.documentElement.style.setProperty('--accent','#'+P.get('c').replace(/[^0-9a-f]/gi,''));
+ let cfg={alerteFollow:P.get('f')!=='0',alerteLevel:P.get('l')!=='0',txtFollow:P.get('tf')||'',txtLevel:P.get('tl')||'',theme:P.get('th')||'',alerteTheme:P.get('at')||''};
+ if(P.get('c'))cfg.accent='#'+P.get('c').replace(/[^0-9a-f]/gi,'');
+ // Réglages repris de l'overlay en direct (bouton 📺) ou de celui du lien : thème, textes, cases
+ const prendCfg=d=>{if(!d)return;cfg={alerteFollow:!!d.alerteFollow,alerteLevel:!!d.alerteLevel,txtFollow:d.txtFollow||'',txtLevel:d.txtLevel||'',theme:d.theme||'neon',alerteTheme:d.alerteTheme||'',accent:d.accent||''}};
+ let ovId=null,unsubO=null,fbA=null,rtCfg=false;
+ const suivre=id=>{id=id||P.get('o');if(!id||id===ovId)return;ovId=id;
+  if(fbA){if(unsubO)unsubO();unsubO=fbA.F.onSnapshot(fbA.F.doc(fbA.db,'overlays',id),sn=>{rtCfg=true;if(sn.exists())prendCfg(sn.data())},()=>{rtCfg=false})}
+  else restGet('overlays',id).then(prendCfg).catch(()=>{});
+ };
  const vus=new Set(),t0=Date.now()-5000;let rtOk=false;
  const traite=docs=>docs.forEach(d=>{
   if(vus.has(d.id))return;vus.add(d.id);
@@ -902,11 +917,14 @@ if(mal){
   else if(gk===FOLLOW_KEY&&cfg.alerteFollow)showAlert('follow',d.pseudo,0,cfg);
   else if(LEVEL_KEYS.has(gk)&&cfg.alerteLevel)showAlert('level',d.pseudo,d.nombre,cfg);
  });
- loadFB(false).then(fb=>{if(!fb)return;
+ loadFB(false).then(fb=>{if(!fb)return;fbA=fb;const o=ovId;ovId=null;suivre(o);
+  fb.F.onSnapshot(fb.F.doc(fb.db,'webhook',key),sn=>{rtCfg=true;suivre((sn.data()||{}).enDirect)},()=>{});
   fb.F.onSnapshot(fb.F.collection(fb.db,'webhook',key,'cadeaux'),snap=>{rtOk=true;
    traite(snap.docChanges().filter(c=>c.type==='added').map(c=>({id:c.doc.id,t:Date.now(),...c.doc.data()})));
   },()=>{rtOk=false});
  }).catch(()=>{});
+ restGet('webhook',key).then(e=>suivre(e&&e.enDirect)).catch(()=>suivre(null));
+ setInterval(()=>{if(rtCfg)return;restGet('webhook',key).then(e=>{const id=(e&&e.enDirect)||P.get('o');ovId=null;suivre(id)}).catch(()=>{})},60000);
  // secours si le temps réel ne marche pas (lent, pour ménager le quota)
  setInterval(()=>{if(rtOk)return;restList(`webhook/${key}/cadeaux`).then(l=>traite(l.map(d=>({id:d.name,t:d.createTime?Date.parse(d.createTime):Date.now(),...d})))).catch(()=>{})},10000);
  if(DEBUG)setTimeout(()=>showAlert('follow','Overlay d\'alertes prêt',0,cfg),800);
@@ -1100,7 +1118,7 @@ function initEditor(){
  function fillSettings(){
   $('iNom').value=cur.nom;$('iTitre').value=cur.titre;$('iDisp').value=cur.disposition;
   $('iFond').value=cur.fond;globalStyleUI();$('iAnim').checked=cur.animation;$('iFocus').checked=cur.miseEnAvant;$('iWebhook').checked=!!cur.webhook;$('iFormat').value=cur.format||'paysage';$('iForme').value=cur.forme||'carre';$('iPanneau').checked=!!cur.panneau;$('iTheme').value=cur.theme||'neon';$('iNoms').checked=!!cur.afficherNoms;
-  $('iAlF').checked=!!cur.alerteFollow;$('iAlL').checked=!!cur.alerteLevel;$('iAlFTxt').value=cur.txtFollow||'';$('iAlLTxt').value=cur.txtLevel||'';$('iAlSep').checked=!!cur.alertesSeparees;$('bAlLink').hidden=!cur.alertesSeparees;
+  $('iAlF').checked=!!cur.alerteFollow;$('iAlL').checked=!!cur.alerteLevel;$('iAlFTxt').value=cur.txtFollow||'';$('iAlLTxt').value=cur.txtLevel||'';$('iAlSep').checked=!!cur.alertesSeparees;$('iAlTh').value=cur.alerteTheme||'';$('bAlLink').hidden=!cur.alertesSeparees;
   const fsBg=String(cur.fondImage||'').startsWith('fs:');
   $('iBg').value=fsBg?'':(cur.fondImage||'');$('iBg').placeholder=fsBg?'Ton image envoyée ✔ (✕ pour la retirer)':'Lien d\'image, ou envoie la tienne →';$('iBgMode').value=cur.fondMode||'ecran';$('iBgOp').value=cur.fondImageOp??1;
   document.documentElement.style.setProperty('--accent',cur.accent);
@@ -1494,11 +1512,13 @@ $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''}
  $('iAlL').onchange=e=>{alSet('alerteLevel',e.target.checked);if(e.target.checked&&!cur.webhook)toast('Coche aussi « ⚡ Réagir aux cadeaux reçus »')};
  $('iAlFTxt').oninput=e=>alSet('txtFollow',e.target.value.trim());
  $('iAlLTxt').oninput=e=>alSet('txtLevel',e.target.value.trim());
+ $('iAlTh').innerHTML='<option value="">🔗 Comme les cadeaux</option>'+THEME_GROUPS.map(([g,ids])=>`<optgroup label="${g}">`+ids.map(i=>`<option value="${i}">${THEMES[i][0]}</option>`).join('')+'</optgroup>').join('');
+ $('iAlTh').onchange=e=>{alSet('alerteTheme',e.target.value);showAlert('follow','Aperçu du thème',0,cur)};
  $('iAlSep').onchange=e=>{alSet('alertesSeparees',e.target.checked);$('bAlLink').hidden=!e.target.checked;if(e.target.checked)toast('Copie le lien et ajoute-le comme nouvelle source dans Live Studio',4000)};
  $('bAlLink').onclick=async()=>{
   if(!whKey){toast('Crée d\'abord ton adresse webhook dans « Mon compte »',4000);return}
   const q=new URLSearchParams();if(!cur.alerteFollow)q.set('f','0');if(!cur.alerteLevel)q.set('l','0');
-  if(cur.txtFollow)q.set('tf',cur.txtFollow);if(cur.txtLevel)q.set('tl',cur.txtLevel);if(cur.accent)q.set('c',String(cur.accent).replace('#',''));
+  if(cur.txtFollow)q.set('tf',cur.txtFollow);if(cur.txtLevel)q.set('tl',cur.txtLevel);if(cur.accent)q.set('c',String(cur.accent).replace('#',''));q.set('th',cur.theme||'neon');if(cur.alerteTheme)q.set('at',cur.alerteTheme);if(cur.id)q.set('o',cur.id);
   const url=location.origin+location.pathname+'#al='+whKey+(q.toString()?'&'+q:'');
   try{await navigator.clipboard.writeText(url);toast('Lien de l\'overlay d\'alertes copié ✔ (ne le montre pas en live)',4000)}catch(e){prompt('Copie ce lien :',url)}
  };
