@@ -882,7 +882,16 @@ const EVTS={Follow:['👤','NOUVEAU | FOLLOW'],Partage:['🔁','MERCI | LE PARTA
 const TEST_KEY=giftKey('AlerteTest'),FOLLOW_KEY=giftKey('Follow'), LEVEL_KEYS=new Set(['LevelUp','Level up','Level','Niveau'].map(giftKey));
 const alertQ=[];let alertBusy=false,alertCur=null;
 // Gros cadeau : valeur en pièces envoyée par Star-Pro ({pieces}), anti-doublon pendant un combo
-const piecesOf=d=>{const v=parseInt(String(d.pieces??'').replace(/[^\d]/g,''),10);return isNaN(v)?0:v};
+// Prix des cadeaux : celui envoyé par Star-Pro, sinon celui du catalogue (images/cadeaux.json) × le nombre
+const PRIX={},IMGCAT={};
+Promise.all(['images/cadeaux.json','images/france.json'].map(u=>fetch(u).then(r=>r.ok?r.json():[]).catch(()=>[]))).then(ls=>ls.flat().forEach(x=>{
+ if(!x||!(x.pieces>0))return;[x.nom,x.nomEn].forEach(n=>{if(n){const k=giftKey(n);if(!(k in PRIX))PRIX[k]=x.pieces;if(x.fichier&&!(k in IMGCAT))IMGCAT[k]='images/'+x.fichier}});
+}));
+const piecesOf=d=>{
+ const v=parseInt(String(d.pieces??'').replace(/[^\d]/g,''),10),sp=isNaN(v)?0:v;
+ const nb=Math.max(1,parseInt(d.nombre,10)||1),cat=(PRIX[giftKey(d.cadeau)]||0)*nb;
+ return Math.max(sp,cat);
+};
 const grosVu={};
 function estGros(d,cfg){
  if(!cfg||!cfg.alerteGros)return false;
@@ -892,7 +901,7 @@ function estGros(d,cfg){
  grosVu[k]=now;return true;
 }
 const testGros=cfg=>{const g=(cfg&&cfg.cadeaux||[]).find(x=>x.image)||{};return{nom:g.nom||'Lion',nb:1,pieces:Math.max(Number(cfg&&cfg.seuilGros)||1000,1000),img:g.image||''}};
-function imgDe(cfg,gk){const g=(cfg&&Array.isArray(cfg.cadeaux)?cfg.cadeaux:[]).find(x=>keyOfGift(x)===gk&&x.image);return g?g.image:''}
+function imgDe(cfg,gk){const g=(cfg&&Array.isArray(cfg.cadeaux)?cfg.cadeaux:[]).find(x=>keyOfGift(x)===gk&&x.image);return g?g.image:(IMGCAT[gk]||'')}
 const listePseudos=l=>l.length<=3?l.join(', '):l.slice(0,3).join(', ')+' +'+(l.length-3);
 function showAlert(type,pseudo,niveau,cfg,extra){
  cfg=cfg||{};
@@ -1116,7 +1125,7 @@ if(mal){
    const n=(pr&&t-pr.t<8000&&nb>pr.nb)?nb-pr.nb:nb;
    streaks[sk]={nb,t};
    inc[gk]=(inc[gk]||0)+n;auto[gk]=(auto[gk]||0)+n;
-   info.cadeaux++;info.dernierCadeau=`${d.cadeau} ×${nb} → +${n} (${d.pseudo||'?'})`;
+   info.cadeaux++;info.dernierCadeau=`${d.cadeau} ×${nb} → +${n} (${d.pseudo||'?'}) · ${piecesOf(d)} 🪙 [Star-Pro : ${d.pieces??'rien'}]${gros?' → GROS':''}`;
    const evn=Object.keys(EVTS).find(x=>giftKey(x)===gk); // un follow affiche « 👤 pseudo »
    fl.push([gk,n,(evn?EVTS[evn][0]+' ':'')+(d.pseudo||'')]);
   }
