@@ -135,6 +135,11 @@ button.wide{width:100%}
 .alertC>span{position:relative;z-index:4}
 .alertC .ai{display:block;font-size:.85em;margin-bottom:.08em}
 .alertC .at{display:block;font-size:1em;line-height:1.05;font-weight:800}
+.alertC .aimg{display:block;width:1.9em;height:1.9em;object-fit:contain;margin:0 auto .1em;position:relative;z-index:4;filter:drop-shadow(0 .05em .15em rgba(0,0,0,.5));animation:gImg 1.2s ease-in-out infinite alternate}
+@keyframes gImg{from{transform:scale(1) rotate(-4deg)}to{transform:scale(1.12) rotate(4deg)}}
+.alertC .ag{display:block;font-size:.5em;margin-top:.15em;opacity:.9;font-weight:700}
+.alertC.bump .ap{animation:apBump .35s}
+@keyframes apBump{50%{transform:scale(1.15)}}
 .alertC .ap{display:block;font-size:.55em;color:var(--accent);margin-top:.18em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;text-shadow:0 .04em .12em rgba(0,0,0,.35)}
 @keyframes alIn{0%{opacity:0;transform:scale(.3) rotate(-6deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
 @keyframes alOut{to{opacity:0;transform:scale(1.25)}}
@@ -470,6 +475,9 @@ button.wide{width:100%}
     <input id="iAlFTxt" placeholder="MERCI POUR LE FOLLOW" style="margin-bottom:6px">
     <label class="chk"><input type="checkbox" id="iAlL"> ⬆️ Annoncer les level up</label>
     <input id="iAlLTxt" placeholder="LEVEL UP" style="margin-bottom:6px">
+    <label class="chk"><input type="checkbox" id="iAlG"> 🎁 Alerte pour les gros cadeaux</label>
+    <div class="row" style="align-items:center;gap:6px;margin-bottom:6px"><span style="font-size:13px;white-space:nowrap">À partir de</span><input id="iAlGS" type="number" min="1" step="1" placeholder="1000" style="width:110px"><span style="font-size:13px">🪙 pièces</span></div>
+    <input id="iAlGTxt" placeholder="MERCI POUR LE GROS CADEAU" style="margin-bottom:6px">
     <label>Thème des alertes<select id="iAlTh"></select></label>
     <label class="chk"><input type="checkbox" id="iAlSep"> 🪟 Dans un overlay séparé (à ajouter comme une autre source dans Live Studio)</label>
     <button id="bAlLink" class="wide" hidden style="margin-bottom:6px">🔗 Copier le lien de l'overlay d'alertes</button>
@@ -872,27 +880,58 @@ const giftKey=x=>'g_'+String(x||'').replace(/\.[a-z0-9]+$/i,'').replace(/\s*tikt
 const EVTS={Follow:['👤','NOUVEAU | FOLLOW'],Partage:['🔁','MERCI | LE PARTAGE'],Like:['❤️','LIKE'],'Abonné':['⭐','NOUVEL | ABONNÉ']};
 // ----- Alertes au centre de l'écran -----
 const TEST_KEY=giftKey('AlerteTest'),FOLLOW_KEY=giftKey('Follow'), LEVEL_KEYS=new Set(['LevelUp','Level up','Level','Niveau'].map(giftKey));
-const alertQ=[];let alertBusy=false;
-function showAlert(type,pseudo,niveau,cfg){
+const alertQ=[];let alertBusy=false,alertCur=null;
+// Gros cadeau : valeur en pièces envoyée par Star-Pro ({pieces}), anti-doublon pendant un combo
+const piecesOf=d=>{const v=parseInt(String(d.pieces??'').replace(/[^\d]/g,''),10);return isNaN(v)?0:v};
+const grosVu={};
+function estGros(d,cfg){
+ if(!cfg||!cfg.alerteGros)return false;
+ const p=piecesOf(d),seuil=Math.max(1,Number(cfg.seuilGros)||1000);if(p<seuil)return false;
+ const k=giftKey(d.cadeau)+'|'+(d.pseudo||''),now=Date.now();
+ if(grosVu[k]&&now-grosVu[k]<10000)return false; // même combo : une seule alerte
+ grosVu[k]=now;return true;
+}
+const testGros=cfg=>{const g=(cfg&&cfg.cadeaux||[]).find(x=>x.image)||{};return{nom:g.nom||'Lion',nb:1,pieces:Math.max(Number(cfg&&cfg.seuilGros)||1000,1000),img:g.image||''}};
+function imgDe(cfg,gk){const g=(cfg&&Array.isArray(cfg.cadeaux)?cfg.cadeaux:[]).find(x=>keyOfGift(x)===gk&&x.image);return g?g.image:''}
+const listePseudos=l=>l.length<=3?l.join(', '):l.slice(0,3).join(', ')+' +'+(l.length-3);
+function showAlert(type,pseudo,niveau,cfg,extra){
  cfg=cfg||{};
- const lv=type==='level'?((String(niveau||'').match(/\d+/)||[''])[0]):''; // prend le nombre même dans une phrase (« niveau 25 »)
- alertQ.push({type,pseudo:String(pseudo||'').replace(/^\{.*\}$/,''),lv,cfg});
- if(alertQ.length>6)alertQ.splice(1,alertQ.length-6); // pas de file interminable
+ const ps=String(pseudo||'').replace(/^\{.*\}$/,'');
+ if(type==='follow'){
+  // Plusieurs follows rapprochés : une seule alerte avec tous les pseudos, sans file d'attente
+  if(alertCur&&alertCur.a.type==='follow'&&!alertCur.out){alertCur.a.pseudos.push(ps);alertCur.maj();alertCur.prolonge();return}
+  const w=alertQ.find(x=>x.type==='follow');if(w){w.pseudos.push(ps);return}
+ }
+ alertQ.push({type,pseudos:[ps],cfg,extra:extra||{}});
+ if(alertQ.length>5)alertQ.splice(0,alertQ.length-5); // on garde les plus récentes
  if(!alertBusy)nextAlert();
 }
 function nextAlert(){
- const a=alertQ.shift();if(!a){alertBusy=false;return}alertBusy=true;
+ const a=alertQ.shift();if(!a){alertBusy=false;alertCur=null;return}alertBusy=true;
  let L=document.querySelector('.alertL');if(!L){L=document.createElement('div');document.body.appendChild(L)}
  const th=THEMES[a.cfg.alerteTheme]?a.cfg.alerteTheme:(THEMES[a.cfg.theme]?a.cfg.theme:'neon');
  L.className='alertL th-'+th;
  L.style.setProperty('--accent',a.cfg.alerteTheme&&THEMES[a.cfg.alerteTheme]?THEMES[th][1]:(a.cfg.accent||THEMES[th][1]));
  const c=document.createElement('div');c.className='card v alertC';
- const add=(cls,t)=>{if(!t)return;const e=document.createElement('span');e.className=cls;e.textContent=t;c.appendChild(e)};
+ const add=(cls,t)=>{if(!t)return null;const e=document.createElement('span');e.className=cls;e.textContent=t;c.appendChild(e);return e};
  if(a.type==='follow'){add('ai','👤');add('at act',a.cfg.txtFollow||'MERCI POUR LE FOLLOW')}
+ else if(a.type==='gros'){
+  const x=a.extra;
+  if(x.img){const im=document.createElement('img');im.className='aimg';im.src=x.img;im.onerror=()=>{im.replaceWith(Object.assign(document.createElement('span'),{className:'ai',textContent:'🎁'}))};c.appendChild(im)}else add('ai','🎁');
+  add('at act',a.cfg.txtGros||'MERCI POUR LE GROS CADEAU');
+  add('ag',(x.nb>1?x.nb+' × ':'')+(x.nom||'')+(x.pieces?' · '+x.pieces.toLocaleString('fr-FR')+' 🪙':''));
+ }
  else{add('ai','⬆️');add('at act',a.cfg.txtLevel||'LEVEL UP')}
- add('ap',a.pseudo);
+ const pe=add('ap',listePseudos(a.pseudos))||add('ap',' ');
  L.innerHTML='';L.appendChild(c);
- setTimeout(()=>{c.classList.add('out');setTimeout(()=>{c.remove();nextAlert()},450)},alertQ.length?2200:3800);
+ // Durée : plus courte s'il y a du monde derrière, pour ne jamais prendre de retard
+ const duree=()=>alertQ.length>2?1300:alertQ.length?2000:3500;
+ let fin=Date.now()+duree(),t=null;
+ const cur={a,out:false,maj:()=>{pe.textContent=listePseudos(a.pseudos);c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')},
+  prolonge:()=>{fin=Math.max(fin,Date.now()+1800);plan()}};
+ alertCur=cur;
+ const plan=()=>{clearTimeout(t);t=setTimeout(()=>{if(Date.now()<fin-30)return plan();cur.out=true;c.classList.add('out');setTimeout(()=>{c.remove();nextAlert()},450)},Math.max(0,Math.min(fin,Date.now()+duree())-Date.now()))};
+ plan();
 }
 const keyOfGift=g=>giftKey(g.nom||(g.image||'').split('/').pop());
 // Une tuile réagit à son cadeau + aux événements cochés (follow, partage…)
@@ -942,7 +981,7 @@ if(mal){
  if(P.get('c'))cfg.accent='#'+P.get('c').replace(/[^0-9a-f]/gi,'');
  // Réglages repris de l'overlay en direct (bouton 📺) ou de celui du lien : thème, textes, cases
  let dernierNom='';
- const prendCfg=d=>{if(!d)return;if(DEBUG&&d.nom!==dernierNom){dernierNom=d.nom;setTimeout(()=>showAlert('follow','Suit : '+(d.nom||'?')+' ('+(THEMES[d.alerteTheme]?THEMES[d.alerteTheme][0]:'thème des cadeaux')+')',0,cfg),50)}cfg={alerteFollow:!!d.alerteFollow,alerteLevel:!!d.alerteLevel,txtFollow:d.txtFollow||'',txtLevel:d.txtLevel||'',theme:d.theme||'neon',alerteTheme:d.alerteTheme||'',accent:d.accent||''}};
+ const prendCfg=d=>{if(!d)return;if(DEBUG&&d.nom!==dernierNom){dernierNom=d.nom;setTimeout(()=>showAlert('follow','Suit : '+(d.nom||'?')+' ('+(THEMES[d.alerteTheme]?THEMES[d.alerteTheme][0]:'thème des cadeaux')+')',0,cfg),50)}cfg={alerteFollow:!!d.alerteFollow,alerteLevel:!!d.alerteLevel,txtFollow:d.txtFollow||'',txtLevel:d.txtLevel||'',theme:d.theme||'neon',alerteTheme:d.alerteTheme||'',accent:d.accent||'',alerteGros:!!d.alerteGros,seuilGros:d.seuilGros||1000,txtGros:d.txtGros||'',cadeaux:d.cadeaux||[]}};
  let ovId=null,unsubO=null,fbA=null,rtCfg=false;
  const suivre=id=>{id=id||P.get('o');if(!id||id===ovId)return;ovId=id;
   if(fbA){if(unsubO)unsubO();unsubO=fbA.F.onSnapshot(fbA.F.doc(fbA.db,'overlays',id),sn=>{rtCfg=true;if(sn.exists())prendCfg(sn.data())},()=>{rtCfg=false})}
@@ -953,7 +992,8 @@ if(mal){
   if(vus.has(d.id))return;vus.add(d.id);
   const t=d.t||Date.now();if(t<t0||Date.now()-t>60000)return; // pas les vieux
   const gk=giftKey(d.cadeau);
-  if(gk===TEST_KEY){showAlert('follow',d.pseudo,0,cfg);showAlert('level',d.pseudo,0,cfg)}
+  if(gk===TEST_KEY){showAlert('follow',d.pseudo,0,cfg);showAlert('level',d.pseudo,0,cfg);if(cfg.alerteGros)showAlert('gros',d.pseudo,0,cfg,testGros(cfg))}
+  else if(gk!==FOLLOW_KEY&&!LEVEL_KEYS.has(gk)&&estGros(d,cfg))showAlert('gros',d.pseudo,0,cfg,{nom:d.cadeau,nb:Math.max(1,parseInt(d.nombre,10)||1),pieces:piecesOf(d),img:imgDe(cfg,gk)});
   else if(gk===FOLLOW_KEY&&cfg.alerteFollow)showAlert('follow',d.pseudo,0,cfg);
   else if(LEVEL_KEYS.has(gk)&&cfg.alerteLevel)showAlert('level',d.pseudo,d.nombre,cfg);
  });
@@ -1055,13 +1095,14 @@ if(mal){
   for(const d of docs){
    if(seen.has(d.name))continue;seen.add(d.name);
    const gk0=giftKey(d.cadeau);
-   if(gk0===TEST_KEY||LEVEL_KEYS.has(gk0)||(gk0===FOLLOW_KEY&&lastCfg?.alertesSeparees))setTimeout(()=>restDelete(d.name),15000); // rien à compter : on laisse l'overlay d'alertes le voir
+   const gros=!LEVEL_KEYS.has(gk0)&&gk0!==TEST_KEY&&gk0!==FOLLOW_KEY&&estGros(d,lastCfg);
+   if(gk0===TEST_KEY||LEVEL_KEYS.has(gk0)||((gk0===FOLLOW_KEY||gros)&&lastCfg?.alertesSeparees))setTimeout(()=>restDelete(d.name),15000); // rien à compter : on laisse l'overlay d'alertes le voir
    else if(!(await restDelete(d.name)))continue; // un autre affichage l'a déjà traité
    const t=d.createTime?Date.parse(d.createTime):Date.now();
    if(Date.now()-t>10*60*1000)continue;
    const gk=giftKey(d.cadeau),nb=Math.max(1,parseInt(d.nombre,10)||1),sk=gk+'|'+(d.pseudo||'');
    if(gk===TEST_KEY){ // bouton « Tester » de l'éditeur : les deux alertes, sans rien compter
-    if(!lastCfg?.alertesSeparees){showAlert('follow',d.pseudo,0,lastCfg);showAlert('level',d.pseudo,0,lastCfg)}
+    if(!lastCfg?.alertesSeparees){showAlert('follow',d.pseudo,0,lastCfg);showAlert('level',d.pseudo,0,lastCfg);if(lastCfg?.alerteGros)showAlert('gros',d.pseudo,0,lastCfg,testGros(lastCfg))}
     info.cadeaux++;info.dernierCadeau='test des alertes';showDbg();continue;
    }
    if(LEVEL_KEYS.has(gk)){ // level up : seulement l'alerte (le nombre = le niveau, on ne le compte pas)
@@ -1069,6 +1110,7 @@ if(mal){
     info.cadeaux++;info.dernierCadeau=`Level up ${d.nombre||''} (${d.pseudo||'?'})`;continue;
    }
    if(gk===FOLLOW_KEY&&lastCfg?.alerteFollow&&!lastCfg.alertesSeparees)showAlert('follow',d.pseudo,0,lastCfg);
+   if(gros&&!lastCfg.alertesSeparees)showAlert('gros',d.pseudo,0,lastCfg,{nom:d.cadeau,nb,pieces:piecesOf(d),img:imgDe(lastCfg,gk)});
    // Si le même spectateur renvoie un nombre plus grand juste après (1, 2, 3…), c'est un combo qui continue : on ne compte que la différence
    const pr=streaks[sk];
    const n=(pr&&t-pr.t<8000&&nb>pr.nb)?nb-pr.nb:nb;
@@ -1183,7 +1225,7 @@ function initEditor(){
  function fillSettings(){
   $('iNom').value=cur.nom;$('iTitre').value=cur.titre;$('iDisp').value=cur.disposition;
   $('iFond').value=cur.fond;globalStyleUI();$('iAnim').checked=cur.animation;$('iFocus').checked=cur.miseEnAvant;$('iWebhook').checked=!!cur.webhook;$('iFormat').value=cur.format||'paysage';$('iForme').value=cur.forme||'carre';$('iPanneau').checked=!!cur.panneau;$('iTheme').value=cur.theme||'neon';$('iNoms').checked=!!cur.afficherNoms;
-  $('iAlF').checked=!!cur.alerteFollow;$('iAlL').checked=!!cur.alerteLevel;$('iAlFTxt').value=cur.txtFollow||'';$('iAlLTxt').value=cur.txtLevel||'';$('iAlSep').checked=!!cur.alertesSeparees;$('iAlTh').value=cur.alerteTheme||'';$('bAlLink').hidden=!cur.alertesSeparees;
+  $('iAlF').checked=!!cur.alerteFollow;$('iAlL').checked=!!cur.alerteLevel;$('iAlFTxt').value=cur.txtFollow||'';$('iAlLTxt').value=cur.txtLevel||'';$('iAlSep').checked=!!cur.alertesSeparees;$('iAlG').checked=!!cur.alerteGros;$('iAlGS').value=cur.seuilGros||'';$('iAlGTxt').value=cur.txtGros||'';$('iAlTh').value=cur.alerteTheme||'';$('bAlLink').hidden=!cur.alertesSeparees;
   const fsBg=String(cur.fondImage||'').startsWith('fs:');
   $('iBg').value=fsBg?'':(cur.fondImage||'');$('iBg').placeholder=fsBg?'Ton image envoyée ✔ (✕ pour la retirer)':'Lien d\'image, ou envoie la tienne →';$('iBgMode').value=cur.fondMode||'ecran';$('iBgOp').value=cur.fondImageOp??1;
   document.documentElement.style.setProperty('--accent',cur.accent);
@@ -1621,6 +1663,9 @@ $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''}
  const alSet=(k,v)=>{if(v)cur[k]=v;else delete cur[k];autoLive()};
  $('iAlF').onchange=e=>{alSet('alerteFollow',e.target.checked);if(e.target.checked&&!cur.webhook)toast('Coche aussi « ⚡ Réagir aux cadeaux reçus »')};
  $('iAlL').onchange=e=>{alSet('alerteLevel',e.target.checked);if(e.target.checked&&!cur.webhook)toast('Coche aussi « ⚡ Réagir aux cadeaux reçus »')};
+ $('iAlG').onchange=e=>{alSet('alerteGros',e.target.checked);if(e.target.checked&&!cur.seuilGros){cur.seuilGros=1000;$('iAlGS').value=1000}if(e.target.checked&&!cur.webhook)toast('Coche aussi « ⚡ Réagir aux cadeaux reçus »')};
+ $('iAlGS').oninput=e=>{const v=parseInt(e.target.value,10);alSet('seuilGros',v>0?v:0)};
+ $('iAlGTxt').oninput=e=>alSet('txtGros',e.target.value.trim());
  $('iAlFTxt').oninput=e=>alSet('txtFollow',e.target.value.trim());
  $('iAlLTxt').oninput=e=>alSet('txtLevel',e.target.value.trim());
  $('iAlTh').innerHTML='<option value="">🔗 Comme les cadeaux</option>'+THEME_GROUPS.map(([g,ids])=>`<optgroup label="${g}">`+ids.map(i=>`<option value="${i}">${THEMES[i][0]}</option>`).join('')+'</optgroup>').join('');
@@ -1634,7 +1679,7 @@ $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''}
   try{await navigator.clipboard.writeText(url);toast('Lien de l\'overlay d\'alertes copié ✔ (ne le montre pas en live)',4000)}catch(e){prompt('Copie ce lien :',url)}
  };
  $('bAlTest').onclick=async()=>{
-  showAlert('follow','Pseudo_du_viewer',0,cur);showAlert('level','Pseudo_du_viewer',0,cur);
+  showAlert('follow','Pseudo_du_viewer',0,cur);showAlert('level','Pseudo_du_viewer',0,cur);if(cur.alerteGros)showAlert('gros','Pseudo_du_viewer',0,cur,testGros(cur));
   if(!cur.webhook){toast('Test ici seulement : coche « ⚡ Réagir aux cadeaux reçus » pour l\'envoyer aussi dans Live Studio',4500);return}
   try{
    const r=await fetch(`${FS_BASE()}/webhook/${cur.webhook}/cadeaux?key=${FIREBASE_CONFIG.apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},
