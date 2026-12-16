@@ -76,6 +76,11 @@ button.wide{width:100%}
 .gift.dragging{opacity:.35}
 .gift.over-top{box-shadow:0 -3px 0 #f5c542}
 .gift.over-bot{box-shadow:0 3px 0 #f5c542}
+#liveBar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px;padding:8px 12px;border-radius:10px;font-size:14px;font-weight:600}
+#liveBar.on{background:rgba(46,204,113,.15);border:1px solid #2ecc71;color:#7dffb0}
+#liveBar.off{background:rgba(245,166,35,.15);border:1px solid #f5a623;color:#ffd28a}
+#liveBar button{padding:6px 12px;font-weight:700;background:#f5a623;color:#141414;border:none}
+#liveBar label{font-weight:400;font-size:12px;opacity:.85;display:flex;gap:5px;align-items:center;margin:0}
 .hist{display:flex;gap:6px}.hist button{flex:1}.hist button:disabled{opacity:.35}
 .gift{flex-wrap:wrap}
 .g-style{flex-basis:100%;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 8px;padding-top:8px;margin-top:2px;border-top:1px dashed var(--line)}
@@ -485,6 +490,7 @@ button.wide{width:100%}
     <button id="bShare">🤝 Partager comme modèle</button>
    </div>
    <label class="chk" style="margin:0"><input type="checkbox" id="iAuto"> Live en direct : chaque modification est enregistrée et apparaît tout de suite dans Live Studio</label>
+   <div id="liveBar" hidden></div>
    <div id="pv"><div class="stage" id="pvStage"></div></div>
    <input id="linkOut" readonly placeholder="Le lien pour TikTok Live Studio apparaîtra ici">
    <p class="hint">Dans TikTok Live Studio : ajoute une source <b>Lien / Navigateur</b>, colle le lien et règle-la à la taille de ton format (1920×1080 en paysage, 1080×1920 en vertical). Connecté à ton compte, ce lien est <b>fixe</b> : colle-le une seule fois, et chaque sauvegarde apparaît aussitôt dans ton live. Ne montre jamais ce lien à l'écran.</p>
@@ -1155,7 +1161,21 @@ function initEditor(){
   $('iBg').value=fsBg?'':(cur.fondImage||'');$('iBg').placeholder=fsBg?'Ton image envoyée ✔ (✕ pour la retirer)':'Lien d\'image, ou envoie la tienne →';$('iBgMode').value=cur.fondMode||'ecran';$('iBgOp').value=cur.fondImageOp??1;
   document.documentElement.style.setProperty('--accent',cur.accent);
  }
+ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ function liveBarUi(){
+  const b=$('liveBar');if(!b)return;
+  const estSauve=saved.some(o=>o.id===cur.id),enDir=saved.find(o=>o.id===liveId);
+  if(!cloud()||!liveId||!estSauve){b.hidden=true;return}
+  b.hidden=false;
+  let auto=false;try{auto=localStorage.getItem('galu_autoDirect')==='1'}catch(e){}
+  const chk=`<label><input type="checkbox" id="autoDir" ${auto?'checked':''}> Mettre en direct automatiquement l'overlay que j'ouvre</label>`;
+  if(cur.id===liveId){b.className='on';b.innerHTML='📺 Cet overlay est en direct dans Live Studio'+chk}
+  else{b.className='off';b.innerHTML=`⚠️ En direct : « ${esc(enDir?enDir.nom||'Sans nom':'un autre overlay')} »`+`<button id="liveNow">📺 Mettre « ${esc(cur.nom||'Sans nom')} » en direct</button>`+chk;
+   $('liveNow').onclick=()=>goLive(cur)}
+  $('autoDir').onchange=e=>{try{localStorage.setItem('galu_autoDirect',e.target.checked?'1':'0')}catch(x){};if(e.target.checked&&cur.id!==liveId)goLive(cur)};
+ }
  function drawSaved(){
+  liveBarUi();
   const L=$('savedList');L.innerHTML='';
   $('nbSaved').textContent=saved.length?saved.length:'';
   if(!saved.length){L.innerHTML='<div class="none">Aucun overlay sauvegardé pour l\'instant.</div>';return}
@@ -1165,7 +1185,9 @@ function initEditor(){
    const live=cloud()&&liveId===o.id;
    d.innerHTML=`<div><b></b><small>${live?'<span style="color:#ff3b5c;font-weight:800">● EN DIRECT</span> · ':''}${o.cadeaux.length} cadeau${o.cadeaux.length>1?'x':''} · ${lbl}</small></div>${cloud()?`<button class="goLive" title="Mettre en direct sur le lien unique" style="${live?'background:#ff3b5c;border-color:#ff3b5c':''}">📺</button>`:''}<button class="del" title="Supprimer">🗑</button>`;
    d.querySelector('b').textContent=o.nom||'Sans nom';
-   d.onclick=()=>{cur=clone(o);setLast(o.id);refreshAll(true);toast('« '+(o.nom||'Sans nom')+' » chargé')};
+   d.onclick=()=>{cur=clone(o);setLast(o.id);refreshAll(true);
+    let auto=false;try{auto=localStorage.getItem('galu_autoDirect')==='1'}catch(e){}
+    if(auto&&liveId&&o.id!==liveId)goLive(o);else toast('« '+(o.nom||'Sans nom')+' » chargé')};
    const gl=d.querySelector('.goLive');if(gl)gl.onclick=e=>{e.stopPropagation();goLive(o)};
    d.querySelector('.del').onclick=e=>{
     e.stopPropagation();
