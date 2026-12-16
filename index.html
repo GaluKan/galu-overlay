@@ -971,6 +971,20 @@ function fit(stage,box,fill){
 }
 
 /* ---------- Mode affichage (Live Studio) ---------- */
+// ----- Rechargement automatique des overlays (Live Studio n'a pas de bouton « Actualiser ») -----
+const ESTAFFICHAGE=/^#(o|id|f|e|al)=/.test(location.hash);
+// 1) Quand une nouvelle version du site est publiée
+if(ESTAFFICHAGE){
+ let empreinte=null;
+ const verif=()=>fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{
+  if(!t)return;let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;
+  if(empreinte===null)empreinte=h;else if(h!==empreinte)location.reload();
+ }).catch(()=>{});
+ setTimeout(verif,5000);setInterval(verif,3*60*1000);
+}
+// 2) Quand on clique « 🔄 Recharger Live Studio » dans l'éditeur (champ recharge du webhook)
+let rechargeVu;
+function verifRecharge(e){const v=e&&e.recharge;if(rechargeVu===undefined){rechargeVu=v||0;return}if(v&&v!==rechargeVu)location.reload()}
 const m=location.hash.match(/^#o=(.+)$/), mid=location.hash.match(/^#id=([\w-]+)/), mf=location.hash.match(/^#f=([\w-]+)/), me=location.hash.match(/^#e=([\w-]+)/), DEBUG=/[#&?]debug/.test(location.href);
 function displayStage(){
  document.body.classList.add('display');
@@ -1028,7 +1042,7 @@ if(mal){
   prevC={...c};
  }
  loadFB(false).then(fb=>{if(!fb)return;fbA=fb;const o=ovId;ovId=null;suivre(o);
-  fb.F.onSnapshot(fb.F.doc(fb.db,'webhook',key),sn=>{rtCfg=true;const e=sn.data()||{};suivre(e.enDirect);secoursComptes(e.comptes)},()=>{});
+  fb.F.onSnapshot(fb.F.doc(fb.db,'webhook',key),sn=>{rtCfg=true;const e=sn.data()||{};verifRecharge(e);suivre(e.enDirect);secoursComptes(e.comptes)},()=>{});
   let premierA=true;
   fb.F.onSnapshot(fb.F.collection(fb.db,'webhook',key,'cadeaux'),snap=>{rtOk=true;
    if(premierA){premierA=false;snap.docs.forEach(x=>vus.add(x.id));return} // déjà là avant l'ouverture : on ignore
@@ -1170,7 +1184,7 @@ if(mal){
  const rt={ov:false,wh:false,gifts:false};
  const rtTxt=()=>{info.tempsReel=[rt.ov?'overlay ✔':'overlay ✖',whKey||me?(rt.wh?'compteurs ✔':'compteurs ✖'):null,giftsOn?(rt.gifts?'cadeaux ✔':'cadeaux ✖'):null].filter(Boolean).join(' · ');showDbg()};
  function onEtat(e){
-  if(!e)return;
+  if(!e)return;verifRecharge(e);
   const a=e.comptes||{};if(JSON.stringify(a)!==JSON.stringify(auto)){auto=a;draw(false)}
   if(me){const nid=e.enDirect;if(nid&&nid!==id){id=nid;lastMaj=-1;curStr='';firstShow=true;reachedBefore.clear();subOverlay();poll()}}
  }
@@ -1298,9 +1312,14 @@ function initEditor(){
   b.hidden=false;
   let auto=false;try{auto=localStorage.getItem('galu_autoDirect')==='1'}catch(e){}
   const chk=`<label><input type="checkbox" id="autoDir" ${auto?'checked':''}> Mettre en direct automatiquement l'overlay que j'ouvre</label>`;
-  if(cur.id===liveId){b.className='on';b.innerHTML='📺 Cet overlay est en direct dans Live Studio'+chk}
+  const rl='<button id="liveReload" title="Recharge toutes tes sources Galu Overlay dans Live Studio (sans les supprimer)" style="background:#3b82f6;color:#fff">🔄 Recharger Live Studio</button>';
+  if(cur.id===liveId){b.className='on';b.innerHTML='📺 Cet overlay est en direct dans Live Studio'+rl+chk}
   else{b.className='off';b.innerHTML=`⚠️ En direct : « ${esc(enDir?enDir.nom||'Sans nom':'un autre overlay')} »`+`<button id="liveNow">📺 Mettre « ${esc(cur.nom||'Sans nom')} » en direct</button>`+chk;
-   $('liveNow').onclick=()=>goLive(cur)}
+   $('liveNow').onclick=()=>goLive(cur);b.insertAdjacentHTML('beforeend',rl)}
+  $('liveReload').onclick=async()=>{
+   try{const k=await ensureKey();await fb.F.updateDoc(fb.F.doc(fb.db,'webhook',k),{recharge:Date.now()});toast('🔄 Les sources Live Studio se rechargent…',3000)}
+   catch(e){toast('Impossible ('+(e.code||e.message)+')',5000)}
+  };
   $('autoDir').onchange=e=>{try{localStorage.setItem('galu_autoDirect',e.target.checked?'1':'0')}catch(x){};if(e.target.checked&&cur.id!==liveId)goLive(cur)};
  }
  function drawSaved(){
