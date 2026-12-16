@@ -393,8 +393,12 @@ button.wide{width:100%}
       <button id="whCreate" class="wide">Créer mon adresse webhook</button>
       <div id="whInfo" hidden>
        <label>URL du webhook (à coller dans Star-Pro)<div class="g-imgrow"><input id="whUrl" readonly><button id="whUrlCp" title="Copier">📋</button></div></label>
-       <label>Contenu envoyé (à coller dans Star-Pro)<div class="g-imgrow"><textarea id="whBody" readonly rows="3" style="font:12px monospace;background:#111118;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px;width:100%"></textarea><button id="whBodyCp" title="Copier">📋</button></div></label>
+       <label>🎁 Contenu pour les cadeaux (à coller dans Star-Pro)<div class="g-imgrow"><textarea id="whBody" readonly rows="3" style="font:12px monospace;background:#111118;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px;width:100%"></textarea><button id="whBodyCp" title="Copier">📋</button></div></label>
        <p class="hint">Dans Star-Pro : déclencheur « Cadeau reçu → Tous les cadeaux », réaction « Webhook », méthode <b>POST</b>. Puis coche « Réagir aux cadeaux reçus » dans les réglages de chaque overlay.</p>
+       <label>👤 Contenu pour les follows<div class="g-imgrow"><textarea id="whBodyF" readonly rows="2" style="font:12px monospace;background:#111118;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px;width:100%"></textarea><button id="whBodyFCp" title="Copier">📋</button></div></label>
+       <p class="hint">Dans Star-Pro : déclencheur « Follow », réaction « Webhook », même URL, méthode <b>POST</b>.</p>
+       <label>⬆️ Contenu pour les level up<div class="g-imgrow"><textarea id="whBodyL" readonly rows="2" style="font:12px monospace;background:#111118;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px;width:100%"></textarea><button id="whBodyLCp" title="Copier">📋</button></div></label>
+       <p class="hint">Dans Star-Pro : déclencheur « Level up », réaction « Webhook », même URL, méthode <b>POST</b>.</p>
       </div>
      </div>
      <div id="abo" hidden style="border-top:1px dashed var(--line);margin:4px 0 10px;padding-top:10px">
@@ -1424,12 +1428,16 @@ $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''}
  const WH_BODY='{"fields":{"cadeau":{"stringValue":"{cadeau}"},"pseudo":{"stringValue":"{pseudo}"},"nombre":{"stringValue":"{nombre}"},"pieces":{"stringValue":"{pieces}"}}}';
  function whUi(){
   $('whCreate').hidden=!!whKey;$('whInfo').hidden=!whKey;
-  if(whKey){$('whUrl').value=whUrl(whKey);$('whBody').value=WH_BODY}
+  if(whKey){$('whUrl').value=whUrl(whKey);$('whBody').value=WH_BODY;
+   $('whBodyF').value='{"fields":{"cadeau":{"stringValue":"Follow"},"pseudo":{"stringValue":"{pseudo}"}}}';
+   $('whBodyL').value='{"fields":{"cadeau":{"stringValue":"LevelUp"},"pseudo":{"stringValue":"{pseudo}"}}}'}
   $('iWebhook').checked=!!cur.webhook;
  }
  const cp=async(id,msg)=>{try{await navigator.clipboard.writeText($(id).value);toast(msg)}catch(e){$(id).select();toast('Copie le texte sélectionné')}};
  $('whUrlCp').onclick=()=>cp('whUrl','URL copiée ✔');
  $('whBodyCp').onclick=()=>cp('whBody','Contenu copié ✔');
+ $('whBodyFCp').onclick=()=>cp('whBodyF','Contenu des follows copié ✔');
+ $('whBodyLCp').onclick=()=>cp('whBodyL','Contenu des level up copié ✔');
  async function ensureKey(){
   if(whKey)return whKey;
   const {F,db}=fb, ref=F.doc(F.collection(db,'webhook'));
