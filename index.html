@@ -825,7 +825,7 @@ const FOLLOW_KEY=giftKey('Follow'), LEVEL_KEYS=new Set(['LevelUp','Level up','Le
 const alertQ=[];let alertBusy=false;
 function showAlert(type,pseudo,niveau,cfg){
  cfg=cfg||{};
- const lv=type==='level'&&/^\d+$/.test(String(niveau||'').trim())?String(niveau).trim():'';
+ const lv=type==='level'?((String(niveau||'').match(/\d+/)||[''])[0]):''; // prend le nombre même dans une phrase (« niveau 25 »)
  alertQ.push({type,pseudo:String(pseudo||'').replace(/^\{.*\}$/,''),lv,cfg});
  if(alertQ.length>6)alertQ.splice(1,alertQ.length-6); // pas de file interminable
  if(!alertBusy)nextAlert();
