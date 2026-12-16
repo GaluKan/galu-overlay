@@ -952,6 +952,7 @@ function render(stage,cfg,animate){
    };
    fitLabs();
    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(wrap.isConnected)fitLabs()});
+   addRefit(wrap,fitLabs);
   }
  }else{
  // Taille de texte (estimée) qui tient dans une zone tw x th
@@ -1012,6 +1013,7 @@ function render(stage,cfg,animate){
   };
   fitAll();
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(wrap.isConnected)fitAll()});
+  addRefit(wrap,fitAll);
  }
  }
  if(cfg.miseEnAvant&&n>1){
@@ -1024,10 +1026,36 @@ const SKEYS={bord2:'bord2',fx:'effet',vfx:'vitesseEffet',font:'police',fsz:'tail
 const SDEF={bord2:'#ffd84d',fx:'aucun',vfx:1,font:'Lilita One',fsz:1,upper:true,ital:false,sk:1,skc:'#141414',tuile:'#19b3ad',tuile2:'',c1:'#ffffff',c2:'#ffd84d',op:1,bord:'#ff2d55',cstyle:'plein',ep:.035,rad:.13,glow:1,evb:'#000000',evbc:'#f5c542',evbop:.7};
 const sv=(g,cfg,k)=>g&&g[k]!==undefined&&g[k]!==null?g[k]:(cfg[SKEYS[k]]??SDEF[k]);
 const noFrame=(g,cfg)=>g&&g.cadreOff!==undefined&&g.cadreOff!==null?!!g.cadreOff:!!cfg.sansCadre;
-const FONTS=[["Lilita One", "Lilita One"], ["Luckiest Guy", "Luckiest Guy"], ["Titan One", "Titan One"], ["Bangers", "Bangers (BD)"], ["Bungee", "Bungee"], ["Anton", "Anton (étroite)"], ["Bebas Neue", "Bebas Neue"], ["Russo One", "Russo One"], ["Black Ops One", "Black Ops One (militaire)"], ["Righteous", "Righteous (néon)"], ["Poppins", "Poppins (moderne)"], ["Fredoka", "Fredoka (arrondie)"], ["Baloo 2", "Baloo 2"], ["Permanent Marker", "Marqueur"], ["Pacifico", "Pacifico (manuscrite)"], ["Press Start 2P", "Pixel rétro"], ["Rye", "Rye (western)"], ["Creepster", "Creepster (horreur)"], ["Cinzel", "Cinzel (fantasy)"], ["Teko", "Teko"], ["Mountains of Christmas", "Noël"]];
+// Polices : [nom Google Fonts, nom affiché, graisses à charger (facultatif)]. Les « de base » sont déjà dans le <link> en haut.
+const FONT_GROUPS=[
+ ['Grosses et percutantes',[["Lilita One","Lilita One"],["Luckiest Guy","Luckiest Guy"],["Titan One","Titan One"],["Bungee","Bungee"],["Archivo Black","Archivo Black"],["Passion One","Passion One"],["Bowlby One SC","Bowlby One"],["Changa One","Changa One"],["Sigmar One","Sigmar One"],["Carter One","Carter One"],["Dela Gothic One","Dela Gothic One"],["Rubik Mono One","Rubik Mono One"]]],
+ ['Étroites',[["Anton","Anton"],["Bebas Neue","Bebas Neue"],["Teko","Teko"],["Oswald","Oswald","700"],["Barlow Condensed","Barlow Condensed","800"],["Rajdhani","Rajdhani","700"],["Kanit","Kanit"]]],
+ ['Gaming et futuristes',[["Russo One","Russo One"],["Orbitron","Orbitron"],["Audiowide","Audiowide"],["Exo 2","Exo 2","800"],["Oxanium","Oxanium","800"],["Chakra Petch","Chakra Petch","700"],["Righteous","Righteous (néon)"],["Monoton","Monoton (néon rayé)"],["Racing Sans One","Racing Sans One (course)"],["Faster One","Faster One (vitesse)"],["Bungee Inline","Bungee Inline"],["Bungee Shade","Bungee Shade (3D)"],["Rubik Glitch","Rubik Glitch"]]],
+ ['Pixel et rétro',[["Press Start 2P","Pixel rétro"],["Silkscreen","Silkscreen (pixel)"],["VT323","VT323 (terminal)"],["Major Mono Display","Major Mono"]]],
+ ['Militaire et pochoir',[["Black Ops One","Black Ops One"],["Stardos Stencil","Stardos Stencil"],["Saira Stencil One","Saira Stencil"],["Allerta Stencil","Allerta Stencil"],["Wallpoet","Wallpoet"]]],
+ ['Rondes et fun',[["Fredoka","Fredoka"],["Baloo 2","Baloo 2"],["Poppins","Poppins (moderne)"],["Nunito","Nunito","900"],["Rubik","Rubik","800"],["Chewy","Chewy"],["Bubblegum Sans","Bubblegum Sans"],["Sniglet","Sniglet","800"],["Boogaloo","Boogaloo"],["Knewave","Knewave"],["Shrikhand","Shrikhand"],["Potta One","Potta One"],["Reggae One","Reggae One"]]],
+ ['BD et manuscrites',[["Bangers","Bangers (BD)"],["Permanent Marker","Marqueur"],["Rubik Wet Paint","Peinture qui coule"],["Caveat Brush","Caveat Brush (pinceau)"],["Gloria Hallelujah","Gloria Hallelujah"],["Kalam","Kalam","700"],["Pacifico","Pacifico"],["Lobster","Lobster"],["Satisfy","Satisfy"],["Dancing Script","Dancing Script","700"],["Great Vibes","Great Vibes (élégante)"]]],
+ ['Horreur',[["Creepster","Creepster"],["Nosifer","Nosifer (sang)"],["Butcherman","Butcherman"],["Metal Mania","Metal Mania"],["New Rocker","New Rocker"]]],
+ ['Western, pirate et médiéval',[["Rye","Rye (western)"],["Sancreek","Sancreek (western)"],["Smokum","Smokum (western)"],["Pirata One","Pirata One (pirate)"],["Cinzel","Cinzel (fantasy)"],["MedievalSharp","MedievalSharp"],["Almendra","Almendra","700"],["Uncial Antiqua","Uncial Antiqua"],["UnifrakturCook","Gothique","700"]]],
+ ['Élégantes',[["Playfair Display","Playfair Display","900"],["Abril Fatface","Abril Fatface"],["DM Serif Display","DM Serif Display"],["Mountains of Christmas","Noël"],["Special Elite","Machine à écrire"],["Courier Prime","Courier Prime"]]]];
+const FONTS=FONT_GROUPS.flatMap(g=>g[1]);
+// Chargement à la demande des polices qui ne sont pas dans le lien de base (un seul fichier par police, seulement si elle sert)
+const FONT_BASE=new Set(((document.querySelector('link[href*="fonts.googleapis.com/css2"]')||{}).href||'').split(/[?&]family=/).slice(1).map(x=>decodeURIComponent(x.split(':')[0].split('&')[0]).replace(/\+/g,' ')));
+const fontLoaded=new Set(),REFITS=new Map();let fontRefit=null;
+// Après le chargement d'une police : on recale la taille des textes encore affichés, on oublie les anciens
+function addRefit(w,fn){if(REFITS.size>60)for(const k of [...REFITS.keys()])if(!k.isConnected)REFITS.delete(k);REFITS.set(w,fn)}
+const refitAll=()=>{for(const [w,fn] of [...REFITS]){if(!w.isConnected){REFITS.delete(w);continue}try{fn()}catch(e){}}dispatchEvent(new Event('resize'))};
+function chargePolice(f){
+ if(!f||FONT_BASE.has(f)||fontLoaded.has(f))return;fontLoaded.add(f);
+ const def=FONTS.find(x=>x[0]===f);if(!def)return;
+ const l=document.createElement('link');l.rel='stylesheet';l.dataset.galuFont=f;
+ l.href='https://fonts.googleapis.com/css2?family='+encodeURIComponent(f).replace(/%20/g,'+')+(def[2]?':wght@'+def[2]:'')+'&display=swap';
+ l.onload=()=>{try{document.fonts.load(`40px '${f}'`).then(()=>{clearTimeout(fontRefit);fontRefit=setTimeout(refitAll,80)})}catch(e){}};
+ document.head.appendChild(l);
+}
 function textStyle(el,g,cfg,force){
  const v=k=>sv(g,cfg,k), set=k=>force||(g&&g[k]!==undefined)||cfg[SKEYS[k]]!==undefined;
- if(set('font'))el.style.fontFamily=`'${v('font')}',Poppins,sans-serif`;
+ if(set('font')){chargePolice(v('font'));el.style.fontFamily=`'${v('font')}',Poppins,sans-serif`}
  if(set('upper'))el.style.textTransform=v('upper')?'uppercase':'none';
  if(set('ital'))el.style.fontStyle=v('ital')?'italic':'normal';
  if(set('c1'))el.style.color=v('c1');
@@ -1595,7 +1623,8 @@ function initEditor(){
    let inp;
    if(type==='font'){
     inp=document.createElement('select');lab.className='full';
-    FONTS.forEach(([f,n])=>{const o=document.createElement('option');o.value=f;o.textContent=n;o.style.fontFamily=`'${f}'`;inp.appendChild(o)});
+    FONTS.forEach(([f])=>chargePolice(f)); // pour l'aperçu des noms dans la liste
+    FONT_GROUPS.forEach(([gn,l])=>{const og=document.createElement('optgroup');og.label=gn;l.forEach(([f,n])=>{const o=document.createElement('option');o.value=f;o.textContent=n;o.style.fontFamily=`'${f}'`;og.appendChild(o)});inp.appendChild(og)});
     inp.value=get(k);inp.style.fontFamily=`'${get(k)}'`;inp.addEventListener('change',()=>inp.style.fontFamily=`'${inp.value}'`);
    }else if(type==='select'){
     inp=document.createElement('select');
@@ -1983,8 +2012,8 @@ $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''}
  async function fontCSS(root){
   const used=new Set();
   [root,...root.querySelectorAll('*')].forEach(el=>{getComputedStyle(el).fontFamily.split(',').forEach(f=>used.add(f.replace(/["']/g,'').trim().toLowerCase()))});
-  const link=document.querySelector('link[href*="fonts.googleapis.com/css2"]');if(!link)return '';
-  const css=await (await fetch(link.href)).text();
+  const links=[...document.querySelectorAll('link[href*="fonts.googleapis.com/css2"]')];if(!links.length)return '';
+  const css=(await Promise.all(links.map(l=>fetch(l.href).then(r=>r.text()).catch(()=>'')))).join('\n');
   const out=[];const re=/\/\*\s*([\w-]+)\s*\*\/\s*@font-face\s*\{([^}]*)\}/g;let m;
   const jobs=[];
   while((m=re.exec(css))){
