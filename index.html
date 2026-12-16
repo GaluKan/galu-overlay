@@ -587,7 +587,7 @@ async function loadFB(withAuth){
  if(withAuth&&!FB.A){FB.A=await import(base+'firebase-auth.js');FB.auth=FB.A.getAuth(FB.app)}
  return FB;
 }
-const APP_VERSION='14 déc. v2';
+const APP_VERSION='16 déc. v3';
 const fv=v=>{if(!v)return null;if('stringValue'in v)return v.stringValue;if('integerValue'in v)return Number(v.integerValue);if('doubleValue'in v)return v.doubleValue;
  if('booleanValue'in v)return v.booleanValue;if('nullValue'in v)return null;if('arrayValue'in v)return (v.arrayValue.values||[]).map(fv);if('mapValue'in v)return fm(v.mapValue.fields);
  if('timestampValue'in v)return v.timestampValue;return null};
@@ -883,9 +883,9 @@ const TEST_KEY=giftKey('AlerteTest'),FOLLOW_KEY=giftKey('Follow'), LEVEL_KEYS=ne
 const alertQ=[];let alertBusy=false,alertCur=null;
 // Gros cadeau : valeur en pièces envoyée par Star-Pro ({pieces}), anti-doublon pendant un combo
 // Prix des cadeaux : celui envoyé par Star-Pro, sinon celui du catalogue (images/cadeaux.json) × le nombre
-const PRIX={},IMGCAT={};
+const PRIX={},IMGCAT={},NOMCAT={};
 Promise.all(['images/cadeaux.json','images/france.json'].map(u=>fetch(u).then(r=>r.ok?r.json():[]).catch(()=>[]))).then(ls=>ls.flat().forEach(x=>{
- if(!x||!(x.pieces>0))return;[x.nom,x.nomEn].forEach(n=>{if(n){const k=giftKey(n);if(!(k in PRIX))PRIX[k]=x.pieces;if(x.fichier&&!(k in IMGCAT))IMGCAT[k]='images/'+x.fichier}});
+ if(!x||!(x.pieces>0))return;[x.nom,x.nomEn].forEach(n=>{if(n){const k=giftKey(n);if(!(k in PRIX))PRIX[k]=x.pieces;if(x.fichier&&!(k in IMGCAT))IMGCAT[k]='images/'+x.fichier;if(!(k in NOMCAT))NOMCAT[k]=x.nom}});
 }));
 const piecesOf=d=>{
  const v=parseInt(String(d.pieces??'').replace(/[^\d]/g,''),10),sp=isNaN(v)?0:v;
@@ -997,26 +997,47 @@ if(mal){
   else restGet('overlays',id).then(prendCfg).catch(()=>{});
  };
  const vus=new Set(),t0=Date.now()-5000;let rtOk=false;
+ // Encart de diagnostic (&debug)
+ const dbgA=DEBUG?document.createElement('div'):null,inf={dernier:'-',decision:'-'};
+ if(dbgA){dbgA.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;background:rgba(0,0,0,.8);color:#7CFC00;font:16px monospace;padding:8px 12px;border-radius:8px;white-space:pre';document.body.appendChild(dbgA)}
+ const showA=()=>{if(dbgA)dbgA.textContent=`Alertes Galu Overlay ${APP_VERSION}\nSuit : ${dernierNom||'?'} · temps réel cadeaux ${rtOk?'✔':'✖'} · réglages ${rtCfg?'✔':'✖'}\nFollow ${cfg.alerteFollow?'✔':'✖'} · Level up ${cfg.alerteLevel?'✔':'✖'} · Gros cadeaux ${cfg.alerteGros?'✔ dès '+(cfg.seuilGros||1000)+' 🪙':'✖'}\nCatalogue des prix : ${Object.keys(PRIX).length} cadeaux\nDernier reçu : ${inf.dernier}\n→ ${inf.decision}`};
+ setInterval(showA,2000);
+ const recentDoc={}; // cadeaux vus par leur document (pour ne pas doubler avec le secours par les compteurs)
  const traite=docs=>docs.forEach(d=>{
   if(vus.has(d.id))return;vus.add(d.id);
   const t=d.t||Date.now();if(t<t0||Date.now()-t>60000)return; // pas les vieux
-  const gk=giftKey(d.cadeau);
+  const gk=giftKey(d.cadeau);recentDoc[gk]=Date.now();
+  inf.dernier=`${d.cadeau} ×${d.nombre||1} (${d.pseudo||'?'}) · ${piecesOf(d)} 🪙`;
+  inf.decision=gk===FOLLOW_KEY?(cfg.alerteFollow?'alerte follow':'follow ignoré (case non cochée)'):LEVEL_KEYS.has(gk)?(cfg.alerteLevel?'alerte level up':'level up ignoré'):gk===TEST_KEY?'test':(!cfg.alerteGros?'gros cadeaux désactivés':piecesOf(d)>=(Number(cfg.seuilGros)||1000)?'alerte gros cadeau':'trop petit pour une alerte');showA();
   if(gk===TEST_KEY){showAlert('follow',d.pseudo,0,cfg);showAlert('level',d.pseudo,0,cfg);if(cfg.alerteGros)showAlert('gros',d.pseudo,0,cfg,testGros(cfg))}
   else if(gk!==FOLLOW_KEY&&!LEVEL_KEYS.has(gk)&&estGros(d,cfg))showAlert('gros',d.pseudo,0,cfg,{nom:d.cadeau,nb:Math.max(1,parseInt(d.nombre,10)||1),pieces:piecesOf(d),img:imgDe(cfg,gk)});
   else if(gk===FOLLOW_KEY&&cfg.alerteFollow)showAlert('follow',d.pseudo,0,cfg);
   else if(LEVEL_KEYS.has(gk)&&cfg.alerteLevel)showAlert('level',d.pseudo,d.nombre,cfg);
  });
+ // Secours : si un cadeau a été compté par l'overlay des cadeaux sans qu'on ait vu son document, on se base sur les compteurs
+ let prevC=null;
+ function secoursComptes(c){
+  c=c||{};if(!prevC){prevC={...c};return}
+  for(const k in c){const dl=(c[k]||0)-(prevC[k]||0);
+   if(dl>0&&k!==FOLLOW_KEY&&!LEVEL_KEYS.has(k))setTimeout(()=>{
+    if(recentDoc[k]&&Date.now()-recentDoc[k]<6000)return;
+    const fake={cadeau:NOMCAT[k]||k.replace(/^g_/,'').replace(/_/g,' '),nombre:String(dl),pseudo:''};
+    inf.dernier=`${fake.cadeau} ×${dl} (via les compteurs) · ${piecesOf(fake)} 🪙`;inf.decision=cfg.alerteGros&&estGros(fake,cfg)?'alerte gros cadeau':'pas d\'alerte';showA();
+    if(inf.decision==='alerte gros cadeau')showAlert('gros','',0,cfg,{nom:fake.cadeau,nb:dl,pieces:piecesOf(fake),img:imgDe(cfg,k)});
+   },2500)}
+  prevC={...c};
+ }
  loadFB(false).then(fb=>{if(!fb)return;fbA=fb;const o=ovId;ovId=null;suivre(o);
-  fb.F.onSnapshot(fb.F.doc(fb.db,'webhook',key),sn=>{rtCfg=true;suivre((sn.data()||{}).enDirect)},()=>{});
+  fb.F.onSnapshot(fb.F.doc(fb.db,'webhook',key),sn=>{rtCfg=true;const e=sn.data()||{};suivre(e.enDirect);secoursComptes(e.comptes)},()=>{});
   fb.F.onSnapshot(fb.F.collection(fb.db,'webhook',key,'cadeaux'),snap=>{rtOk=true;
    traite(snap.docChanges().filter(c=>c.type==='added').map(c=>({id:c.doc.id,t:Date.now(),...c.doc.data()})));
   },()=>{rtOk=false});
  }).catch(()=>{});
- restGet('webhook',key).then(e=>suivre(e&&e.enDirect)).catch(()=>suivre(null));
- setInterval(()=>{if(rtCfg)return;restGet('webhook',key).then(e=>{const id=(e&&e.enDirect)||P.get('o');ovId=null;suivre(id)}).catch(()=>{})},15000);
+ restGet('webhook',key).then(e=>{suivre(e&&e.enDirect);secoursComptes(e&&e.comptes)}).catch(()=>suivre(null));
+ setInterval(()=>{if(rtCfg)return;restGet('webhook',key).then(e=>{const id=(e&&e.enDirect)||P.get('o');ovId=null;suivre(id);secoursComptes(e&&e.comptes)}).catch(()=>{})},15000);
  // secours si le temps réel ne marche pas (lent, pour ménager le quota)
  setInterval(()=>{if(rtOk)return;restList(`webhook/${key}/cadeaux`).then(l=>traite(l.map(d=>({id:d.name,t:d.createTime?Date.parse(d.createTime):Date.now(),...d})))).catch(()=>{})},10000);
- if(DEBUG)setTimeout(()=>showAlert('follow','Overlay d\'alertes prêt',0,cfg),800);
+ if(DEBUG)setTimeout(()=>{showAlert('follow','Overlay d\'alertes prêt',0,cfg);showA()},800);
  window._alCfg=()=>cfg; // diagnostic
 }else if(mf||me){
  const st=displayStage();
