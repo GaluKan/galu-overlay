@@ -1796,7 +1796,10 @@ $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''}
   if(!cloud()||!$('iAuto').checked)return;
   if(syncBase!==null&&norm(cur)===syncBase)return; // aucune modification de ma part : on n'écrase rien
   const sv=saved.find(o=>o.id===cur.id);if(!sv||norm(sv)===norm(cur))return;
-  clearTimeout(autoT);autoT=setTimeout(()=>saveCloud(true).catch(()=>{}),1200);
+  clearTimeout(autoT);autoT=setTimeout(()=>saveCloud(true).catch(e=>{
+   if(e.message==='acces'){bloque();return}
+   toast('⚠️ Le live n\'a pas été mis à jour : enregistrement impossible ('+(e.code||e.message)+')',6000);
+  }),1200);
  }
  try{$('iAuto').checked=localStorage.getItem('galu-auto')==='1'}catch(e){}
  $('iAuto').onchange=e=>{try{localStorage.setItem('galu-auto',e.target.checked?'1':'0')}catch(err){};autoLive()};
