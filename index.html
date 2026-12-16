@@ -1050,9 +1050,10 @@ if(mal){
   },()=>{rtOk=false});
  }).catch(()=>{});
  restGet('webhook',key).then(e=>{suivre(e&&e.enDirect);secoursComptes(e&&e.comptes)}).catch(()=>suivre(null));
- setInterval(()=>{if(rtCfg)return;restGet('webhook',key).then(e=>{const id=(e&&e.enDirect)||P.get('o');ovId=null;suivre(id);secoursComptes(e&&e.comptes)}).catch(()=>{})},15000);
+ // Relecture régulière, même si le temps réel semble actif : dans Live Studio il se fige parfois sans prévenir
+ setInterval(()=>{restGet('webhook',key).then(e=>{verifRecharge(e);const id=(e&&e.enDirect)||P.get('o');if(id!==ovId)suivre(id);else if(id)restGet('overlays',id).then(prendCfg).catch(()=>{});secoursComptes(e&&e.comptes)}).catch(()=>{})},20000);
  // secours si le temps réel ne marche pas (lent, pour ménager le quota)
- setInterval(()=>{if(rtOk)return;restList(`webhook/${key}/cadeaux`).then(l=>traite(l.map(d=>({id:d.name,t:d.createTime?Date.parse(d.createTime):Date.now(),...d})))).catch(()=>{})},10000);
+ setInterval(()=>{restList(`webhook/${key}/cadeaux`).then(l=>traite(l.map(d=>({id:d.name,t:d.createTime?Date.parse(d.createTime):Date.now(),...d})))).catch(()=>{})},6000);
  if(DEBUG)setTimeout(()=>{showAlert('follow','Overlay d\'alertes prêt',0,cfg);showA()},800);
  window._alCfg=()=>cfg; // diagnostic
 }else if(mf||me){
@@ -1210,13 +1211,14 @@ if(mal){
   },()=>{rt.gifts=false;rtTxt()});
  }
  // Relectures de secours (seulement si le temps réel ne marche pas)
- const poll=()=>{if(!id||rt.ov)return;restGet('overlays',id).then(d=>{info.lectures++;info.erreur='aucune';showDbg();return show(d,'lecture directe')}).catch(e=>{info.erreur=String(e.message||e);showDbg()})};
- const pollEtat=()=>{const k=me?me[1]:whKey;if(!k||rt.wh)return;restGet('webhook',k).then(e=>{info.lectures++;onEtat(e)}).catch(e=>{info.erreur='compteurs : '+(e.message||e);showDbg()})};
- const pollGifts=async()=>{if(!whKey||rt.gifts)return;try{info.lectures++;await processGifts(sortGifts(await restList(`webhook/${whKey}/cadeaux`)))}catch(e){info.erreur='cadeaux : '+(e.message||e);showDbg()}};
+ // Relectures régulières, même si le temps réel semble actif (dans Live Studio il se fige parfois sans prévenir)
+ const poll=()=>{if(!id)return;restGet('overlays',id).then(d=>{info.lectures++;info.erreur='aucune';showDbg();return show(d,'lecture directe')}).catch(e=>{info.erreur=String(e.message||e);showDbg()})};
+ const pollEtat=()=>{const k=me?me[1]:whKey;if(!k)return;restGet('webhook',k).then(e=>{info.lectures++;onEtat(e)}).catch(e=>{info.erreur='compteurs : '+(e.message||e);showDbg()})};
+ const pollGifts=async()=>{if(!whKey)return;try{info.lectures++;await processGifts(sortGifts(await restList(`webhook/${whKey}/cadeaux`)))}catch(e){info.erreur='cadeaux : '+(e.message||e);showDbg()}};
  let giftsOn=false;
  function startGifts(){if(giftsOn)return;giftsOn=true;if(!me)subWebhook(whKey);subGifts();rtTxt()}
  poll();pollEtat();
- setInterval(poll,20000);setInterval(pollEtat,30000);setInterval(pollGifts,8000);
+ setInterval(poll,15000);setInterval(pollEtat,15000);setInterval(pollGifts,5000);
  loadFB(false).then(f=>{if(!f)return;fb=f;if(me)subWebhook(me[1]);subOverlay();if(giftsOn){if(!me)subWebhook(whKey);subGifts()}rtTxt()})
   .catch(()=>{info.tempsReel='indisponible';showDbg()});
  showDbg();
