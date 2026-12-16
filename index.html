@@ -1029,7 +1029,9 @@ if(mal){
  }
  loadFB(false).then(fb=>{if(!fb)return;fbA=fb;const o=ovId;ovId=null;suivre(o);
   fb.F.onSnapshot(fb.F.doc(fb.db,'webhook',key),sn=>{rtCfg=true;const e=sn.data()||{};suivre(e.enDirect);secoursComptes(e.comptes)},()=>{});
+  let premierA=true;
   fb.F.onSnapshot(fb.F.collection(fb.db,'webhook',key,'cadeaux'),snap=>{rtOk=true;
+   if(premierA){premierA=false;snap.docs.forEach(x=>vus.add(x.id));return} // déjà là avant l'ouverture : on ignore
    traite(snap.docChanges().filter(c=>c.type==='added').map(c=>({id:c.doc.id,t:Date.now(),...c.doc.data()})));
   },()=>{rtOk=false});
  }).catch(()=>{});
@@ -1122,14 +1124,22 @@ if(mal){
  // ----- Cadeaux reçus (temps réel en priorité, relecture lente en secours) -----
  const processGifts=async docs=>{
   const inc={},fl=[];
+  // 1) Tri : on écarte les déjà vus et les vieux (plus de 2 min), puis on « réserve » tous les cadeaux en même temps (plus de file d'attente)
+  const lot=[];
   for(const d of docs){
    if(seen.has(d.name))continue;seen.add(d.name);
+   const t=d.createTime?Date.parse(d.createTime):Date.now();
+   if(Date.now()-t>2*60*1000){restDelete(d.name);continue} // vieux cadeau resté en attente : on le jette sans l'afficher
    const gk0=giftKey(d.cadeau);
    const gros=!LEVEL_KEYS.has(gk0)&&gk0!==TEST_KEY&&gk0!==FOLLOW_KEY&&estGros(d,lastCfg);
-   if(gk0===TEST_KEY||LEVEL_KEYS.has(gk0)||((gk0===FOLLOW_KEY||gros)&&lastCfg?.alertesSeparees))setTimeout(()=>restDelete(d.name),15000); // rien à compter : on laisse l'overlay d'alertes le voir
-   else if(!(await restDelete(d.name)))continue; // un autre affichage l'a déjà traité
-   const t=d.createTime?Date.parse(d.createTime):Date.now();
-   if(Date.now()-t>10*60*1000)continue;
+   const differe=gk0===TEST_KEY||LEVEL_KEYS.has(gk0)||((gk0===FOLLOW_KEY||gros)&&lastCfg?.alertesSeparees);
+   if(differe)setTimeout(()=>restDelete(d.name),15000); // rien à compter : on laisse l'overlay d'alertes le voir
+   lot.push({d,gros,t,claim:differe?true:restDelete(d.name)});
+  }
+  const ok=await Promise.all(lot.map(x=>x.claim));
+  for(let li=0;li<lot.length;li++){
+   if(!ok[li])continue; // un autre affichage l'a déjà traité
+   const {d,gros,t}=lot[li];
    const gk=giftKey(d.cadeau),nb=Math.max(1,parseInt(d.nombre,10)||1),sk=gk+'|'+(d.pseudo||'');
    if(gk===TEST_KEY){ // bouton « Tester » de l'éditeur : les deux alertes, sans rien compter
     if(!lastCfg?.alertesSeparees){showAlert('follow',d.pseudo,0,lastCfg);showAlert('level',d.pseudo,0,lastCfg);if(lastCfg?.alerteGros)showAlert('gros',d.pseudo,0,lastCfg,testGros(lastCfg))}
@@ -1174,8 +1184,13 @@ if(mal){
  }
  function subGifts(){
   if(!fb||!whKey||unsubGifts)return;
+  let premier=true;
   unsubGifts=fb.F.onSnapshot(fb.F.collection(fb.db,'webhook',whKey,'cadeaux'),snap=>{
    rt.gifts=true;rtTxt();
+   if(premier){premier=false; // ce qui était déjà là avant l'ouverture de l'overlay = vieux : on nettoie sans afficher
+    const vieux=snap.docs.map(x=>`projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/${x.ref.path}`);
+    vieux.forEach(n=>{seen.add(n);restDelete(n)});if(vieux.length){info.dernierCadeau=`${vieux.length} vieux cadeau(x) en attente supprimé(s)`;showDbg()}
+    return}
    const add=snap.docChanges().filter(c=>c.type==='added').map(c=>({name:`projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/${c.doc.ref.path}`,...c.doc.data()}));
    if(add.length)processGifts(sortGifts(add)).catch(e=>{info.erreur='cadeaux : '+(e.message||e);showDbg()});
   },()=>{rt.gifts=false;rtTxt()});
