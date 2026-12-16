@@ -6,7 +6,7 @@
 <title>Galu Overlay – Cadeaux</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;800&family=Inter:wght@600;800&family=Fredoka:wght@600;700&family=Baloo+2:wght@700;800&family=Mountains+of+Christmas:wght@700&family=Creepster&family=Cinzel:wght@700;900&family=Bebas+Neue&family=Courier+Prime:wght@700&family=Teko:wght@500;700&family=Rye&family=Stardos+Stencil:wght@700&family=Special+Elite&family=Press+Start+2P&family=Lilita+One&family=Luckiest+Guy&family=Titan+One&family=Bangers&family=Bungee&family=Anton&family=Russo+One&family=Black+Ops+One&family=Righteous&family=Permanent+Marker&family=Pacifico&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;800&family=Inter:wght@600;800&family=Fredoka:wght@600;700&family=Baloo+2:wght@700;800&family=Mountains+of+Christmas:wght@700&family=Creepster&family=Cinzel:wght@700;900&family=Bebas+Neue&family=Courier+Prime:wght@700&family=Teko:wght@500;700&family=Rye&family=Stardos+Stencil:wght@700&family=Special+Elite&family=Press+Start+2P&family=Lilita+One&family=Luckiest+Guy&family=Titan+One&family=Bangers&family=Bungee&family=Anton&family=Russo+One&family=Black+Ops+One&family=Righteous&family=Permanent+Marker&family=Orbitron:wght@700;900&family=Kanit:wght@700;800&family=Pacifico&display=swap" rel="stylesheet">
 <style>
 :root{--accent:#ff2d55;--bg:#0f0f14;--panel:#191922;--line:#2c2c3a;--txt:#ececf3;--mut:#9a9ab0}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -375,6 +375,206 @@ button.wide{width:100%}
 .th-arcade .card.focus{transform:none;animation:blink .5s steps(1) infinite}
 .th-arcade.anim .card,.th-arcade .anim .card{animation:pixelIn .6s steps(6) backwards}
 
+
+/* ===================== NOUVEAUX THÈMES ===================== */
+/* --- Police / RP --- */
+.th-police .panel{background:linear-gradient(180deg,rgba(10,22,60,calc(.55 + var(--pa)*.45)),rgba(4,8,24,calc(.6 + var(--pa)*.4)));border-radius:8px}
+.th-police .panel>.deco{background:linear-gradient(90deg,#ff1e3c 0 50%,#1e6bff 50%) top/100% 10px no-repeat;animation:siren 1s steps(1) infinite}
+.th-police .panel h1{font-family:'Russo One',sans-serif;color:#fff;letter-spacing:3px;text-shadow:-4px 0 12px #ff1e3c,4px 0 12px #1e6bff}
+.th-police .card{background:linear-gradient(160deg,#0f1d44,#070d22);border:3px solid #dfe6ff;border-radius:8px;box-shadow:inset 0 6px 0 #1e6bff}
+.th-police .card::before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#ff1e3c 0 50%,#1e6bff 50%);animation:siren 1s steps(1) infinite;z-index:3}
+.th-police .act,.th-police .nom{font-family:'Russo One',sans-serif;letter-spacing:1px}
+.th-police .card.focus{transform:scale(1.07);animation:sirenGlow 1s steps(1) infinite}
+@keyframes siren{50%{filter:hue-rotate(180deg) brightness(1.3)}}
+@keyframes sirenGlow{0%{box-shadow:0 0 34px #ff1e3c}50%{box-shadow:0 0 34px #1e6bff}}
+
+/* --- Course / Racing --- */
+.th-course .panel{background:linear-gradient(180deg,rgba(20,20,24,calc(.55 + var(--pa)*.45)),rgba(8,8,10,calc(.6 + var(--pa)*.4)));border-radius:6px;padding-top:38px}
+.th-course .panel>.deco{background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) top/28px 28px;height:28px;bottom:auto;border-radius:6px 6px 0 0;opacity:.9}
+.th-course .panel h1{font-family:'Russo One',sans-serif;font-style:italic;color:#fff;text-shadow:4px 4px 0 #e10600;letter-spacing:2px}
+.th-course .card{background:linear-gradient(135deg,#1c1c22,#0c0c10);border:none;border-left:8px solid #e10600;border-radius:4px;transform:skewX(-8deg);box-shadow:6px 6px 0 rgba(225,6,0,.55)}
+.th-course .card>*{transform:skewX(8deg)}
+.th-course .act,.th-course .nom{font-family:'Russo One',sans-serif;font-style:italic;letter-spacing:1px}
+.th-course .card.focus{transform:skewX(-8deg) scale(1.07);box-shadow:8px 8px 0 #e10600,0 0 28px rgba(225,6,0,.6)}
+
+/* --- Militaire --- */
+.th-militaire .panel{background:radial-gradient(circle at 20% 30%,rgba(86,98,56,.6) 0 18%,transparent 19%),radial-gradient(circle at 70% 60%,rgba(54,62,36,.6) 0 22%,transparent 23%),rgba(40,46,28,calc(.55 + var(--pa)*.45));border-radius:4px}
+.th-militaire .panel h1{font-family:'Black Ops One',sans-serif;color:#e8e2c0;text-shadow:3px 3px 0 #000;letter-spacing:4px}
+.th-militaire .card{background:radial-gradient(circle at 25% 30%,#5c6a3a 0 20%,transparent 21%),radial-gradient(circle at 75% 70%,#3a4426 0 24%,transparent 25%),radial-gradient(circle at 60% 20%,#6f6a45 0 14%,transparent 15%),#4a5432;border:3px solid #1d2114;border-radius:3px;box-shadow:inset 0 0 0 3px rgba(232,226,192,.25)}
+.th-militaire .act,.th-militaire .nom{font-family:'Black Ops One',sans-serif;color:#f1ecd0;text-shadow:2px 2px 0 #000;letter-spacing:1px}
+.th-militaire .card.focus{transform:scale(1.06);box-shadow:0 0 0 3px #d9c36a,0 0 26px rgba(217,195,106,.6)}
+
+/* --- Espace --- */
+.th-espace .panel{background:radial-gradient(ellipse at 30% 20%,rgba(90,40,160,.45),transparent 60%),rgba(3,4,20,calc(.6 + var(--pa)*.4))}
+.th-espace .panel>.deco{background-image:radial-gradient(#fff 1.2px,transparent 1.6px),radial-gradient(rgba(180,200,255,.8) 1px,transparent 1.4px);background-size:90px 90px,37px 37px;background-position:0 0,15px 20px;animation:stars 40s linear infinite;opacity:.8}
+.th-espace .panel h1{font-family:Orbitron,'Russo One',sans-serif;font-weight:900;color:#e6f0ff;letter-spacing:6px;text-shadow:0 0 18px #6aa8ff}
+.th-espace .card{background:radial-gradient(circle at 50% 0,rgba(106,168,255,.25),transparent 60%),linear-gradient(160deg,#0d1336,#05071a);border:2px solid #6aa8ff;border-radius:14px;box-shadow:0 0 22px rgba(106,168,255,.35),inset 0 0 18px rgba(106,168,255,.2)}
+.th-espace .act,.th-espace .nom{font-family:Orbitron,'Russo One',sans-serif;font-weight:700;letter-spacing:1px}
+.th-espace .card.focus{transform:scale(1.07);box-shadow:0 0 40px #6aa8ff}
+@keyframes stars{to{background-position:-900px 0,-370px 20px}}
+
+/* --- Cyberpunk --- */
+.th-cyber .panel{background:linear-gradient(135deg,rgba(10,10,14,calc(.6 + var(--pa)*.4)),rgba(30,8,40,calc(.6 + var(--pa)*.4)));border-radius:0;clip-path:polygon(0 0,calc(100% - 30px) 0,100% 30px,100% 100%,30px 100%,0 calc(100% - 30px))}
+.th-cyber .panel h1{font-family:Orbitron,sans-serif;font-weight:900;color:#fcee0a;letter-spacing:4px;text-shadow:3px 0 #00f0ff,-3px 0 #ff003c;animation:glitch 3s infinite}
+.th-cyber .card{background:#0b0b12;border:2px solid #fcee0a;border-radius:0;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));box-shadow:inset 0 0 20px rgba(0,240,255,.2)}
+.th-cyber .card::after{content:'';position:absolute;right:0;top:0;width:18px;height:18px;background:#fcee0a;clip-path:polygon(0 0,100% 100%,100% 0);z-index:3}
+.th-cyber .act,.th-cyber .nom{font-family:Orbitron,sans-serif;font-weight:700;color:#fcee0a;text-shadow:2px 0 #ff003c,-2px 0 #00f0ff}
+.th-cyber .card.focus{transform:scale(1.07);animation:glitch .8s infinite}
+@keyframes glitch{0%,90%,100%{transform:none}92%{transform:translate(-3px,1px)}94%{transform:translate(3px,-1px)}96%{transform:translate(-1px,2px)}}
+
+/* --- Pirate --- */
+.th-pirate .panel{background:radial-gradient(ellipse at center,rgba(222,192,140,calc(.55 + var(--pa)*.45)),rgba(150,110,60,calc(.6 + var(--pa)*.4)));border:6px solid #5a3a1a;border-radius:12px}
+.th-pirate .panel h1{font-family:Rye,serif;color:#3a2008;text-shadow:1px 1px 0 #f4e2b8;letter-spacing:3px}
+.th-pirate .card{background:linear-gradient(160deg,#6b4423,#3f2610);border:4px solid #c9a24a;border-radius:10px;box-shadow:inset 0 0 0 3px #2a1806,0 6px 14px rgba(0,0,0,.4)}
+.th-pirate .card::before{content:'☠';position:absolute;top:4px;right:8px;font-size:22px;color:#f4e2b8;opacity:.75;z-index:3}
+.th-pirate .act,.th-pirate .nom{font-family:Rye,serif;color:#f4e2b8;text-shadow:2px 2px 0 #1a0e02}
+.th-pirate .card.focus{transform:scale(1.07) rotate(-1deg);box-shadow:0 0 30px #c9a24a}
+
+/* --- Médiéval / Fantasy --- */
+.th-medieval .panel{background:linear-gradient(rgba(70,66,62,calc(.6 + var(--pa)*.4)),rgba(40,36,34,calc(.6 + var(--pa)*.4)));border:6px solid #8d8478;border-radius:4px;box-shadow:inset 0 0 0 4px #2e2a26}
+.th-medieval .panel h1{font-family:Cinzel,serif;font-weight:900;color:#e9c46a;letter-spacing:5px;text-shadow:0 3px 0 #5a3d0a,0 0 18px rgba(233,196,106,.4)}
+.th-medieval .card{background:linear-gradient(160deg,#6d1f1f,#3b0d0d);border:4px solid #b9a37a;border-radius:6px 6px 40% 40%/6px 6px 18% 18%;box-shadow:inset 0 0 0 3px #3a2e1c,0 8px 18px rgba(0,0,0,.45)}
+.th-medieval .card:nth-child(even){background:linear-gradient(160deg,#1f3d6d,#0d1d3b)}
+.th-medieval .act,.th-medieval .nom{font-family:Cinzel,serif;font-weight:700;color:#f6e7c1}
+.th-medieval .card.focus{transform:scale(1.07);box-shadow:0 0 34px #e9c46a}
+
+/* --- Casino --- */
+.th-casino .panel{background:radial-gradient(ellipse at center,rgba(20,110,60,calc(.6 + var(--pa)*.4)),rgba(6,50,26,calc(.65 + var(--pa)*.35)));border:8px solid #6b3a12;border-radius:40px;box-shadow:inset 0 0 0 3px #d4af37}
+.th-casino .panel h1{font-family:Cinzel,serif;font-weight:900;color:#f5d36b;letter-spacing:4px;text-shadow:0 2px 0 #6b4a08}
+.th-casino .card{background:#fdfaf2;color:#141414;border:2px solid #d4af37;border-radius:10px;box-shadow:0 6px 14px rgba(0,0,0,.4)}
+.th-casino .card::before{content:'♠';position:absolute;top:4px;left:8px;font-size:20px;color:#141414;z-index:3}
+.th-casino .card::after{content:'♥';position:absolute;bottom:4px;right:8px;font-size:20px;color:#c8102e;transform:rotate(180deg);z-index:3}
+.th-casino .act,.th-casino .nom{font-family:Cinzel,serif;font-weight:900;color:#141414;text-shadow:none}
+.th-casino .card.focus{transform:scale(1.07) rotate(2deg);box-shadow:0 0 0 3px #f5d36b,0 0 30px #f5d36b}
+
+/* --- Foot / Stade --- */
+.th-foot .panel{background:repeating-linear-gradient(90deg,rgba(46,140,58,calc(.6 + var(--pa)*.4)) 0 60px,rgba(38,122,50,calc(.6 + var(--pa)*.4)) 60px 120px);border:4px solid #fff;border-radius:6px}
+.th-foot .panel h1{font-family:'Bebas Neue',sans-serif;color:#fff;letter-spacing:4px;text-shadow:3px 3px 0 #0b3d12}
+.th-foot .card{background:#fff;color:#111;border:none;border-radius:10px;box-shadow:0 6px 0 #0b3d12,0 10px 20px rgba(0,0,0,.25)}
+.th-foot .card::before{content:'';position:absolute;left:0;right:0;top:0;height:14%;background:linear-gradient(90deg,#1e3a8a 0 33%,#fff 33% 66%,#dc2626 66%);z-index:3}
+.th-foot .act,.th-foot .nom{font-family:'Bebas Neue',sans-serif;color:#111;letter-spacing:1px;text-shadow:none}
+.th-foot .card.focus{transform:scale(1.07);box-shadow:0 6px 0 #0b3d12,0 0 0 4px #ffd400}
+
+/* --- Ferme --- */
+.th-ferme .panel{background:linear-gradient(180deg,rgba(135,200,240,calc(.5 + var(--pa)*.5)) 0 40%,rgba(110,170,70,calc(.55 + var(--pa)*.45)) 40%);border-radius:14px}
+.th-ferme .panel h1{font-family:'Luckiest Guy',sans-serif;color:#fff;letter-spacing:2px;text-shadow:3px 3px 0 #8b4513}
+.th-ferme .card{background:repeating-linear-gradient(0deg,#b5723a 0 14px,#9c5f2e 14px 16px);border:4px solid #5c3415;border-radius:8px;box-shadow:0 6px 0 #3e220c}
+.th-ferme .act,.th-ferme .nom{font-family:'Luckiest Guy',sans-serif;color:#fff7df;text-shadow:2px 2px 0 #3e220c}
+.th-ferme .card.focus{transform:scale(1.07) rotate(-1deg);box-shadow:0 6px 0 #3e220c,0 0 0 4px #ffd84d}
+
+/* --- Garage / Mécano --- */
+.th-garage .panel{background:linear-gradient(135deg,rgba(80,84,90,calc(.6 + var(--pa)*.4)),rgba(40,42,46,calc(.6 + var(--pa)*.4)));border-radius:4px;padding-top:40px}
+.th-garage .panel>.deco{background:repeating-linear-gradient(-45deg,#ffcc00 0 20px,#151515 20px 40px) top/100% 14px no-repeat}
+.th-garage .panel h1{font-family:'Black Ops One',sans-serif;color:#ffcc00;letter-spacing:3px;text-shadow:3px 3px 0 #000}
+.th-garage .card{background:radial-gradient(circle,rgba(255,255,255,.12) 1px,transparent 1.5px) 0 0/8px 8px,linear-gradient(160deg,#6b7078,#3a3d42);border:3px solid #ffcc00;border-radius:6px;box-shadow:inset 0 2px 0 rgba(255,255,255,.25),0 6px 0 #1b1c1f}
+.th-garage .card::before,.th-garage .card::after{content:'';position:absolute;width:10px;height:10px;border-radius:50%;background:radial-gradient(#d0d3d8,#6b7078);box-shadow:inset 0 0 0 1px #333;top:6px;z-index:3}
+.th-garage .card::before{left:6px}.th-garage .card::after{right:6px}
+.th-garage .act,.th-garage .nom{font-family:'Black Ops One',sans-serif;color:#fff;text-shadow:2px 2px 0 #000}
+.th-garage .card.focus{transform:scale(1.06);box-shadow:0 0 0 3px #ffcc00,0 0 26px rgba(255,204,0,.6)}
+
+/* --- Zombie --- */
+.th-zombie .panel{background:radial-gradient(circle at 50% 110%,rgba(110,255,60,.3),transparent 60%),rgba(12,18,10,calc(.6 + var(--pa)*.4))}
+.th-zombie .panel h1{font-family:Creepster,cursive;color:#7dff3a;letter-spacing:4px;text-shadow:0 0 18px #4cff00,3px 3px 0 #000}
+.th-zombie .card{background:linear-gradient(160deg,#1e2a16,#0b1108);border:3px solid #6bd12f;border-radius:10px 4px 14px 6px;box-shadow:inset 0 0 26px rgba(107,209,47,.25)}
+.th-zombie .card::after{content:'';position:absolute;left:12%;top:0;width:10px;height:22%;background:linear-gradient(#6bd12f,transparent);border-radius:0 0 6px 6px;opacity:.8;z-index:3;box-shadow:40px 0 0 -2px #6bd12f}
+.th-zombie .act,.th-zombie .nom{font-family:Creepster,cursive;color:#c9ff9e;letter-spacing:2px}
+.th-zombie .card.focus{transform:scale(1.06);animation:flicker 1.4s infinite;box-shadow:0 0 34px #4cff00}
+
+/* --- Plage / Été --- */
+.th-plage .panel{background:linear-gradient(180deg,rgba(40,190,230,calc(.5 + var(--pa)*.5)) 0 55%,rgba(245,215,150,calc(.55 + var(--pa)*.45)) 55%);border-radius:20px}
+.th-plage .panel h1{font-family:Pacifico,cursive;font-weight:400;text-transform:none;color:#fff;text-shadow:3px 3px 0 #ff7a59}
+.th-plage .card{background:linear-gradient(160deg,#ffffff,#e9fbff);color:#0b4f6c;border:4px solid #19c1d6;border-radius:22px;box-shadow:0 8px 0 #ff9f68}
+.th-plage .act,.th-plage .nom{font-family:Fredoka,sans-serif;font-weight:700;color:#0b4f6c;text-shadow:none}
+.th-plage .card.focus{transform:scale(1.07) rotate(1deg);box-shadow:0 8px 0 #ff9f68,0 0 0 4px #ffd84d}
+
+/* --- BD / Comics --- */
+.th-comics .panel{background:radial-gradient(rgba(0,0,0,.18) 2px,transparent 2.5px) 0 0/14px 14px,rgba(255,226,0,calc(.6 + var(--pa)*.4));border:5px solid #111;border-radius:6px}
+.th-comics .panel h1{font-family:Bangers,cursive;color:#fff;letter-spacing:3px;-webkit-text-stroke:2px #111;text-shadow:5px 5px 0 #e3001b}
+.th-comics .card{background:radial-gradient(rgba(255,255,255,.25) 2px,transparent 2.5px) 0 0/12px 12px,#1e88ff;border:4px solid #111;border-radius:4px;box-shadow:6px 6px 0 #111}
+.th-comics .card:nth-child(3n+2){background-color:#e3001b}.th-comics .card:nth-child(3n){background-color:#12a150}
+.th-comics .act,.th-comics .nom{font-family:Bangers,cursive;color:#fff;letter-spacing:1px;-webkit-text-stroke:1px #111;text-shadow:3px 3px 0 #111}
+.th-comics .card.focus{transform:scale(1.08) rotate(-2deg);box-shadow:9px 9px 0 #111}
+
+/* --- Graffiti / Street --- */
+.th-street .panel{background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 2px,transparent 2px 40px),repeating-linear-gradient(90deg,rgba(0,0,0,.1) 0 2px,transparent 2px 80px),rgba(120,120,124,calc(.55 + var(--pa)*.45));border-radius:4px}
+.th-street .panel h1{font-family:'Permanent Marker',cursive;font-weight:400;text-transform:none;color:#ff3df0;text-shadow:3px 3px 0 #111,0 0 14px #00e5ff}
+.th-street .card{background:#151515;border:3px solid #fff;border-radius:6px;box-shadow:4px 4px 0 #ff3df0,-4px -4px 0 #00e5ff}
+.th-street .act,.th-street .nom{font-family:'Permanent Marker',cursive;font-weight:400;color:#fff;text-shadow:2px 2px 0 #ff3df0}
+.th-street .card.focus{transform:scale(1.07) rotate(-2deg);box-shadow:6px 6px 0 #ff3df0,-6px -6px 0 #00e5ff}
+
+/* --- Synthwave 80s --- */
+.th-synth .panel{background:linear-gradient(180deg,rgba(30,8,60,calc(.6 + var(--pa)*.4)) 0 55%,rgba(60,10,80,calc(.6 + var(--pa)*.4)));border-radius:6px}
+.th-synth .panel>.deco{background:linear-gradient(transparent 55%,rgba(255,60,200,.0) 55%),repeating-linear-gradient(90deg,rgba(255,60,200,.55) 0 2px,transparent 2px 60px) bottom/100% 45% no-repeat,repeating-linear-gradient(0deg,rgba(255,60,200,.55) 0 2px,transparent 2px 26px) bottom/100% 45% no-repeat;border-radius:inherit}
+.th-synth .panel h1{font-family:Righteous,sans-serif;color:#ffd1f7;letter-spacing:4px;text-shadow:0 0 12px #ff3cc8,0 0 28px #ff3cc8,3px 3px 0 #2b0b5a}
+.th-synth .card{background:linear-gradient(180deg,#2b0b5a,#120428);border:3px solid #ff3cc8;border-radius:10px;box-shadow:0 0 18px rgba(255,60,200,.55),inset 0 -20px 30px rgba(255,140,0,.2)}
+.th-synth .act,.th-synth .nom{font-family:Righteous,sans-serif;color:#fff;text-shadow:0 0 10px #ff3cc8}
+.th-synth .card.focus{transform:scale(1.07);box-shadow:0 0 40px #ff3cc8,0 0 70px #7a3cff}
+
+/* --- Glace / Hiver --- */
+.th-glace .panel{background:linear-gradient(160deg,rgba(200,235,255,calc(.45 + var(--pa)*.55)),rgba(120,180,230,calc(.5 + var(--pa)*.5)));border:3px solid rgba(255,255,255,.8);border-radius:18px;backdrop-filter:blur(4px)}
+.th-glace .panel h1{font-family:Fredoka,sans-serif;font-weight:700;color:#fff;text-shadow:0 2px 0 #4a90c8,0 0 18px #bfe6ff}
+.th-glace .card{background:linear-gradient(160deg,rgba(255,255,255,.85),rgba(190,228,255,.85));color:#0c3a63;border:3px solid #fff;border-radius:16px;box-shadow:0 0 0 2px #8fd0ff,0 8px 20px rgba(40,100,160,.3)}
+.th-glace .card::before{content:'❄';position:absolute;top:4px;right:8px;font-size:20px;color:#4a90c8;opacity:.7;z-index:3}
+.th-glace .act,.th-glace .nom{font-family:Fredoka,sans-serif;font-weight:700;color:#0c3a63;text-shadow:none}
+.th-glace .card.focus{transform:scale(1.07);box-shadow:0 0 0 3px #fff,0 0 30px #8fd0ff}
+
+/* --- Bonbons --- */
+.th-bonbon .panel{background:repeating-linear-gradient(45deg,rgba(255,180,220,calc(.55 + var(--pa)*.45)) 0 30px,rgba(255,240,248,calc(.55 + var(--pa)*.45)) 30px 60px);border-radius:28px}
+.th-bonbon .panel h1{font-family:Fredoka,sans-serif;font-weight:700;color:#fff;text-shadow:3px 3px 0 #ff4fa3,-2px -2px 0 #7fd8ff}
+.th-bonbon .card{background:linear-gradient(160deg,#ff8fc7,#ff5fa8);border:4px solid #fff;border-radius:26px;box-shadow:0 7px 0 #d43f86,0 10px 18px rgba(212,63,134,.35)}
+.th-bonbon .card:nth-child(3n+2){background:linear-gradient(160deg,#8fe3ff,#4fc3f7);box-shadow:0 7px 0 #2a8fc0}.th-bonbon .card:nth-child(3n){background:linear-gradient(160deg,#b8f58f,#7ed957);box-shadow:0 7px 0 #4ea52e}
+.th-bonbon .act,.th-bonbon .nom{font-family:Fredoka,sans-serif;font-weight:700;color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.25)}
+.th-bonbon .card.focus{transform:scale(1.08) rotate(-2deg)}
+
+/* --- Luxe noir et or --- */
+.th-luxe .panel{background:rgba(8,8,8,calc(.6 + var(--pa)*.4));border:2px solid #c9a227;border-radius:4px;box-shadow:inset 0 0 0 6px rgba(8,8,8,.9),inset 0 0 0 7px #c9a227}
+.th-luxe .panel h1{font-family:Cinzel,serif;font-weight:700;color:transparent;background:linear-gradient(90deg,#b8860b,#fff2a8,#c9a227,#fff2a8,#b8860b);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;letter-spacing:8px;animation:shine 5s linear infinite;text-shadow:none}
+.th-luxe .card{background:radial-gradient(circle at 50% 0,rgba(243,216,120,.18),transparent 60%),#0d0d0d;border:3px solid #c9a227;border-radius:6px;box-shadow:inset 0 0 0 3px #0d0d0d,inset 0 0 0 4px #fff2a8,0 10px 26px rgba(0,0,0,.6)}
+.th-luxe .act,.th-luxe .nom{font-family:Cinzel,serif;font-weight:700;color:#f3d878;letter-spacing:1px;text-shadow:0 2px 0 #000}
+.th-luxe .card.focus{transform:scale(1.06);box-shadow:0 0 34px rgba(243,216,120,.7)}
+
+/* --- Japon / Anime --- */
+.th-japon .panel{background:radial-gradient(circle at 85% 20%,rgba(230,30,40,.85) 0 70px,transparent 72px),rgba(250,244,234,calc(.6 + var(--pa)*.4));border-radius:6px}
+.th-japon .panel h1{font-family:Kanit,'Bebas Neue',sans-serif;font-weight:800;color:#141414;letter-spacing:4px;text-shadow:3px 3px 0 #e61e28}
+.th-japon .card{background:#fff;color:#141414;border:3px solid #141414;border-radius:4px;box-shadow:5px 5px 0 #e61e28}
+.th-japon .card::before{content:'';position:absolute;top:8px;right:8px;width:16px;height:16px;border-radius:50%;background:#e61e28;z-index:3}
+.th-japon .act,.th-japon .nom{font-family:Kanit,sans-serif;font-weight:800;color:#141414;text-shadow:none}
+.th-japon .card.focus{transform:scale(1.07);box-shadow:7px 7px 0 #e61e28,0 0 0 3px #141414}
+
+/* --- Volcan / Feu --- */
+.th-feu .panel{background:radial-gradient(ellipse at 50% 120%,rgba(255,110,0,.55),transparent 60%),rgba(24,6,4,calc(.6 + var(--pa)*.4))}
+.th-feu .panel h1{font-family:Bungee,sans-serif;color:#ffd23f;letter-spacing:3px;text-shadow:0 0 14px #ff6a00,0 0 30px #ff2a00,3px 3px 0 #4a0d00}
+.th-feu .card{background:linear-gradient(0deg,#ff5a00,#7a1600 55%,#260602);border:3px solid #ffb300;border-radius:12px;box-shadow:0 0 22px rgba(255,90,0,.6);animation:braise 2.2s ease-in-out infinite alternate}
+.th-feu .act,.th-feu .nom{font-family:Bungee,sans-serif;color:#fff3c4;text-shadow:0 0 8px #ff6a00,2px 2px 0 #3a0a00}
+.th-feu .card.focus{transform:scale(1.07);box-shadow:0 0 44px #ff6a00}
+@keyframes braise{to{box-shadow:0 0 34px rgba(255,170,0,.8)}}
+
+/* --- Océan --- */
+.th-ocean .panel{background:linear-gradient(180deg,rgba(0,120,190,calc(.5 + var(--pa)*.5)),rgba(0,30,80,calc(.6 + var(--pa)*.4)));border-radius:24px}
+.th-ocean .panel>.deco{background-image:radial-gradient(circle,rgba(255,255,255,.55) 2px,transparent 3px),radial-gradient(circle,rgba(255,255,255,.35) 4px,transparent 5px);background-size:60px 80px,110px 130px;animation:bulles 9s linear infinite;opacity:.7}
+.th-ocean .panel h1{font-family:'Baloo 2',sans-serif;font-weight:800;color:#e6fbff;text-shadow:0 3px 0 #004a7c,0 0 18px #4fd8ff}
+.th-ocean .card{background:linear-gradient(160deg,rgba(0,170,210,.9),rgba(0,70,130,.9));border:3px solid #9cecff;border-radius:22px;box-shadow:0 0 20px rgba(79,216,255,.4)}
+.th-ocean .act,.th-ocean .nom{font-family:'Baloo 2',sans-serif;font-weight:800;color:#fff}
+.th-ocean .card.focus{transform:scale(1.07);box-shadow:0 0 38px #4fd8ff}
+@keyframes bulles{to{background-position:0 -800px,40px -1300px}}
+
+/* --- Saint-Valentin --- */
+.th-amour .panel{background:radial-gradient(circle at 20% 20%,rgba(255,200,220,.5),transparent 50%),rgba(120,10,50,calc(.55 + var(--pa)*.45));border-radius:24px}
+.th-amour .panel h1{font-family:Pacifico,cursive;font-weight:400;text-transform:none;color:#fff;text-shadow:0 0 16px #ff4f8b,3px 3px 0 #7a0a35}
+.th-amour .card{background:linear-gradient(160deg,#ff6f9f,#d81b60);border:3px solid #ffd1e0;border-radius:24px;box-shadow:0 8px 20px rgba(216,27,96,.45)}
+.th-amour .card::before{content:'❤';position:absolute;top:2px;right:8px;font-size:22px;color:#fff;opacity:.85;z-index:3;animation:fxpulse 1.2s infinite}
+.th-amour .act,.th-amour .nom{font-family:Fredoka,sans-serif;font-weight:700;color:#fff;text-shadow:2px 2px 0 rgba(122,10,53,.6)}
+.th-amour .card.focus{transform:scale(1.08);box-shadow:0 0 36px #ff4f8b}
+
+/* --- Bloc pixel (jeux de construction) --- */
+.th-bloc .panel{background:linear-gradient(180deg,rgba(100,170,60,calc(.6 + var(--pa)*.4)) 0 26px,rgba(130,90,55,calc(.6 + var(--pa)*.4)) 26px);border-radius:0;box-shadow:0 0 0 6px #3b2a1a}
+.th-bloc .panel h1{font-family:'Press Start 2P',monospace;font-weight:400;color:#fff;text-shadow:3px 3px 0 #3f3f3f;letter-spacing:2px}
+.th-bloc .card{background:linear-gradient(90deg,rgba(0,0,0,.12) 50%,transparent 50%) 0 0/20px 20px,linear-gradient(rgba(0,0,0,.12) 50%,transparent 50%) 0 0/20px 20px,#8b8b8b;border:4px solid #373737;border-radius:0;box-shadow:inset 4px 4px 0 #c6c6c6,inset -4px -4px 0 #555}
+.th-bloc .card:nth-child(3n+2){background-color:#7a5232}.th-bloc .card:nth-child(3n){background-color:#4e8a2e}
+.th-bloc .act,.th-bloc .nom{font-family:'Press Start 2P',monospace;font-weight:400;line-height:1.5;color:#fff;text-shadow:2px 2px 0 #3f3f3f}
+.th-bloc .card.focus{transform:scale(1.06);box-shadow:inset 4px 4px 0 #c6c6c6,inset -4px -4px 0 #555,0 0 0 4px #fff}
+.th-bloc.anim .card,.th-bloc .anim .card{animation:pixelIn .6s steps(6) backwards}
+
 @keyframes bounceIn{0%{opacity:0;transform:scale(.3)}60%{opacity:1;transform:scale(1.08)}80%{transform:scale(.96)}}
 @keyframes flipIn{from{opacity:0;transform:perspective(800px) rotateY(-90deg)}}
 @keyframes swingIn{0%{opacity:0;transform:rotate(-12deg) translateY(-40px)}70%{opacity:1;transform:rotate(3deg)}}
@@ -550,9 +750,16 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
 const THEMES={
  neon:['Néon','#ff2d55'],verre:['Verre dépoli','#7c5cff'],sombre:['Minimal sombre','#00d1b2'],clair:['Minimal clair','#ff5a36'],
  pastel:['Pastel doux','#c48bff'],fete:['Fête','#ff2d95'],noel:['Noël','#d42a2a'],halloween:['Halloween','#ff8c1a'],
+ police:['Police / RP','#1e6bff'],course:['Course','#e10600'],militaire:['Militaire','#d9c36a'],espace:['Espace','#6aa8ff'],cyber:['Cyberpunk','#fcee0a'],
+ pirate:['Pirate','#c9a24a'],medieval:['Médiéval','#e9c46a'],casino:['Casino','#d4af37'],foot:['Foot / Stade','#ffd400'],ferme:['Ferme','#ffd84d'],
+ garage:['Garage','#ffcc00'],zombie:['Zombie','#6bd12f'],bloc:['Blocs pixel','#4e8a2e'],plage:['Plage / Été','#19c1d6'],comics:['BD / Comics','#e3001b'],
+ street:['Street / Graffiti','#ff3df0'],synth:['Années 80','#ff3cc8'],glace:['Glace','#8fd0ff'],bonbon:['Bonbons','#ff5fa8'],luxe:['Luxe noir et or','#c9a227'],
+ japon:['Japon','#e61e28'],feu:['Feu / Volcan','#ff6a00'],ocean:['Océan','#4fd8ff'],amour:['Saint-Valentin','#ff4f8b'],
  tcg:['Cartes à collectionner','#3fa9ff'],superette:['Supérette','#e5242a'],ville:['Ville la nuit','#ff2fa0'],farwest:['Far West','#b3261e'],
  survie:['Survie','#f2c100'],horreur:['Horreur','#8b0000'],arcade:['Arcade rétro','#00e5ff']};
-const THEME_GROUPS=[['Neutres',['neon','verre','sombre','clair','pastel','fete','noel','halloween']],['Ambiances de jeux',['tcg','superette','ville','farwest','survie','horreur','arcade']]];
+const THEME_GROUPS=[['Neutres',['neon','verre','sombre','clair','pastel','fete','noel','halloween']],['Ambiances de jeux',['tcg','superette','ville','farwest','survie','horreur','arcade']],
+ ['Jeux et RP',['police','course','militaire','garage','zombie','bloc','espace','cyber','pirate','medieval','casino','foot','ferme']],
+ ['Styles',['comics','street','synth','luxe','japon','feu','ocean','glace','plage','bonbon','amour']]];
 /* ===== Comptes (Firebase) : colle ici la configuration de ton projet ===== */
 const FIREBASE_CONFIG={
  apiKey:"AIzaSyAXzhcPpzq8WvrnPU5qN0jLI3qZeiwCCFE",
