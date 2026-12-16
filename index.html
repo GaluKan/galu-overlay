@@ -821,7 +821,7 @@ const giftKey=x=>'g_'+String(x||'').replace(/\.[a-z0-9]+$/i,'').replace(/\s*tikt
  .toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
 const EVTS={Follow:['👤','NOUVEAU | FOLLOW'],Partage:['🔁','MERCI | LE PARTAGE'],Like:['❤️','LIKE'],'Abonné':['⭐','NOUVEL | ABONNÉ']};
 // ----- Alertes au centre de l'écran -----
-const FOLLOW_KEY=giftKey('Follow'), LEVEL_KEYS=new Set(['LevelUp','Level up','Level','Niveau'].map(giftKey));
+const TEST_KEY=giftKey('AlerteTest'),FOLLOW_KEY=giftKey('Follow'), LEVEL_KEYS=new Set(['LevelUp','Level up','Level','Niveau'].map(giftKey));
 const alertQ=[];let alertBusy=false;
 function showAlert(type,pseudo,niveau,cfg){
  cfg=cfg||{};
@@ -968,6 +968,10 @@ if(mf||me){
    const t=d.createTime?Date.parse(d.createTime):Date.now();
    if(Date.now()-t>10*60*1000)continue;
    const gk=giftKey(d.cadeau),nb=Math.max(1,parseInt(d.nombre,10)||1),sk=gk+'|'+(d.pseudo||'');
+   if(gk===TEST_KEY){ // bouton « Tester » de l'éditeur : les deux alertes, sans rien compter
+    showAlert('follow',d.pseudo,0,{...lastCfg,alerteFollow:true});showAlert('level',d.pseudo,0,{...lastCfg,alerteLevel:true});
+    info.cadeaux++;info.dernierCadeau='test des alertes';showDbg();continue;
+   }
    if(LEVEL_KEYS.has(gk)){ // level up : seulement l'alerte (le nombre = le niveau, on ne le compte pas)
     if(lastCfg?.alerteLevel)showAlert('level',d.pseudo,d.nombre,lastCfg);
     info.cadeaux++;info.dernierCadeau=`Level up ${d.nombre||''} (${d.pseudo||'?'})`;continue;
@@ -1453,7 +1457,15 @@ $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''}
  $('iAlL').onchange=e=>{alSet('alerteLevel',e.target.checked);if(e.target.checked&&!cur.webhook)toast('Coche aussi « ⚡ Réagir aux cadeaux reçus »')};
  $('iAlFTxt').oninput=e=>alSet('txtFollow',e.target.value.trim());
  $('iAlLTxt').oninput=e=>alSet('txtLevel',e.target.value.trim());
- $('bAlTest').onclick=()=>{showAlert('follow','Pseudo_du_viewer',0,cur);showAlert('level','Pseudo_du_viewer',12,cur)};
+ $('bAlTest').onclick=async()=>{
+  showAlert('follow','Pseudo_du_viewer',0,cur);showAlert('level','Pseudo_du_viewer',0,cur);
+  if(!cur.webhook){toast('Test ici seulement : coche « ⚡ Réagir aux cadeaux reçus » pour l\'envoyer aussi dans Live Studio',4500);return}
+  try{
+   const r=await fetch(`${FS_BASE()}/webhook/${cur.webhook}/cadeaux?key=${FIREBASE_CONFIG.apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({fields:{cadeau:{stringValue:'AlerteTest'},pseudo:{stringValue:'Test'}}})});
+   toast(r.ok?'Test envoyé aussi dans Live Studio':(r.status===429?'Quota Firebase épuisé pour aujourd\'hui : réessaie après 9 h':'Envoi du test impossible ('+r.status+')'),4500);
+  }catch(e){toast('Envoi du test impossible')}
+ };
  async function zeroAuto(keys){
   keys=keys.filter(k=>edAuto[k]);if(!keys.length||!cur.webhook||!cloud())return;
   keys.forEach(k=>edAuto[k]=0);
