@@ -444,8 +444,8 @@ button.wide{width:100%}
     <div class="lbl">Alertes au centre de l'écran (Star-Pro)</div>
     <label class="chk"><input type="checkbox" id="iAlF"> 👤 Remercier chaque nouveau follow</label>
     <input id="iAlFTxt" placeholder="MERCI POUR LE FOLLOW" style="margin-bottom:6px">
-    <label class="chk"><input type="checkbox" id="iAlL"> ⬆️ Annoncer les level up (avec le niveau si Star-Pro le donne)</label>
-    <input id="iAlLTxt" placeholder="LEVEL UP !" style="margin-bottom:6px">
+    <label class="chk"><input type="checkbox" id="iAlL"> ⬆️ Annoncer les level up</label>
+    <input id="iAlLTxt" placeholder="LEVEL UP" style="margin-bottom:6px">
     <button id="bAlTest" class="wide">▶ Tester les alertes</button>
    </section>
 
@@ -836,7 +836,7 @@ function nextAlert(){
  const c=document.createElement('div');c.className='alertC';
  const add=(cls,t)=>{if(!t)return;const e=document.createElement('span');e.className=cls;e.textContent=t;c.appendChild(e)};
  if(a.type==='follow'){add('ai','👤');add('at',a.cfg.txtFollow||'MERCI POUR LE FOLLOW')}
- else{add('ai','⬆️');add('at',a.cfg.txtLevel||'LEVEL UP !');if(a.lv)add('al','NIVEAU '+a.lv)}
+ else{add('ai','⬆️');add('at',a.cfg.txtLevel||'LEVEL UP')}
  add('ap',a.pseudo);
  L.innerHTML='';L.appendChild(c);
  setTimeout(()=>{c.classList.add('out');setTimeout(()=>{c.remove();nextAlert()},450)},alertQ.length?2200:3800);
