@@ -1125,7 +1125,18 @@ const alertQ=[];let alertBusy=false,alertCur=null;
 // Gros cadeau : valeur en pièces envoyée par Star-Pro ({pieces}), anti-doublon pendant un combo
 // Prix des cadeaux : celui envoyé par Star-Pro, sinon celui du catalogue (images/cadeaux.json) × le nombre
 const PRIX={},IMGCAT={},NOMCAT={};
-Promise.all(['images/cadeaux.json','images/france.json'].map(u=>fetch(u).then(r=>r.ok?r.json():[]).catch(()=>[]))).then(ls=>ls.flat().forEach(x=>{
+// Noms équivalents (français / anglais) d'un même cadeau : une tuile « Couronne de Noël » réagit aussi à « Christmas Wreath »
+const ALIAS={};
+Promise.all(['images/cadeaux.json','images/france.json','images/ajouts.json'].map(u=>fetch(u).then(r=>r.ok?r.json():[]).catch(()=>[]))).then(js=>{
+ const parFichier={};
+ const note=(f,n)=>{if(f&&n)(parFichier[f]=parFichier[f]||new Set()).add(giftKey(n))};
+ // Seulement les équivalences vérifiées à la main (ajouts.json) : le catalogue automatique mélange parfois deux cadeaux
+ const aj=js[2]||{},cat=js[0]||[];
+ (aj.cadeaux||[]).forEach(x=>{note(x.fichier,x.nom);note(x.fichier,x.nomEn)});
+ for(const f in (aj.nomsFr||{})){note(f,aj.nomsFr[f]);const c=cat.find(x=>x.fichier===f);if(c)note(f,c.nom)}
+ Object.values(parFichier).forEach(set=>{if(set.size<2)return;const l=[...set];l.forEach(k=>{ALIAS[k]=[...new Set([...(ALIAS[k]||[]),...l])]})});
+ return js.map(j=>Array.isArray(j)?j:(j.cadeaux||[]));
+}).then(ls=>ls.flat().forEach(x=>{
  if(!x||!(x.pieces>0))return;[x.nom,x.nomEn].forEach(n=>{if(n){const k=giftKey(n);if(!(k in PRIX))PRIX[k]=x.pieces;if(x.fichier&&!(k in IMGCAT))IMGCAT[k]='images/'+x.fichier;if(!(k in NOMCAT))NOMCAT[k]=x.nom}});
 }));
 const piecesOf=d=>{
@@ -1185,7 +1196,7 @@ function nextAlert(){
 }
 const keyOfGift=g=>giftKey(g.nom||(g.image||'').split('/').pop());
 // Une tuile réagit à son cadeau + aux événements cochés (follow, partage…)
-const tileKeys=g=>[keyOfGift(g),...(Array.isArray(g.evts)?g.evts:[]).map(giftKey)];
+const tileKeys=g=>{const k=keyOfGift(g);return [...new Set([k,...(ALIAS[k]||[]),...(Array.isArray(g.evts)?g.evts:[]).map(giftKey)])]};
 const matchKey=(g,gk)=>tileKeys(g).includes(gk);
 const autoOf=(g,a)=>tileKeys(g).reduce((s,k)=>s+((a&&a[k])||0),0);
 const countOf=(g,cfg)=>Math.max(0,(Number(g.compte)||0)+autoOf(g,cfg&&cfg._auto));
@@ -2211,9 +2222,18 @@ $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''}
   return {owner:m[1],repo:(seg&&!seg.includes('.'))?seg:m[1]+'.github.io'};
  }
  const prettify=f=>f.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').replace(/^\w/,c=>c.toUpperCase());
- const mapJson=arr=>arr.map(x=>({nom:x.nom,pieces:x.pieces,groupe:x.groupe||'',alias:(x.nomEn||'').toLowerCase(),path:'images/'+x.fichier}));
+ let nomsFr={},ajouts=[],fusionFaite=false,fusionAjouts=()=>{};
+ const mapJson=arr=>arr.map(x=>nomsFr[x.fichier]?{nom:nomsFr[x.fichier],pieces:x.pieces,groupe:x.groupe||'',alias:(x.nom+' '+(x.nomEn||'')).toLowerCase(),path:'images/'+x.fichier}:({nom:x.nom,pieces:x.pieces,groupe:x.groupe||'',alias:(x.nomEn||'').toLowerCase(),path:'images/'+x.fichier}));
  async function loadGallery(force){
   if(galCache&&!force)return;
+  try{const r=await fetch('images/ajouts.json?t='+Date.now());const j=r.ok?await r.json():{};nomsFr=j.nomsFr||{};ajouts=j.cadeaux||[]}catch(e){nomsFr={};ajouts=[]}
+  const ajoute=(liste,filtre)=>{if(!liste)return liste;const vus=new Set(liste.map(x=>x.path));ajouts.filter(filtre).forEach(a=>{const m=mapJson([a])[0];m.alias=(a.nomEn||'').toLowerCase();if(!vus.has(m.path))liste.push(m);else{const i=liste.findIndex(x=>x.path===m.path);liste[i]={...liste[i],nom:a.nom,pieces:a.pieces??liste[i].pieces}}});return liste.sort((a,b)=>(a.pieces??1e9)-(b.pieces??1e9)||a.nom.localeCompare(b.nom,'fr'))};
+  fusionFaite=false;
+  fusionAjouts=()=>{if(fusionFaite||!galCache)return;fusionFaite=true;
+   ajoute(galFr,a=>(a.pays||[]).includes('FR'));ajoute(galCache,()=>true);
+   const lim=new Date(Date.now()-7*864e5).toISOString().slice(0,10);
+   ajouts.filter(a=>a.date&&a.date>=lim).forEach(a=>{const m=mapJson([a])[0];if(!galNew.some(x=>x.path===m.path))galNew.unshift({...m,alias:(a.nomEn||'').toLowerCase(),date:a.date,pays:a.pays||[]})});
+  };
   try{const r=await fetch('images/mes-cadeaux.json?t='+Date.now());galMine=r.ok?mapJson(await r.json()):[]}catch(e){galMine=[]}
   try{const r=await fetch('images/france.json?t='+Date.now());galFr=r.ok?mapJson(await r.json()):[]}catch(e){galFr=[]}
   try{const r=await fetch('images/nouveautes.json?t='+Date.now());
@@ -2265,7 +2285,7 @@ $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''}
   return d;
  }
  function drawGallery(keepPage){
-  if(!keepPage)galPage=1;
+  if(!keepPage)galPage=1;fusionAjouts();
   document.querySelectorAll('.galTab').forEach(t=>t.classList.toggle('on',t.dataset.t===galTab));
   $('tabMine').textContent='⭐ Sélection ('+(galMine||[]).length+')';
   $('tabFav').hidden=!cloud();$('tabFav').textContent='❤ Favoris ('+favs.size+')';

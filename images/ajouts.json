@@ -1,0 +1,47 @@
+{
+ "_info": "Cadeaux ajoutés à la main (absents de streamtoearn) et noms français vus dans TikTok. Ce fichier n'est jamais touché par la récupération automatique.",
+ "cadeaux": [
+  {
+   "nom": "Couronne de Noël",
+   "nomEn": "Christmas Wreath",
+   "pieces": 10,
+   "fichier": "couronne-de-noel.webp",
+   "pays": [
+    "FR"
+   ],
+   "date": "2026-12-17"
+  },
+  {
+   "nom": "Magie hivernale",
+   "nomEn": "Winter Magic",
+   "pieces": 19999,
+   "fichier": "winter-magic.webp",
+   "pays": [
+    "FR"
+   ],
+   "date": "2026-12-17"
+  }
+ ],
+ "nomsFr": {
+  "santa-s-elf.webp": "Lutin du père Noël",
+  "santa-s-mailbox.webp": "Boîte aux lettres du Père Noël",
+  "santa-s-house.webp": "Maison du Père Noël",
+  "santa-s-express.webp": "L'Express du Père Noël",
+  "santa-s-here.webp": "La ville du père Noël",
+  "santa-town.webp": "La ville du père Noël",
+  "smile-at-santa.webp": "Souris au Père Noël",
+  "say-hi-to-santa.webp": "Bonjour Père Noël",
+  "tom-christmas.webp": "Tom Noël",
+  "corgi-christmas.webp": "Corgi Noël",
+  "tater-christmas.webp": "Tater Noël",
+  "tiny-christmas.webp": "Tiny Noël",
+  "journey-pass.webp": "Pass aventure",
+  "i-like-what-i-see.webp": "J'aime ce que je vois",
+  "i-love-you.webp": "Je t'aime",
+  "golden-palm-tree.webp": "Palmier doré",
+  "cherry-blossom-bunny.webp": "Lapin à fleur de cerisier",
+  "hand-heart.webp": "Cœur avec les mains",
+  "confetti.webp": "Confettis",
+  "game-controller.webp": "Manette de jeu"
+ }
+}
