@@ -166,9 +166,10 @@ button.wide{width:100%}
 .galPg button{min-width:36px;padding:6px 9px}
 .galPg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .galPg span{color:var(--mut);font-size:12px;padding:0 4px}
-#galGrid .gal.used{position:relative;opacity:.42;filter:grayscale(1)}
-#galGrid .gal.used:hover{opacity:.7}
-#galGrid .gal.used.ok{opacity:.8;filter:grayscale(.4)}
+#galGrid .gal.used{position:relative;color:rgba(255,255,255,.4)}
+#galGrid .gal.used>img{filter:grayscale(1);opacity:.4}
+#galGrid .gal.used>div{filter:grayscale(1);opacity:.5}
+#galGrid .gal.used:hover>img,#galGrid .gal.used.ok>img{opacity:.75}
 #galGrid .usedTag{position:absolute;top:6px;left:50%;transform:translateX(-50%);background:#e74c3c;color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;white-space:nowrap;z-index:2;filter:none}
 #galGrid{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .gal{background:#111118;border:1px solid var(--line);border-radius:10px;padding:8px;cursor:pointer;text-align:center;font-size:11px;color:var(--mut)}
