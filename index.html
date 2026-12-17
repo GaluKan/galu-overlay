@@ -725,7 +725,7 @@ button.wide{width:100%}
 <div id="modal" hidden>
  <div class="box">
   <div class="top"><b>🖼 Images des cadeaux</b><button id="galReload">↻</button><button id="galClose">✕</button></div>
-  <div class="row" id="galTabs" style="margin:0"><button class="galTab" data-t="fav" id="tabFav" hidden>❤ Favoris</button><button class="galTab on" data-t="mine" id="tabMine">⭐ Sélection</button><button class="galTab" data-t="fr" id="tabFr" hidden>🇫🇷 France</button><button class="galTab" data-t="all" id="tabAll">Tous</button></div>
+  <div class="row" id="galTabs" style="margin:0"><button class="galTab" data-t="fav" id="tabFav" hidden>❤ Favoris</button><button class="galTab on" data-t="mine" id="tabMine">⭐ Sélection</button><button class="galTab" data-t="fr" id="tabFr" hidden>🇫🇷 France</button><button class="galTab" data-t="pays" id="tabPays" hidden>🌍 Autres pays</button><select id="galPays" hidden style="width:auto;padding:5px 8px"></select><button class="galTab" data-t="all" id="tabAll">Tous les pays</button></div>
   <div class="row" id="galBar" style="margin:0;align-items:center">
    <input id="galSearch" placeholder="Rechercher (rose, lion…)" style="flex:3">
    <label style="flex:none;flex-direction:row;align-items:center;gap:6px;margin:0">Par page
@@ -2191,7 +2191,13 @@ $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''}
 
  /* Galerie : lit automatiquement le dossier images/ du dépôt GitHub */
  let galPage=1;
- let galCache=null, galMine=null, galFr=null, galTarget=null, galTab='mine';
+ let galCache=null, galMine=null, galFr=null, galTarget=null, galTab='mine', galPaysIdx=[], galPaysData={}, galPaysCode='';
+ const drapeau=c=>String(c||'').toUpperCase().replace(/./g,ch=>String.fromCodePoint(127397+ch.charCodeAt(0)));
+ try{galPaysCode=localStorage.getItem('galu-pays')||''}catch(e){}
+ async function chargePays(code){
+  if(!code||galPaysData[code])return;
+  try{const r=await fetch(`images/regions/${code}.json?t=`+Date.now());galPaysData[code]=r.ok?mapJson(await r.json()):[]}catch(e){galPaysData[code]=[]}
+ }
  function repoInfo(){
   const m=location.hostname.match(/^([^.]+)\.github\.io$/i);if(!m)return null;
   const seg=location.pathname.split('/').filter(Boolean)[0];
@@ -2203,6 +2209,13 @@ $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''}
   if(galCache&&!force)return;
   try{const r=await fetch('images/mes-cadeaux.json?t='+Date.now());galMine=r.ok?mapJson(await r.json()):[]}catch(e){galMine=[]}
   try{const r=await fetch('images/france.json?t='+Date.now());galFr=r.ok?mapJson(await r.json()):[]}catch(e){galFr=[]}
+  try{const r=await fetch('images/regions/index.json?t='+Date.now());galPaysIdx=r.ok?(await r.json()).filter(x=>x.code!=='FR'):[]}catch(e){galPaysIdx=[]}
+  if(force)galPaysData={};
+  if(galPaysIdx.length){
+   if(!galPaysIdx.some(x=>x.code===galPaysCode))galPaysCode=galPaysIdx[0].code;
+   $('galPays').innerHTML=galPaysIdx.map(x=>`<option value="${x.code}">${drapeau(x.code)} ${x.nom} (${x.nb})</option>`).join('');
+   $('galPays').value=galPaysCode;await chargePays(galPaysCode);
+  }
   try{
    const res=await fetch('images/cadeaux.json?t='+Date.now());
    if(res.ok){galCache=mapJson(await res.json());return}
@@ -2241,12 +2254,13 @@ $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''}
   document.querySelectorAll('.galTab').forEach(t=>t.classList.toggle('on',t.dataset.t===galTab));
   $('tabMine').textContent='⭐ Sélection ('+(galMine||[]).length+')';
   $('tabFav').hidden=!cloud();$('tabFav').textContent='❤ Favoris ('+favs.size+')';
-  const byPath=new Map();[...(galCache||[]),...(galFr||[]),...(galMine||[])].forEach(x=>byPath.set(x.path,x));
+  const byPath=new Map();[...(galCache||[]),...Object.values(galPaysData).flat(),...(galFr||[]),...(galMine||[])].forEach(x=>byPath.set(x.path,x));
   const galFav=[...favs].map(pth=>byPath.get(pth)).filter(Boolean);
   $('tabAll').textContent='Tous ('+(galCache||[]).length+')';
   $('tabFr').textContent='🇫🇷 France ('+(galFr||[]).length+')';$('tabFr').hidden=!(galFr||[]).length;
+  $('tabPays').hidden=!galPaysIdx.length;$('galPays').hidden=galTab!=='pays'||!galPaysIdx.length;
   const q=$('galSearch').value.trim().toLowerCase(), G=$('galGrid');G.innerHTML='';
-  const src=galTab==='fav'?galFav:galTab==='mine'?(galMine||[]):galTab==='fr'?(galFr||[]):(galCache||[]);
+  const src=galTab==='fav'?galFav:galTab==='mine'?(galMine||[]):galTab==='fr'?(galFr||[]):galTab==='pays'?(galPaysData[galPaysCode]||[]):(galCache||[]);
   const found=src.filter(x=>!q||x.nom.toLowerCase().includes(q)||(x.alias&&x.alias.includes(q)));
   $('galMsg').textContent=!src.length?(galTab==='fav'?'Pas encore de favoris : touche ♡ sur un cadeau.':galTab==='mine'?'La sélection est vide.':'Aucun cadeau dans le catalogue pour l\'instant.')
    :q?found.length+' résultat'+(found.length>1?'s':''):'';
@@ -2295,6 +2309,7 @@ $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''}
  try{$('galPer').value=localStorage.getItem('galu-per')||'100'}catch(e){$('galPer').value='100'}
  $('galPer').onchange=e=>{try{localStorage.setItem('galu-per',e.target.value)}catch(err){};drawGallery()};
  document.querySelectorAll('.galTab').forEach(t=>t.onclick=()=>{galTab=t.dataset.t;drawGallery()});
+ $('galPays').onchange=async e=>{galPaysCode=e.target.value;try{localStorage.setItem('galu-pays',galPaysCode)}catch(x){};$('galMsg').textContent='Chargement…';await chargePays(galPaysCode);drawGallery()};
 
  refreshAll(true);
 }

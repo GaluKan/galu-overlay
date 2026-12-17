@@ -165,68 +165,90 @@ await Promise.all(Array.from({ length: 8 }, async () => { while (queue.length) a
 result.sort((a, b) => (a.pieces ?? 1e9) - (b.pieces ?? 1e9) || a.nom.localeCompare(b.nom, 'fr'));
 if (result.length) await fs.writeFile(`${OUT}/cadeaux.json`, JSON.stringify(result, null, 1));
 
-// ===== Cadeaux disponibles en France (noms en français) =====
-const keepFr = new Set();
-try {
-  const p2 = await ctx.newPage();
-  await p2.goto(SOURCE_FR, { waitUntil: 'networkidle', timeout: 90000 }).catch(e => debug.frGotoError = String(e));
-  let h0 = 0;
-  for (let i = 0; i < 120; i++) {
-    const h = await p2.evaluate(() => { window.scrollTo(0, document.body.scrollHeight); return document.body.scrollHeight; });
-    await p2.waitForTimeout(700);
-    if (h === h0 && i > 5) break;
-    h0 = h;
-  }
-  await p2.waitForTimeout(1500);
-  const frDom = await p2.evaluate(() => [...document.querySelectorAll('img')].map(img => {
-    const src = img.currentSrc || img.src || '';
-    let el = img, txt = '';
-    for (let i = 0; i < 5 && el.parentElement; i++) { el = el.parentElement; txt = (el.innerText || '').trim(); if (txt && txt.length < 140) break; }
-    return { src, alt: img.alt || '', text: txt };
-  }).filter(d => /tiktokcdn|byteimg|webcast/i.test(d.src)));
-  debug.frImages = frDom.length;
-  debug.frSample = frDom.slice(0, 8);
-  const byKey = new Map(result.map(r => [r.cle, r]));
-  const fr = [], seenFr = new Set();
-  for (const d of frDom) {
-    const lines = d.text.split('\n').map(l => l.trim()).filter(Boolean);
-    let nom = d.alt.replace(/\s*(cadeau\s+tiktok|tiktok\s+gift|cadeau|gift)\s*$/i, '').replace(/^(cadeau\s+tiktok)\s*/i, '').trim()
-      || lines.find(l => /[a-zà-ÿ]/i.test(l)) || '';
-    const nums = lines.map(l => l.replace(/[\s,. ]/g, '')).filter(l => /^\d+$/.test(l));
-    const k = keyOf(d.src);
-    if (!nom || seenFr.has(k)) continue;
-    seenFr.add(k);
-    const cat = byKey.get(k);
-    let fichier = cat?.fichier;
-    if (!fichier) {
-      try {
-        const r = await ctx.request.get(d.src, { headers: { Referer: 'https://streamtoearn.io/' }, timeout: 30000 });
-        if (!r.ok()) throw new Error('HTTP ' + r.status());
-        const ext = EXT[(r.headers()['content-type'] || '').split(';')[0]] || 'webp';
-        fichier = `fr-${slug(nom)}-${k.slice(0, 6)}.${ext}`;
-        await fs.writeFile(`${OUT}/${fichier}`, await r.body());
-      } catch (e) { debug.failed.push({ nom, url: d.src, err: String(e).slice(0, 120) }); continue; }
+// ===== Cadeaux disponibles par pays (noms en français) =====
+// France -> images/france.json (comme avant) ; chaque pays -> images/regions/XX.json ; liste -> images/regions/index.json
+const PAYS = {
+  FR: 'France', BE: 'Belgique', CH: 'Suisse', CA: 'Canada', LU: 'Luxembourg', MC: 'Monaco',
+  MA: 'Maroc', DZ: 'Algérie', TN: 'Tunisie', SN: 'Sénégal', CI: "Côte d'Ivoire", CM: 'Cameroun',
+  US: 'États-Unis', GB: 'Royaume-Uni', DE: 'Allemagne', ES: 'Espagne', IT: 'Italie', PT: 'Portugal',
+  NL: 'Pays-Bas', PL: 'Pologne', RO: 'Roumanie', TR: 'Turquie', BR: 'Brésil', MX: 'Mexique',
+  AR: 'Argentine', SA: 'Arabie saoudite', AE: 'Émirats arabes unis', EG: 'Égypte', JP: 'Japon', KR: 'Corée du Sud',
+  ID: 'Indonésie', TH: 'Thaïlande', VN: 'Viêt Nam', PH: 'Philippines', AU: 'Australie', RU: 'Russie', UA: 'Ukraine'
+};
+const keepRegions = new Set();
+const byKey = new Map(result.map(r => [r.cle, r]));
+async function scrapeRegion(code) {
+  const pg = await ctx.newPage();
+  try {
+    await pg.goto(`https://streamtoearn.io/fr/gifts?region=${code}`, { waitUntil: 'networkidle', timeout: 90000 }).catch(() => { });
+    let h0 = 0;
+    for (let i = 0; i < 120; i++) {
+      const h = await pg.evaluate(() => { window.scrollTo(0, document.body.scrollHeight); return document.body.scrollHeight; });
+      await pg.waitForTimeout(600);
+      if (h === h0 && i > 5) break;
+      h0 = h;
     }
-    keepFr.add(fichier);
-    fr.push({ nom, pieces: nums.length ? Number(nums[nums.length - 1]) : (cat?.pieces ?? null), fichier, nomEn: cat?.nom || null });
-  }
-  fr.sort((a, b) => (a.pieces ?? 1e9) - (b.pieces ?? 1e9) || a.nom.localeCompare(b.nom, 'fr'));
-  debug.france = fr.length;
-  if (fr.length) await fs.writeFile(`${OUT}/france.json`, JSON.stringify(fr, null, 1));
-} catch (e) { debug.frError = String(e).slice(0, 200); }
-
-// Nettoyage : ne touche jamais à mes-cadeaux.json, france.json ni au dossier perso/
-if (result.length) {
-  const keep = new Set(result.map(r => r.fichier).concat('cadeaux.json', 'mes-cadeaux.json', 'france.json', ...keepFr));
-  try { JSON.parse(await fs.readFile(`${OUT}/mes-cadeaux.json`, 'utf8')).forEach(m => keep.add(m.fichier)); } catch { }
-  try { JSON.parse(await fs.readFile(`${OUT}/france.json`, 'utf8')).forEach(m => keep.add(m.fichier)); } catch { }
-  for (const e of await fs.readdir(OUT, { withFileTypes: true })) {
-    if (!e.isFile() || keep.has(e.name)) continue;
-    await fs.unlink(`${OUT}/${e.name}`); debug.removed = (debug.removed || 0) + 1;
-  }
+    await pg.waitForTimeout(1200);
+    const dom = await pg.evaluate(() => [...document.querySelectorAll('img')].map(img => {
+      const src = img.currentSrc || img.src || '';
+      let el = img, txt = '';
+      for (let i = 0; i < 5 && el.parentElement; i++) { el = el.parentElement; txt = (el.innerText || '').trim(); if (txt && txt.length < 140) break; }
+      return { src, alt: img.alt || '', text: txt };
+    }).filter(d => /tiktokcdn|byteimg|webcast/i.test(d.src)));
+    const out = [], seenK = new Set();
+    for (const d of dom) {
+      const lines = d.text.split('\n').map(l => l.trim()).filter(Boolean);
+      const nom = d.alt.replace(/\s*(cadeau\s+tiktok|tiktok\s+gift|cadeau|gift)\s*$/i, '').replace(/^(cadeau\s+tiktok)\s*/i, '').trim()
+        || lines.find(l => /[a-zà-ÿ]/i.test(l)) || '';
+      const nums = lines.map(l => l.replace(/[\s,. ]/g, '')).filter(l => /^\d+$/.test(l));
+      const k = keyOf(d.src);
+      if (!nom || seenK.has(k)) continue;
+      seenK.add(k);
+      const cat = byKey.get(k);
+      let fichier = cat?.fichier;
+      if (!fichier) {
+        // Cadeau propre à ce pays : on garde son image (même nom de fichier d'un pays à l'autre)
+        const ext0 = 'webp', base = `fr-${slug(nom)}-${k.slice(0, 6)}`;
+        for (const e of ['webp', 'png', 'jpg', 'gif']) { try { await fs.access(`${OUT}/${base}.${e}`); fichier = `${base}.${e}`; break; } catch { } }
+        if (!fichier) {
+          try {
+            const r = await ctx.request.get(d.src, { headers: { Referer: 'https://streamtoearn.io/' }, timeout: 30000 });
+            if (!r.ok()) throw new Error('HTTP ' + r.status());
+            const ext = EXT[(r.headers()['content-type'] || '').split(';')[0]] || ext0;
+            fichier = `${base}.${ext}`;
+            await fs.writeFile(`${OUT}/${fichier}`, await r.body());
+            debug.downloaded++;
+          } catch (e) { debug.failed.push({ nom, url: d.src, err: String(e).slice(0, 120) }); continue; }
+        }
+        byKey.set(k, { fichier });
+      }
+      keepRegions.add(fichier);
+      out.push({ nom, pieces: nums.length ? Number(nums[nums.length - 1]) : (cat?.pieces ?? null), fichier, nomEn: cat?.nom || null });
+    }
+    out.sort((a, b) => (a.pieces ?? 1e9) - (b.pieces ?? 1e9) || a.nom.localeCompare(b.nom, 'fr'));
+    return out;
+  } finally { await pg.close().catch(() => { }); }
 }
+await fs.mkdir(`${OUT}/regions`, { recursive: true });
+const index = [];
+debug.regions = {};
+for (const [code, nomPays] of Object.entries(PAYS)) {
+  try {
+    const l = await scrapeRegion(code);
+    debug.regions[code] = l.length;
+    if (!l.length) continue;
+    await fs.writeFile(`${OUT}/regions/${code}.json`, JSON.stringify(l, null, 1));
+    if (code === 'FR') { await fs.writeFile(`${OUT}/france.json`, JSON.stringify(l, null, 1)); debug.france = l.length; }
+    index.push({ code, nom: nomPays, nb: l.length });
+  } catch (e) { debug.regions[code] = 'erreur : ' + String(e).slice(0, 80); }
+}
+// Si le site ignore le pays demandé, plusieurs pays auront exactement la même liste : on le note pour vérifier
+if (index.length) await fs.writeFile(`${OUT}/regions/index.json`, JSON.stringify(index, null, 1));
+
+// Plus aucune image n'est supprimée : un cadeau retiré du site peut encore servir dans un overlay déjà fait.
+
 debug.jsonUrls = debug.jsonUrls.slice(0, 60);
 debug.failed = debug.failed.slice(0, 30);
 await fs.writeFile('scraper/debug.json', JSON.stringify(debug, null, 2));
-console.log(`Source : ${debug.used} | trouvés : ${debug.total} | France : ${debug.france ?? 0} | téléchargés : ${debug.downloaded} | déjà là : ${debug.skipped} | échecs : ${debug.failed.length}`);
+console.log(`Source : ${debug.used} | trouvés : ${debug.total} | France : ${debug.france ?? 0} | pays : ${JSON.stringify(debug.regions)} | téléchargés : ${debug.downloaded} | déjà là : ${debug.skipped} | échecs : ${debug.failed.length}`);
 await browser.close();
