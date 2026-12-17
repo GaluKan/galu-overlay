@@ -8,7 +8,7 @@ on:
         type: boolean
         default: false
   schedule:
-    - cron: "17 4 1 * *"   # le 1er de chaque mois
+    - cron: "17 4 * * 1"   # chaque lundi vers 5 h (heure de Paris)
   push:
     branches: [main]
     paths:
