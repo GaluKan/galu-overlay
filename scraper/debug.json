@@ -1,11 +1,8 @@
 {
-  "date": "2026-12-17T18:55:56.450Z",
+  "date": "2026-12-17T19:48:38.242Z",
   "source": "https://streamtoearn.io/gifts",
   "jsonUrls": [
     "https://api.streamtoearn.io/apiserver/mods-manager/public-list",
-    "https://api.streamtoearn.io/apiserver/users/live-free",
-    "https://api.streamtoearn.io/apiserver/users/live-free",
-    "https://api.streamtoearn.io/apiserver/users/live-free",
     "https://api.streamtoearn.io/apiserver/users/live-free",
     "https://api.streamtoearn.io/apiserver/users/live-free",
     "https://api.streamtoearn.io/apiserver/users/live-free",
@@ -175,5 +172,6 @@
     "AU": 845,
     "UA": 826
   },
-  "france": 945
+  "france": 945,
+  "nouveautes": 50
 }
