@@ -1,8 +1,9 @@
 {
-  "date": "2026-12-17T18:37:05.696Z",
+  "date": "2026-12-17T18:43:27.659Z",
   "source": "https://streamtoearn.io/gifts",
   "jsonUrls": [
     "https://api.streamtoearn.io/apiserver/mods-manager/public-list",
+    "https://api.streamtoearn.io/apiserver/users/live-free",
     "https://api.streamtoearn.io/apiserver/users/live-free",
     "https://api.streamtoearn.io/apiserver/users/live-free",
     "https://api.streamtoearn.io/apiserver/users/live-free",
@@ -131,7 +132,7 @@
   ],
   "used": "dom-alt",
   "total": 1759,
-  "downloaded": 94,
+  "downloaded": 0,
   "skipped": 1759,
   "failed": [],
   "pageTitle": "TikTok gifts list by countries",
@@ -172,7 +173,6 @@
     "VN": 800,
     "PH": 819,
     "AU": 845,
-    "RU": 1811,
     "UA": 826
   },
   "france": 945
