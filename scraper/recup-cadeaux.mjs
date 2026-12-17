@@ -173,7 +173,7 @@ const PAYS = {
   US: 'États-Unis', GB: 'Royaume-Uni', DE: 'Allemagne', ES: 'Espagne', IT: 'Italie', PT: 'Portugal',
   NL: 'Pays-Bas', PL: 'Pologne', RO: 'Roumanie', TR: 'Turquie', BR: 'Brésil', MX: 'Mexique',
   AR: 'Argentine', SA: 'Arabie saoudite', AE: 'Émirats arabes unis', EG: 'Égypte', JP: 'Japon', KR: 'Corée du Sud',
-  ID: 'Indonésie', TH: 'Thaïlande', VN: 'Viêt Nam', PH: 'Philippines', AU: 'Australie', RU: 'Russie', UA: 'Ukraine'
+  ID: 'Indonésie', TH: 'Thaïlande', VN: 'Viêt Nam', PH: 'Philippines', AU: 'Australie', UA: 'Ukraine'
 };
 const keepRegions = new Set();
 const byKey = new Map(result.map(r => [r.cle, r]));
@@ -237,6 +237,7 @@ for (const [code, nomPays] of Object.entries(PAYS)) {
     const l = await scrapeRegion(code);
     debug.regions[code] = l.length;
     if (!l.length) continue;
+    if (code !== 'FR' && l.length > result.length * 0.9) { debug.regions[code] += ' (ignoré : liste mondiale)'; continue; }
     await fs.writeFile(`${OUT}/regions/${code}.json`, JSON.stringify(l, null, 1));
     if (code === 'FR') { await fs.writeFile(`${OUT}/france.json`, JSON.stringify(l, null, 1)); debug.france = l.length; }
     index.push({ code, nom: nomPays, nb: l.length });
