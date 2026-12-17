@@ -246,6 +246,32 @@ for (const [code, nomPays] of Object.entries(PAYS)) {
 // Si le site ignore le pays demandé, plusieurs pays auront exactement la même liste : on le note pour vérifier
 if (index.length) await fs.writeFile(`${OUT}/regions/index.json`, JSON.stringify(index, null, 1));
 
+// ===== Nouveautés : date à laquelle chaque cadeau a été vu pour la première fois =====
+try {
+  let nv = { vus: {}, liste: [] };
+  try { nv = JSON.parse(await fs.readFile(`${OUT}/nouveautes.json`, 'utf8')); } catch { }
+  const premiere = !Object.keys(nv.vus || {}).length; // tout premier passage : rien n'est « nouveau »
+  const jour = new Date().toISOString().slice(0, 10);
+  const tous = new Map();
+  for (const r of result) tous.set(r.fichier, { nom: r.nom, pieces: r.pieces, pays: [] });
+  for (const { code } of index) {
+    try {
+      for (const x of JSON.parse(await fs.readFile(`${OUT}/regions/${code}.json`, 'utf8'))) {
+        const e = tous.get(x.fichier) || { nom: x.nom, pieces: x.pieces, pays: [] };
+        if (code === 'FR') e.nom = x.nom;
+        e.pays.push(code); tous.set(x.fichier, e);
+      }
+    } catch { }
+  }
+  for (const k of tous.keys()) if (!nv.vus[k]) nv.vus[k] = premiere ? 'ancien' : jour;
+  const limite = new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10); // l'éditeur n'affiche que les 7 derniers jours
+  nv.liste = [...tous].filter(([k]) => nv.vus[k] !== 'ancien' && nv.vus[k] >= limite)
+    .map(([k, v]) => ({ fichier: k, nom: v.nom, pieces: v.pieces, date: nv.vus[k], pays: v.pays }))
+    .sort((a, b) => b.date.localeCompare(a.date) || (a.pieces ?? 1e9) - (b.pieces ?? 1e9));
+  debug.nouveautes = nv.liste.length;
+  await fs.writeFile(`${OUT}/nouveautes.json`, JSON.stringify(nv));
+} catch (e) { debug.nvError = String(e).slice(0, 200); }
+
 // Plus aucune image n'est supprimée : un cadeau retiré du site peut encore servir dans un overlay déjà fait.
 
 debug.jsonUrls = debug.jsonUrls.slice(0, 60);

@@ -170,6 +170,7 @@ button.wide{width:100%}
 #galGrid .gal.used>img{filter:grayscale(1);opacity:.4}
 #galGrid .gal.used>div{filter:grayscale(1);opacity:.5}
 #galGrid .gal.used:hover>img,#galGrid .gal.used.ok>img{opacity:.75}
+#galGrid .newTag{font-size:10px;color:#7dffb0;margin-top:2px}
 #galGrid .usedTag{position:absolute;top:6px;left:50%;transform:translateX(-50%);background:#e74c3c;color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;white-space:nowrap;z-index:2;filter:none}
 #galGrid{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .gal{background:#111118;border:1px solid var(--line);border-radius:10px;padding:8px;cursor:pointer;text-align:center;font-size:11px;color:var(--mut)}
@@ -730,7 +731,7 @@ button.wide{width:100%}
 <div id="modal" hidden>
  <div class="box">
   <div class="top"><b>🖼 Images des cadeaux</b><button id="galReload">↻</button><button id="galClose">✕</button></div>
-  <div class="row" id="galTabs" style="margin:0"><button class="galTab" data-t="fav" id="tabFav" hidden>❤ Favoris</button><button class="galTab on" data-t="mine" id="tabMine">⭐ Sélection</button><button class="galTab" data-t="fr" id="tabFr" hidden>🇫🇷 France</button><button class="galTab" data-t="pays" id="tabPays" hidden>🌍 Autres pays</button><select id="galPays" hidden style="width:auto;padding:5px 8px"></select><button class="galTab" data-t="all" id="tabAll">Tous les pays</button></div>
+  <div class="row" id="galTabs" style="margin:0"><button class="galTab" data-t="fav" id="tabFav" hidden>❤ Favoris</button><button class="galTab" data-t="new" id="tabNew" hidden>🆕 Nouveautés</button><button class="galTab on" data-t="mine" id="tabMine">⭐ Sélection</button><button class="galTab" data-t="fr" id="tabFr" hidden>🇫🇷 France</button><button class="galTab" data-t="pays" id="tabPays" hidden>🌍 Autres pays</button><select id="galPays" hidden style="width:auto;padding:5px 8px"></select><button class="galTab" data-t="all" id="tabAll">Tous les pays</button></div>
   <div class="row" id="galBar" style="margin:0;align-items:center">
    <input id="galSearch" placeholder="Rechercher (rose, lion…)" style="flex:3">
    <label style="flex:none;flex-direction:row;align-items:center;gap:6px;margin:0">Par page
@@ -2196,6 +2197,7 @@ $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''}
 
  /* Galerie : lit automatiquement le dossier images/ du dépôt GitHub */
  let galPage=1;
+ let galNew=[];
  let galCache=null, galMine=null, galFr=null, galTarget=null, galTab='mine', galPaysIdx=[], galPaysData={}, galPaysCode='';
  const drapeau=c=>String(c||'').toUpperCase().replace(/./g,ch=>String.fromCodePoint(127397+ch.charCodeAt(0)));
  try{galPaysCode=localStorage.getItem('galu-pays')||''}catch(e){}
@@ -2214,6 +2216,9 @@ $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''}
   if(galCache&&!force)return;
   try{const r=await fetch('images/mes-cadeaux.json?t='+Date.now());galMine=r.ok?mapJson(await r.json()):[]}catch(e){galMine=[]}
   try{const r=await fetch('images/france.json?t='+Date.now());galFr=r.ok?mapJson(await r.json()):[]}catch(e){galFr=[]}
+  try{const r=await fetch('images/nouveautes.json?t='+Date.now());
+   const lim=new Date(Date.now()-7*864e5).toISOString().slice(0,10);
+   galNew=r.ok?(await r.json()).liste.filter(x=>x.date>=lim).map(x=>({...mapJson([x])[0],date:x.date,pays:x.pays||[]})):[]}catch(e){galNew=[]}
   try{const r=await fetch('images/regions/index.json?t='+Date.now());galPaysIdx=r.ok?(await r.json()).filter(x=>x.code!=='FR'):[]}catch(e){galPaysIdx=[]}
   if(force)galPaysData={};
   if(galPaysIdx.length){
@@ -2241,6 +2246,7 @@ $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''}
   const im=document.createElement('img');im.src=x.path;im.alt='';im.loading='lazy';
   d.append(im,document.createTextNode(x.nom));
   if(x.pieces!=null){const s=document.createElement('div');s.textContent=x.pieces+' 🪙';s.style.color='#ffd84d';d.appendChild(s)}
+  if(x.date){const n=document.createElement('div');n.className='newTag';const [y,mo,j]=x.date.split('-');n.textContent='🆕 '+j+'/'+mo+(x.pays&&x.pays.length&&!x.pays.includes('FR')?' · pas en 🇫🇷':x.pays&&x.pays.includes('FR')?' · 🇫🇷':'');d.appendChild(n)}
   if(cloud()){
    const h=document.createElement('button');h.className='fav';h.textContent=favs.has(x.path)?'❤':'♡';h.title='Favori';
    h.onclick=async ev=>{
@@ -2267,9 +2273,9 @@ $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''}
   const galFav=[...favs].map(pth=>byPath.get(pth)).filter(Boolean);
   $('tabAll').textContent='Tous ('+(galCache||[]).length+')';
   $('tabFr').textContent='🇫🇷 France ('+(galFr||[]).length+')';$('tabFr').hidden=!(galFr||[]).length;
-  $('tabPays').hidden=!galPaysIdx.length;$('galPays').hidden=galTab!=='pays'||!galPaysIdx.length;
+  $('tabPays').hidden=!galPaysIdx.length;$('tabNew').hidden=!galNew.length;$('tabNew').textContent='🆕 Nouveautés ('+galNew.length+')';$('galPays').hidden=galTab!=='pays'||!galPaysIdx.length;
   const q=$('galSearch').value.trim().toLowerCase(), G=$('galGrid');G.innerHTML='';
-  const src=galTab==='fav'?galFav:galTab==='mine'?(galMine||[]):galTab==='fr'?(galFr||[]):galTab==='pays'?(galPaysData[galPaysCode]||[]):(galCache||[]);
+  const src=galTab==='fav'?galFav:galTab==='mine'?(galMine||[]):galTab==='fr'?(galFr||[]):galTab==='pays'?(galPaysData[galPaysCode]||[]):galTab==='new'?galNew:(galCache||[]);
   const found=src.filter(x=>!q||x.nom.toLowerCase().includes(q)||(x.alias&&x.alias.includes(q)));
   $('galMsg').textContent=!src.length?(galTab==='fav'?'Pas encore de favoris : touche ♡ sur un cadeau.':galTab==='mine'?'La sélection est vide.':'Aucun cadeau dans le catalogue pour l\'instant.')
    :q?found.length+' résultat'+(found.length>1?'s':''):'';
@@ -2304,6 +2310,7 @@ $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''}
    await loadGallery(force);
    if(galTab==='fav'&&!cloud())galTab='mine';
    if(galTab==='mine'&&!galMine.length)galTab='all';
+   if(galTab==='new'&&!galNew.length)galTab='mine';
    drawGallery();
   }catch(e){
    $('galMsg').innerHTML=e.message==='local'
