@@ -1,5 +1,11 @@
 [
  {
+  "nom": "2026",
+  "pieces": 1,
+  "fichier": "2026.webp",
+  "nomEn": "2026"
+ },
+ {
   "nom": "A Shard of Hope",
   "pieces": 1,
   "fichier": "a-shard-of-hope.webp",
@@ -186,6 +192,12 @@
   "nomEn": "Ivory Grace"
  },
  {
+  "nom": "Jobi7 Minus",
+  "pieces": 1,
+  "fichier": "jobi7-minus.webp",
+  "nomEn": "Jobi7 Minus"
+ },
+ {
   "nom": "Little Acorn",
   "pieces": 1,
   "fichier": "little-acorn.webp",
@@ -294,6 +306,12 @@
   "nomEn": "My First Rose"
  },
  {
+  "nom": "Nusantara Coin",
+  "pieces": 1,
+  "fichier": "nusantara-coin.webp",
+  "nomEn": "Nusantara Coin"
+ },
+ {
   "nom": "Oldies",
   "pieces": 1,
   "fichier": "oldies.webp",
@@ -382,12 +400,6 @@
   "pieces": 1,
   "fichier": "summer-pass-s.webp",
   "nomEn": "Summer Pass S"
- },
- {
-  "nom": "Szef Mitsu",
-  "pieces": 1,
-  "fichier": "szef-mitsu.webp",
-  "nomEn": "Szef Mitsu"
  },
  {
   "nom": "Thumbs Up",
@@ -598,6 +610,12 @@
   "pieces": 10,
   "fichier": "carol-cookie.webp",
   "nomEn": "Carol Cookie"
+ },
+ {
+  "nom": "Christmas Wreath",
+  "pieces": 10,
+  "fichier": "christmas-wreath.webp",
+  "nomEn": "Christmas Wreath"
  },
  {
   "nom": "Corgi Christmas",
@@ -1222,6 +1240,12 @@
   "pieces": 100,
   "fichier": "mountain-baby.webp",
   "nomEn": "Mountain Baby"
+ },
+ {
+  "nom": "Nusantara Treasure",
+  "pieces": 100,
+  "fichier": "nusantara-treasure.webp",
+  "nomEn": "Nusantara Treasure"
  },
  {
   "nom": "Power Chip",
@@ -3048,6 +3072,12 @@
   "nomEn": "Drum Pop"
  },
  {
+  "nom": "Eureka Moment",
+  "pieces": 500,
+  "fichier": "eureka-moment.webp",
+  "nomEn": "Eureka Moment"
+ },
+ {
   "nom": "Flower Show",
   "pieces": 500,
   "fichier": "flower-show.webp",
@@ -3566,8 +3596,8 @@
  {
   "nom": "Magic Potion",
   "pieces": 1000,
-  "fichier": "magic-potion.webp",
-  "nomEn": "Magic Potion"
+  "fichier": "fr-magic-potion-6c23ae.webp",
+  "nomEn": null
  },
  {
   "nom": "Shiny Air Balloon",
@@ -3928,6 +3958,12 @@
   "pieces": 2000,
   "fichier": "vacation-live.webp",
   "nomEn": "Vacation LIVE"
+ },
+ {
+  "nom": "2026 Blind box",
+  "pieces": 2026,
+  "fichier": "2026-blind-box.webp",
+  "nomEn": "2026 Blind box"
  },
  {
   "nom": "Whale Diving",
@@ -4644,6 +4680,12 @@
   "nomEn": "Black Swan"
  },
  {
+  "nom": "Nusantara Wonder",
+  "pieces": 7000,
+  "fichier": "nusantara-wonder.webp",
+  "nomEn": "Nusantara Wonder"
+ },
+ {
   "nom": "Rally Car",
   "pieces": 7000,
   "fichier": "rally-car.webp",
@@ -4760,7 +4802,7 @@
  {
   "nom": "Falcon",
   "pieces": 10999,
-  "fichier": "fr-falcon-602650.webp",
+  "fichier": "fr-falcon-1d9154.webp",
   "nomEn": null
  },
  {
@@ -4820,7 +4862,7 @@
  {
   "nom": "Daylight Debut",
   "pieces": 13999,
-  "fichier": "fr-daylight-debut-627afc.webp",
+  "fichier": "fr-daylight-debut-c45ea1.webp",
   "nomEn": null
  },
  {
@@ -4974,12 +5016,6 @@
   "nomEn": "Time for Family"
  },
  {
-  "nom": "Ultimate Match",
-  "pieces": 15000,
-  "fichier": "ultimate-match.webp",
-  "nomEn": "Ultimate Match"
- },
- {
   "nom": "Vintage Car",
   "pieces": 15000,
   "fichier": "vintage-car.webp",
@@ -4996,6 +5032,12 @@
   "pieces": 15999,
   "fichier": "white-tiger.webp",
   "nomEn": "White Tiger"
+ },
+ {
+  "nom": "LIVE best stage",
+  "pieces": 16999,
+  "fichier": "live-best-stage.webp",
+  "nomEn": "LIVE best stage"
  },
  {
   "nom": "Amusement Park",
@@ -5062,6 +5104,12 @@
   "pieces": 19999,
   "fichier": "mount-olympus.webp",
   "nomEn": "Mount Olympus"
+ },
+ {
+  "nom": "Winter Magic",
+  "pieces": 19999,
+  "fichier": "winter-magic.webp",
+  "nomEn": "Winter Magic"
  },
  {
   "nom": "Castle Fantasy",

@@ -2,7 +2,7 @@
  {
   "code": "FR",
   "nom": "France",
-  "nb": 945
+  "nb": 953
  },
  {
   "code": "BE",
@@ -17,17 +17,17 @@
  {
   "code": "CA",
   "nom": "Canada",
-  "nb": 819
+  "nb": 827
  },
  {
   "code": "MA",
   "nom": "Maroc",
-  "nb": 866
+  "nb": 873
  },
  {
   "code": "DZ",
   "nom": "Algérie",
-  "nb": 866
+  "nb": 873
  },
  {
   "code": "TN",
@@ -42,72 +42,72 @@
  {
   "code": "US",
   "nom": "États-Unis",
-  "nb": 827
+  "nb": 859
  },
  {
   "code": "GB",
   "nom": "Royaume-Uni",
-  "nb": 767
+  "nb": 774
  },
  {
   "code": "DE",
   "nom": "Allemagne",
-  "nb": 952
+  "nb": 960
  },
  {
   "code": "ES",
   "nom": "Espagne",
-  "nb": 926
+  "nb": 935
  },
  {
   "code": "IT",
   "nom": "Italie",
-  "nb": 935
+  "nb": 943
  },
  {
   "code": "PT",
   "nom": "Portugal",
-  "nb": 892
+  "nb": 900
  },
  {
   "code": "NL",
   "nom": "Pays-Bas",
-  "nb": 903
+  "nb": 873
  },
  {
   "code": "PL",
   "nom": "Pologne",
-  "nb": 883
+  "nb": 891
  },
  {
   "code": "RO",
   "nom": "Roumanie",
-  "nb": 938
+  "nb": 946
  },
  {
   "code": "TR",
   "nom": "Turquie",
-  "nb": 842
+  "nb": 851
  },
  {
   "code": "BR",
   "nom": "Brésil",
-  "nb": 804
+  "nb": 816
  },
  {
   "code": "MX",
   "nom": "Mexique",
-  "nb": 832
+  "nb": 844
  },
  {
   "code": "AR",
   "nom": "Argentine",
-  "nb": 831
+  "nb": 843
  },
  {
   "code": "SA",
   "nom": "Arabie saoudite",
-  "nb": 866
+  "nb": 873
  },
  {
   "code": "AE",
@@ -117,12 +117,12 @@
  {
   "code": "EG",
   "nom": "Égypte",
-  "nb": 866
+  "nb": 873
  },
  {
   "code": "JP",
   "nom": "Japon",
-  "nb": 856
+  "nb": 841
  },
  {
   "code": "KR",
@@ -132,31 +132,31 @@
  {
   "code": "ID",
   "nom": "Indonésie",
-  "nb": 827
+  "nb": 830
  },
  {
   "code": "TH",
   "nom": "Thaïlande",
-  "nb": 829
+  "nb": 828
  },
  {
   "code": "VN",
   "nom": "Viêt Nam",
-  "nb": 800
+  "nb": 824
  },
  {
   "code": "PH",
   "nom": "Philippines",
-  "nb": 819
+  "nb": 845
  },
  {
   "code": "AU",
   "nom": "Australie",
-  "nb": 845
+  "nb": 862
  },
  {
   "code": "UA",
   "nom": "Ukraine",
-  "nb": 826
+  "nb": 833
  }
 ]

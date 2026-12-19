@@ -1,5 +1,11 @@
 [
  {
+  "nom": "2026",
+  "pieces": 1,
+  "fichier": "2026.webp",
+  "nomEn": "2026"
+ },
+ {
   "nom": "A Shard of Hope",
   "pieces": 1,
   "fichier": "a-shard-of-hope.webp",
@@ -30,12 +36,6 @@
   "nomEn": "Christmas Tree"
  },
  {
-  "nom": "Clap Clap",
-  "pieces": 1,
-  "fichier": "clap-clap.webp",
-  "nomEn": "Clap Clap"
- },
- {
   "nom": "Club Cheers",
   "pieces": 1,
   "fichier": "club-cheers.webp",
@@ -58,12 +58,6 @@
   "pieces": 1,
   "fichier": "coldy.webp",
   "nomEn": "coldy"
- },
- {
-  "nom": "Community Gift",
-  "pieces": 1,
-  "fichier": "community-gift.webp",
-  "nomEn": "Community Gift"
  },
  {
   "nom": "Community Heart",
@@ -138,6 +132,12 @@
   "nomEn": "Heart Puff"
  },
  {
+  "nom": "Holiday Pin",
+  "pieces": 1,
+  "fichier": "holiday-pin.webp",
+  "nomEn": "Holiday Pin"
+ },
+ {
   "nom": "Ice Cream Cone",
   "pieces": 1,
   "fichier": "ice-cream-cone.webp",
@@ -160,6 +160,12 @@
   "pieces": 1,
   "fichier": "ivory-grace.webp",
   "nomEn": "Ivory Grace"
+ },
+ {
+  "nom": "JDub Wave",
+  "pieces": 1,
+  "fichier": "jdub-wave.webp",
+  "nomEn": "JDub Wave"
  },
  {
   "nom": "Little Acorn",
@@ -250,6 +256,12 @@
   "pieces": 1,
   "fichier": "my-first-rose.webp",
   "nomEn": "My First Rose"
+ },
+ {
+  "nom": "Nusantara Coin",
+  "pieces": 1,
+  "fichier": "nusantara-coin.webp",
+  "nomEn": "Nusantara Coin"
  },
  {
   "nom": "Oldies",
@@ -504,6 +516,12 @@
   "nomEn": "Carol Cookie"
  },
  {
+  "nom": "Christmas Koala",
+  "pieces": 10,
+  "fichier": "christmas-koala.webp",
+  "nomEn": "Christmas Koala"
+ },
+ {
   "nom": "Courage potion",
   "pieces": 10,
   "fichier": "courage-potion.webp",
@@ -540,10 +558,22 @@
   "nomEn": "Heart Gaze"
  },
  {
+  "nom": "Hood of Good",
+  "pieces": 10,
+  "fichier": "hood-of-good.webp",
+  "nomEn": "Hood of Good"
+ },
+ {
   "nom": "I Like What I See",
   "pieces": 10,
   "fichier": "i-like-what-i-see.webp",
   "nomEn": "I Like What I See"
+ },
+ {
+  "nom": "Invincible Like",
+  "pieces": 10,
+  "fichier": "invincible-like.webp",
+  "nomEn": "Invincible Like"
  },
  {
   "nom": "Journey Pass",
@@ -562,6 +592,12 @@
   "pieces": 10,
   "fichier": "live-ranking-ticket.webp",
   "nomEn": "LIVE Ranking Ticket"
+ },
+ {
+  "nom": "Love Shield",
+  "pieces": 10,
+  "fichier": "love-shield.webp",
+  "nomEn": "Love Shield"
  },
  {
   "nom": "Magic Feather",
@@ -748,6 +784,12 @@
   "pieces": 30,
   "fichier": "you-are-on-a-roll.webp",
   "nomEn": "You are on a Roll"
+ },
+ {
+  "nom": "Pavlova",
+  "pieces": 50,
+  "fichier": "pavlova.webp",
+  "nomEn": "Pavlova"
  },
  {
   "nom": "Single Strike",
@@ -1072,6 +1114,12 @@
   "pieces": 100,
   "fichier": "mountain-baby.webp",
   "nomEn": "Mountain Baby"
+ },
+ {
+  "nom": "Nusantara Treasure",
+  "pieces": 100,
+  "fichier": "nusantara-treasure.webp",
+  "nomEn": "Nusantara Treasure"
  },
  {
   "nom": "Power Chip",
@@ -2328,6 +2376,12 @@
   "nomEn": "Sage's Slash"
  },
  {
+  "nom": "Sands of Power",
+  "pieces": 399,
+  "fichier": "sands-of-power.webp",
+  "nomEn": "Sands of Power"
+ },
+ {
   "nom": "Santa Owl Surprise",
   "pieces": 399,
   "fichier": "santa-owl-surprise.webp",
@@ -2904,6 +2958,12 @@
   "nomEn": "Drum Pop"
  },
  {
+  "nom": "Eureka Moment",
+  "pieces": 500,
+  "fichier": "eureka-moment.webp",
+  "nomEn": "Eureka Moment"
+ },
+ {
   "nom": "Fish and Chips",
   "pieces": 500,
   "fichier": "fish-and-chips.webp",
@@ -3242,8 +3302,8 @@
  {
   "nom": "Brilliance of Xmas",
   "pieces": 800,
-  "fichier": "xmas-tree.webp",
-  "nomEn": "Xmas Tree"
+  "fichier": "brilliance-of-xmas.webp",
+  "nomEn": "Brilliance of Xmas"
  },
  {
   "nom": "Curry Table",
@@ -3286,6 +3346,12 @@
   "pieces": 900,
   "fichier": "funky-hatter.webp",
   "nomEn": "Funky Hatter"
+ },
+ {
+  "nom": "Go, Agent Honey!",
+  "pieces": 999,
+  "fichier": "go-agent-honey.webp",
+  "nomEn": "Go, Agent Honey!"
  },
  {
   "nom": "Grand show",
@@ -3434,8 +3500,8 @@
  {
   "nom": "Magic Potion",
   "pieces": 1000,
-  "fichier": "magic-potion.webp",
-  "nomEn": "Magic Potion"
+  "fichier": "fr-magic-potion-6c23ae.webp",
+  "nomEn": null
  },
  {
   "nom": "Shiny Air Balloon",
@@ -3756,6 +3822,12 @@
   "nomEn": "Star of Red Carpet"
  },
  {
+  "nom": "Summon the Honey",
+  "pieces": 1999,
+  "fichier": "summon-the-honey.webp",
+  "nomEn": "Summon the Honey"
+ },
+ {
   "nom": "Baby Dragon",
   "pieces": 2000,
   "fichier": "baby-dragon.webp",
@@ -3790,6 +3862,12 @@
   "pieces": 2000,
   "fichier": "stage-dive.webp",
   "nomEn": "Stage Dive"
+ },
+ {
+  "nom": "2026 Blind box",
+  "pieces": 2026,
+  "fichier": "2026-blind-box.webp",
+  "nomEn": "2026 Blind box"
  },
  {
   "nom": "Whale Diving",
@@ -4428,6 +4506,12 @@
   "nomEn": "Celebration Time"
  },
  {
+  "nom": "Desert Lord Leon",
+  "pieces": 6999,
+  "fichier": "desert-lord-leon.webp",
+  "nomEn": "Desert Lord Leon"
+ },
+ {
   "nom": "Happy Party",
   "pieces": 6999,
   "fichier": "happy-party.webp",
@@ -4444,6 +4528,12 @@
   "pieces": 6999,
   "fichier": "snowy-bear.webp",
   "nomEn": "Snowy Bear"
+ },
+ {
+  "nom": "Nusantara Wonder",
+  "pieces": 7000,
+  "fichier": "nusantara-wonder.webp",
+  "nomEn": "Nusantara Wonder"
  },
  {
   "nom": "Rally Car",
@@ -4506,6 +4596,12 @@
   "nomEn": "Leon and Lili"
  },
  {
+  "nom": "Epic Honey Squad",
+  "pieces": 9999,
+  "fichier": "epic-honey-squad.webp",
+  "nomEn": "Epic Honey Squad"
+ },
+ {
   "nom": "FEST World",
   "pieces": 9999,
   "fichier": "fest-world.webp",
@@ -4562,7 +4658,7 @@
  {
   "nom": "Falcon",
   "pieces": 10999,
-  "fichier": "fr-falcon-602650.webp",
+  "fichier": "fr-falcon-1d9154.webp",
   "nomEn": null
  },
  {
@@ -4616,14 +4712,14 @@
  {
   "nom": "Daylight Debut",
   "pieces": 13999,
-  "fichier": "daylight-debut.webp",
-  "nomEn": "Daylight Debut"
+  "fichier": "fr-daylight-debut-c45ea1.webp",
+  "nomEn": null
  },
  {
   "nom": "Daylight Debut",
   "pieces": 13999,
-  "fichier": "fr-daylight-debut-627afc.webp",
-  "nomEn": null
+  "fichier": "daylight-debut.webp",
+  "nomEn": "Daylight Debut"
  },
  {
   "nom": "Monster Truck",
@@ -4786,6 +4882,12 @@
   "pieces": 15999,
   "fichier": "white-tiger.webp",
   "nomEn": "White Tiger"
+ },
+ {
+  "nom": "LIVE best stage",
+  "pieces": 16999,
+  "fichier": "live-best-stage.webp",
+  "nomEn": "LIVE best stage"
  },
  {
   "nom": "Amusement Park",

@@ -1,5 +1,11 @@
 [
  {
+  "nom": "2026",
+  "pieces": 1,
+  "fichier": "2026.webp",
+  "nomEn": "2026"
+ },
+ {
   "nom": "A Shard of Hope",
   "pieces": 1,
   "fichier": "a-shard-of-hope.webp",
@@ -30,6 +36,12 @@
   "nomEn": "Candy Cane"
  },
  {
+  "nom": "Chimi",
+  "pieces": 1,
+  "fichier": "chimi.webp",
+  "nomEn": "Chimi"
+ },
+ {
   "nom": "Club Cheers",
   "pieces": 1,
   "fichier": "club-cheers.webp",
@@ -46,12 +58,6 @@
   "pieces": 1,
   "fichier": "coldy.webp",
   "nomEn": "coldy"
- },
- {
-  "nom": "Community Gift",
-  "pieces": 1,
-  "fichier": "community-gift.webp",
-  "nomEn": "Community Gift"
  },
  {
   "nom": "Community Heart",
@@ -232,6 +238,12 @@
   "pieces": 1,
   "fichier": "my-first-rose.webp",
   "nomEn": "My First Rose"
+ },
+ {
+  "nom": "Nusantara Coin",
+  "pieces": 1,
+  "fichier": "nusantara-coin.webp",
+  "nomEn": "Nusantara Coin"
  },
  {
   "nom": "Oldies",
@@ -498,6 +510,12 @@
   "nomEn": "DJ Vinyl"
  },
  {
+  "nom": "Elf SIMI",
+  "pieces": 10,
+  "fichier": "elf-simi.webp",
+  "nomEn": "Elf SIMI"
+ },
+ {
   "nom": "Friendship Necklace",
   "pieces": 10,
   "fichier": "friendship-necklace.webp",
@@ -642,6 +660,12 @@
   "nomEn": "Lyric Mail"
  },
  {
+  "nom": "Santa SIMI",
+  "pieces": 15,
+  "fichier": "santa-simi.webp",
+  "nomEn": "Santa SIMI"
+ },
+ {
   "nom": "Embrace Destiny",
   "pieces": 20,
   "fichier": "embrace-destiny.webp",
@@ -688,6 +712,12 @@
   "pieces": 30,
   "fichier": "capybara.webp",
   "nomEn": "Capybara"
+ },
+ {
+  "nom": "Deer SIMI",
+  "pieces": 30,
+  "fichier": "deer-simi.webp",
+  "nomEn": "Deer SIMI"
  },
  {
   "nom": "Doughnut",
@@ -1006,6 +1036,12 @@
   "pieces": 100,
   "fichier": "mountain-baby.webp",
   "nomEn": "Mountain Baby"
+ },
+ {
+  "nom": "Nusantara Treasure",
+  "pieces": 100,
+  "fichier": "nusantara-treasure.webp",
+  "nomEn": "Nusantara Treasure"
  },
  {
   "nom": "Power Chip",
@@ -2610,6 +2646,12 @@
   "nomEn": "Rock and Roll"
  },
  {
+  "nom": "SIMI Giftbox",
+  "pieces": 449,
+  "fichier": "simi-giftbox.webp",
+  "nomEn": "SIMI Giftbox"
+ },
+ {
   "nom": "Space Love",
   "pieces": 449,
   "fichier": "space-love.webp",
@@ -2890,6 +2932,12 @@
   "pieces": 500,
   "fichier": "drum-pop.webp",
   "nomEn": "Drum Pop"
+ },
+ {
+  "nom": "Eureka Moment",
+  "pieces": 500,
+  "fichier": "eureka-moment.webp",
+  "nomEn": "Eureka Moment"
  },
  {
   "nom": "Gem Gun",
@@ -3422,8 +3470,8 @@
  {
   "nom": "Magic Potion",
   "pieces": 1000,
-  "fichier": "magic-potion.webp",
-  "nomEn": "Magic Potion"
+  "fichier": "fr-magic-potion-6c23ae.webp",
+  "nomEn": null
  },
  {
   "nom": "Shiny Air Balloon",
@@ -3744,6 +3792,12 @@
   "nomEn": "Stage Dive"
  },
  {
+  "nom": "2026 Blind box",
+  "pieces": 2026,
+  "fichier": "2026-blind-box.webp",
+  "nomEn": "2026 Blind box"
+ },
+ {
   "nom": "Whale Diving",
   "pieces": 2150,
   "fichier": "whale-diving.webp",
@@ -3897,6 +3951,12 @@
   "nom": "Match Maniac",
   "pieces": 2999,
   "fichier": "fr-match-maniac-c047a4.webp",
+  "nomEn": null
+ },
+ {
+  "nom": "Misty Maniac",
+  "pieces": 2999,
+  "fichier": "fr-misty-maniac-db2126.webp",
   "nomEn": null
  },
  {
@@ -4404,6 +4464,12 @@
   "nomEn": "Snowy Bear"
  },
  {
+  "nom": "Nusantara Wonder",
+  "pieces": 7000,
+  "fichier": "nusantara-wonder.webp",
+  "nomEn": "Nusantara Wonder"
+ },
+ {
   "nom": "Rally Car",
   "pieces": 7000,
   "fichier": "rally-car.webp",
@@ -4508,7 +4574,7 @@
  {
   "nom": "Falcon",
   "pieces": 10999,
-  "fichier": "fr-falcon-602650.webp",
+  "fichier": "fr-falcon-1d9154.webp",
   "nomEn": null
  },
  {
@@ -4562,7 +4628,7 @@
  {
   "nom": "Daylight Debut",
   "pieces": 13999,
-  "fichier": "fr-daylight-debut-627afc.webp",
+  "fichier": "fr-daylight-debut-c45ea1.webp",
   "nomEn": null
  },
  {
@@ -4708,6 +4774,12 @@
   "pieces": 15999,
   "fichier": "white-tiger.webp",
   "nomEn": "White Tiger"
+ },
+ {
+  "nom": "LIVE best stage",
+  "pieces": 16999,
+  "fichier": "live-best-stage.webp",
+  "nomEn": "LIVE best stage"
  },
  {
   "nom": "Amusement Park",

@@ -1,5 +1,11 @@
 [
  {
+  "nom": "2026",
+  "pieces": 1,
+  "fichier": "2026.webp",
+  "nomEn": "2026"
+ },
+ {
   "nom": "A Shard of Hope",
   "pieces": 1,
   "fichier": "a-shard-of-hope.webp",
@@ -58,6 +64,12 @@
   "pieces": 1,
   "fichier": "coldy.webp",
   "nomEn": "coldy"
+ },
+ {
+  "nom": "Community Gift",
+  "pieces": 1,
+  "fichier": "community-gift.webp",
+  "nomEn": "Community Gift"
  },
  {
   "nom": "Community Heart",
@@ -252,6 +264,12 @@
   "nomEn": "My First Rose"
  },
  {
+  "nom": "Nusantara Coin",
+  "pieces": 1,
+  "fichier": "nusantara-coin.webp",
+  "nomEn": "Nusantara Coin"
+ },
+ {
   "nom": "Oldies",
   "pieces": 1,
   "fichier": "oldies.webp",
@@ -370,12 +388,6 @@
   "pieces": 1,
   "fichier": "you-re-awesome.webp",
   "nomEn": "You're awesome"
- },
- {
-  "nom": "Сидожка",
-  "pieces": 1,
-  "fichier": "cadeau-10.webp",
-  "nomEn": "Сидожка"
  },
  {
   "nom": "Team Bracelet",
@@ -1042,6 +1054,12 @@
   "pieces": 100,
   "fichier": "mountain-baby.webp",
   "nomEn": "Mountain Baby"
+ },
+ {
+  "nom": "Nusantara Treasure",
+  "pieces": 100,
+  "fichier": "nusantara-treasure.webp",
+  "nomEn": "Nusantara Treasure"
  },
  {
   "nom": "Power Chip",
@@ -2898,6 +2916,12 @@
   "nomEn": "Drum Pop"
  },
  {
+  "nom": "Eureka Moment",
+  "pieces": 500,
+  "fichier": "eureka-moment.webp",
+  "nomEn": "Eureka Moment"
+ },
+ {
   "nom": "Flower Show",
   "pieces": 500,
   "fichier": "flower-show.webp",
@@ -3384,7 +3408,7 @@
   "nomEn": "Galaxy"
  },
  {
-  "nom": "Gerry the Giraffe",
+  "nom": "Giraffe",
   "pieces": 1000,
   "fichier": "giraffe.webp",
   "nomEn": "Giraffe"
@@ -3410,8 +3434,8 @@
  {
   "nom": "Magic Potion",
   "pieces": 1000,
-  "fichier": "magic-potion.webp",
-  "nomEn": "Magic Potion"
+  "fichier": "fr-magic-potion-6c23ae.webp",
+  "nomEn": null
  },
  {
   "nom": "Shiny Air Balloon",
@@ -3712,6 +3736,12 @@
   "pieces": 2000,
   "fichier": "stage-dive.webp",
   "nomEn": "Stage Dive"
+ },
+ {
+  "nom": "2026 Blind box",
+  "pieces": 2026,
+  "fichier": "2026-blind-box.webp",
+  "nomEn": "2026 Blind box"
  },
  {
   "nom": "Whale Diving",
@@ -4368,6 +4398,12 @@
   "nomEn": "Snowy Bear"
  },
  {
+  "nom": "Nusantara Wonder",
+  "pieces": 7000,
+  "fichier": "nusantara-wonder.webp",
+  "nomEn": "Nusantara Wonder"
+ },
+ {
   "nom": "Rally Car",
   "pieces": 7000,
   "fichier": "rally-car.webp",
@@ -4478,14 +4514,14 @@
  {
   "nom": "Falcon",
   "pieces": 10999,
-  "fichier": "falcon.webp",
-  "nomEn": "Falcon"
+  "fichier": "fr-falcon-1d9154.webp",
+  "nomEn": null
  },
  {
   "nom": "Falcon",
   "pieces": 10999,
-  "fichier": "fr-falcon-602650.webp",
-  "nomEn": null
+  "fichier": "falcon.webp",
+  "nomEn": "Falcon"
  },
  {
   "nom": "Glider",
@@ -4532,7 +4568,7 @@
  {
   "nom": "Daylight Debut",
   "pieces": 13999,
-  "fichier": "fr-daylight-debut-627afc.webp",
+  "fichier": "fr-daylight-debut-c45ea1.webp",
   "nomEn": null
  },
  {
@@ -4684,6 +4720,12 @@
   "pieces": 15999,
   "fichier": "white-tiger.webp",
   "nomEn": "White Tiger"
+ },
+ {
+  "nom": "LIVE best stage",
+  "pieces": 16999,
+  "fichier": "live-best-stage.webp",
+  "nomEn": "LIVE best stage"
  },
  {
   "nom": "Amusement Park",

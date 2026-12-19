@@ -2792,8 +2792,8 @@
  {
   "nom": "Magic Potion",
   "pieces": 1000,
-  "fichier": "magic-potion.webp",
-  "nomEn": "Magic Potion"
+  "fichier": "fr-magic-potion-6c23ae.webp",
+  "nomEn": null
  },
  {
   "nom": "Shiny Air Balloon",
@@ -3608,14 +3608,14 @@
  {
   "nom": "Falcon",
   "pieces": 10999,
-  "fichier": "fr-falcon-602650.webp",
-  "nomEn": null
+  "fichier": "falcon.webp",
+  "nomEn": "Falcon"
  },
  {
   "nom": "Falcon",
   "pieces": 10999,
-  "fichier": "falcon.webp",
-  "nomEn": "Falcon"
+  "fichier": "fr-falcon-1d9154.webp",
+  "nomEn": null
  },
  {
   "nom": "Verified Glider",
@@ -3650,14 +3650,14 @@
  {
   "nom": "Daylight Debut",
   "pieces": 13999,
-  "fichier": "daylight-debut.webp",
-  "nomEn": "Daylight Debut"
+  "fichier": "fr-daylight-debut-c45ea1.webp",
+  "nomEn": null
  },
  {
   "nom": "Daylight Debut",
   "pieces": 13999,
-  "fichier": "fr-daylight-debut-627afc.webp",
-  "nomEn": null
+  "fichier": "daylight-debut.webp",
+  "nomEn": "Daylight Debut"
  },
  {
   "nom": "Monster Truck",

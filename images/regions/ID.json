@@ -1,5 +1,11 @@
 [
  {
+  "nom": "2026",
+  "pieces": 1,
+  "fichier": "2026.webp",
+  "nomEn": "2026"
+ },
+ {
   "nom": "A Shard of Hope",
   "pieces": 1,
   "fichier": "a-shard-of-hope.webp",
@@ -3372,7 +3378,7 @@
   "nomEn": "Galaxy"
  },
  {
-  "nom": "Giraffe",
+  "nom": "Gerry the Giraffe",
   "pieces": 1000,
   "fichier": "giraffe.webp",
   "nomEn": "Giraffe"
@@ -3404,8 +3410,8 @@
  {
   "nom": "Magic Potion",
   "pieces": 1000,
-  "fichier": "magic-potion.webp",
-  "nomEn": "Magic Potion"
+  "fichier": "fr-magic-potion-6c23ae.webp",
+  "nomEn": null
  },
  {
   "nom": "Shiny Air Balloon",
@@ -3748,6 +3754,12 @@
   "pieces": 2000,
   "fichier": "stage-dive.webp",
   "nomEn": "Stage Dive"
+ },
+ {
+  "nom": "2026 Blind box",
+  "pieces": 2026,
+  "fichier": "2026-blind-box.webp",
+  "nomEn": "2026 Blind box"
  },
  {
   "nom": "Whale Diving",
@@ -4508,14 +4520,14 @@
  {
   "nom": "Falcon",
   "pieces": 10999,
-  "fichier": "falcon.webp",
-  "nomEn": "Falcon"
+  "fichier": "fr-falcon-1d9154.webp",
+  "nomEn": null
  },
  {
   "nom": "Falcon",
   "pieces": 10999,
-  "fichier": "fr-falcon-602650.webp",
-  "nomEn": null
+  "fichier": "falcon.webp",
+  "nomEn": "Falcon"
  },
  {
   "nom": "Glider",
@@ -4550,7 +4562,7 @@
  {
   "nom": "Daylight Debut",
   "pieces": 13999,
-  "fichier": "fr-daylight-debut-627afc.webp",
+  "fichier": "fr-daylight-debut-c45ea1.webp",
   "nomEn": null
  },
  {
@@ -4690,6 +4702,12 @@
   "pieces": 15999,
   "fichier": "white-tiger.webp",
   "nomEn": "White Tiger"
+ },
+ {
+  "nom": "LIVE best stage",
+  "pieces": 16999,
+  "fichier": "live-best-stage.webp",
+  "nomEn": "LIVE best stage"
  },
  {
   "nom": "Amusement Park",
