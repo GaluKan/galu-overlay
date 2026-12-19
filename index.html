@@ -151,6 +151,10 @@ button.wide{width:100%}
 @keyframes plus{0%{opacity:0;transform:translateY(20%) scale(.6)}15%{opacity:1;transform:translateY(0) scale(1.15)}100%{opacity:0;transform:translateY(-120%) scale(1)}}
 @keyframes reached{50%{transform:scale(1.1);filter:brightness(1.3)}}
 .g-imgrow button{padding:4px 9px;flex-shrink:0}
+.gift.isOff{background:repeating-linear-gradient(-45deg,transparent 0 10px,rgba(255,255,255,.035) 10px 20px)}
+.gift.isOff>*:not(.g-btns){opacity:.4}
+.gift.isOff::after{content:'MASQUÉ SUR L\'OVERLAY';position:absolute;bottom:6px;right:8px;font-size:10px;font-weight:800;color:#141414;background:#f5a623;padding:1px 7px;border-radius:6px;pointer-events:none}
+.gift{position:relative}
 .g-nomrow{display:flex;gap:6px;align-items:center}.g-nomrow .g-nom{flex:1;min-width:0}
 .g-prix{flex-shrink:0;font-size:12px;font-weight:800;color:#ffd84d;background:rgba(255,216,77,.12);border:1px solid rgba(255,216,77,.35);border-radius:8px;padding:3px 7px;white-space:nowrap}
 .g-prix:empty{display:none}
@@ -922,7 +926,7 @@ function render(stage,cfg,animate){
   let tf=fs;for(let k=0;k<30&&t.scrollWidth>t.clientWidth+1&&tf>18;k++){tf*=0.93;t.style.fontSize=tf+'px'}
   titleH=tf*1.1+fs*.35;
  }
- const list=cfg.cadeaux||[], n=list.length, wrap=document.createElement('div');
+ const list=(cfg.cadeaux||[]).filter(g=>!g.off), n=list.length, wrap=document.createElement('div'); // cadeaux désactivés : gardés mais pas affichés
  wrap.className='cards';p.appendChild(wrap);stage.appendChild(p);
  if(!n){wrap.innerHTML='<div class="empty">Ajoute des cadeaux</div>';return}
 
@@ -1399,7 +1403,7 @@ if(mal){
   lastMaj=Math.max(lastMaj,mj);
   if(k===curStr)return;curStr=k;
   info.maj=mj?new Date(mj).toLocaleTimeString('fr-FR'):'-';info.source=src;showDbg();
-  lastCfg=await resolveFond(d);draw(firstShow);firstShow=false;
+  lastCfg=await resolveFond(d);lastCfg={...lastCfg,cadeaux:(lastCfg.cadeaux||[]).filter(g=>!g.off)};draw(firstShow);firstShow=false;
   if(d.webhook&&d.webhook!==whKey){whKey=d.webhook;startGifts()}
   if(!d.webhook)whKey=null;
  };
@@ -1691,7 +1695,7 @@ function initEditor(){
   $('nbGifts').textContent=cur.cadeaux.length;
   cur.cadeaux.forEach((g,i)=>{
    const d=document.createElement('div');d.className='gift';
-   d.innerHTML=`<input class="g-ico" title="Emoji"><div class="g-main"><div class="g-nomrow"><input class="g-nom" placeholder="Nom du cadeau"><span class="g-prix" title="Prix du cadeau (catalogue)"></span></div><div class="g-imgrow"><input class="g-act" placeholder="Texte (ex. : JET)"><input class="g-act2" placeholder="2e ligne en couleur (ex. : MAGIQUE)"></div><div class="g-imgrow"><input class="g-img" placeholder="Image : lien ou images/rose.png"><button data-a="gal" title="Choisir dans la galerie">🖼</button><button data-a="upl" title="Envoyer une image depuis ton PC (ex. : capture de ton véhicule)">📤</button></div><div class="g-evts"></div><div class="g-goal"></div></div><div class="g-btns"><button data-a="drag" class="drag" title="Glisser pour déplacer">⠿</button><button data-a="style" title="Couleurs de ce cadeau">🎨</button><button data-a="up" title="Monter">↑</button><button data-a="dup" title="Dupliquer ce cadeau">⧉</button><button data-a="down" title="Descendre">↓</button><button data-a="del" title="Supprimer">✕</button></div>`;
+   d.innerHTML=`<input class="g-ico" title="Emoji"><div class="g-main"><div class="g-nomrow"><input class="g-nom" placeholder="Nom du cadeau"><span class="g-prix" title="Prix du cadeau (catalogue)"></span></div><div class="g-imgrow"><input class="g-act" placeholder="Texte (ex. : JET)"><input class="g-act2" placeholder="2e ligne en couleur (ex. : MAGIQUE)"></div><div class="g-imgrow"><input class="g-img" placeholder="Image : lien ou images/rose.png"><button data-a="gal" title="Choisir dans la galerie">🖼</button><button data-a="upl" title="Envoyer une image depuis ton PC (ex. : capture de ton véhicule)">📤</button></div><div class="g-evts"></div><div class="g-goal"></div></div><div class="g-btns"><button data-a="drag" class="drag" title="Glisser pour déplacer">⠿</button><button data-a="off" class="offBtn" title="Masquer / afficher ce cadeau sur l'overlay (sans le supprimer)">👁</button><button data-a="style" title="Couleurs de ce cadeau">🎨</button><button data-a="up" title="Monter">↑</button><button data-a="dup" title="Dupliquer ce cadeau">⧉</button><button data-a="down" title="Descendre">↓</button><button data-a="del" title="Supprimer">✕</button></div>`;
    const f={'g-ico':'icone','g-nom':'nom','g-img':'image'};
    // Texte sur 2 champs (stocké « ligne 1 | ligne 2 »)
    const a1=d.querySelector('.g-act'),a2=d.querySelector('.g-act2');
@@ -1702,6 +1706,7 @@ function initEditor(){
    // Prix du cadeau (catalogue), mis à jour quand on change le nom ou l'image
    const px=d.querySelector('.g-prix');
    d._majPrix=()=>{const p=prixDe(g);px.textContent=p?'🪙 '+p.toLocaleString('fr-FR'):''};d._majPrix();
+   if(g.off){d.classList.add('isOff');const ob=d.querySelector('.offBtn');ob.textContent='🚫';ob.title='Cadeau masqué : clique pour le réafficher sur l\'overlay'}
    d.querySelector('.g-nom').addEventListener('input',d._majPrix);d.querySelector('.g-img').addEventListener('input',d._majPrix);
    const imIn=d.querySelector('.g-img');
    if(String(g.image||'').startsWith('data:')){imIn.value='';imIn.placeholder='✔ Image envoyée depuis ton PC (efface pour changer)';imIn.onkeydown=e=>{if(e.key==='Backspace'||e.key==='Delete'){g.image='';drawGifts();preview(false)}}}
@@ -1729,6 +1734,7 @@ function initEditor(){
     if(a==='upl'){upTarget=g;$('fGiftImg').value='';$('fGiftImg').click();return}
     if(a==='style'){openSt.has(g)?openSt.delete(g):openSt.add(g);drawGifts();return}
     if(a==='drag')return;
+    if(a==='off'){if(g.off)delete g.off;else g.off=true;drawGifts();preview(false);toast(g.off?'Cadeau masqué sur l\'overlay (toujours dans ta liste)':'Cadeau de nouveau affiché',2200);return}
     if(a==='dup'){const c=clone(g);arr.splice(i+1,0,c);if(openSt.has(g))openSt.add(c);drawGifts();preview(false);toast('Cadeau dupliqué');return}
     if(a==='del')arr.splice(i,1);
     if(a==='up'&&i>0)[arr[i-1],arr[i]]=[arr[i],arr[i-1]];
