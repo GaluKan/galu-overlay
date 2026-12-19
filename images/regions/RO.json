@@ -72,6 +72,12 @@
   "nomEn": "Coffee"
  },
  {
+  "nom": "coldy",
+  "pieces": 1,
+  "fichier": "coldy.webp",
+  "nomEn": "coldy"
+ },
+ {
   "nom": "Community Gift",
   "pieces": 1,
   "fichier": "community-gift.webp",
@@ -138,16 +144,16 @@
   "nomEn": "Glow Stick"
  },
  {
-  "nom": "Go Popular",
-  "pieces": 1,
-  "fichier": "go-popular.webp",
-  "nomEn": "Go Popular"
- },
- {
   "nom": "Go for it!",
   "pieces": 1,
   "fichier": "go-for-it.webp",
   "nomEn": "Go for it!"
+ },
+ {
+  "nom": "Go Popular",
+  "pieces": 1,
+  "fichier": "go-popular.webp",
+  "nomEn": "Go Popular"
  },
  {
   "nom": "Guardian Wings",
@@ -198,28 +204,16 @@
   "nomEn": "Ivory Grace"
  },
  {
-  "nom": "LIVE FEST 26",
-  "pieces": 1,
-  "fichier": "live-fest-26.webp",
-  "nomEn": "LIVE FEST 26"
- },
- {
-  "nom": "LUVE Cheer",
-  "pieces": 1,
-  "fichier": "luve-cheer.webp",
-  "nomEn": "LUVE Cheer"
- },
- {
-  "nom": "LUVX Cheer",
-  "pieces": 1,
-  "fichier": "luvx-cheer.webp",
-  "nomEn": "LUVX Cheer"
- },
- {
   "nom": "Little Acorn",
   "pieces": 1,
   "fichier": "little-acorn.webp",
   "nomEn": "Little Acorn"
+ },
+ {
+  "nom": "LIVE FEST 26",
+  "pieces": 1,
+  "fichier": "live-fest-26.webp",
+  "nomEn": "LIVE FEST 26"
  },
  {
   "nom": "Love KSA",
@@ -238,6 +232,18 @@
   "pieces": 1,
   "fichier": "love-you-so-much.webp",
   "nomEn": "Love you so much"
+ },
+ {
+  "nom": "LUVE Cheer",
+  "pieces": 1,
+  "fichier": "luve-cheer.webp",
+  "nomEn": "LUVE Cheer"
+ },
+ {
+  "nom": "LUVX Cheer",
+  "pieces": 1,
+  "fichier": "luvx-cheer.webp",
+  "nomEn": "LUVX Cheer"
  },
  {
   "nom": "Mantap",
@@ -330,16 +336,16 @@
   "nomEn": "Pop"
  },
  {
-  "nom": "Power Veil",
-  "pieces": 1,
-  "fichier": "power-veil.webp",
-  "nomEn": "Power Veil"
- },
- {
   "nom": "Power of Diamond",
   "pieces": 1,
   "fichier": "power-of-diamond.webp",
   "nomEn": "Power of Diamond"
+ },
+ {
+  "nom": "Power Veil",
+  "pieces": 1,
+  "fichier": "power-veil.webp",
+  "nomEn": "Power Veil"
  },
  {
   "nom": "Rainbow Tulip",
@@ -360,16 +366,16 @@
   "nomEn": "Rose"
  },
  {
-  "nom": "SEA Shell",
-  "pieces": 1,
-  "fichier": "sea-shell.webp",
-  "nomEn": "SEA Shell"
- },
- {
   "nom": "Santa’s Elf",
   "pieces": 1,
   "fichier": "santa-s-elf.webp",
   "nomEn": "Santa’s Elf"
+ },
+ {
+  "nom": "SEA Shell",
+  "pieces": 1,
+  "fichier": "sea-shell.webp",
+  "nomEn": "SEA Shell"
  },
  {
   "nom": "Slay",
@@ -460,12 +466,6 @@
   "pieces": 1,
   "fichier": "you-re-awesome.webp",
   "nomEn": "You're awesome"
- },
- {
-  "nom": "coldy",
-  "pieces": 1,
-  "fichier": "coldy.webp",
-  "nomEn": "coldy"
  },
  {
   "nom": "Team Bracelet",
@@ -996,6 +996,12 @@
   "nomEn": "Bubble Gum"
  },
  {
+  "nom": "Cáncer I",
+  "pieces": 99,
+  "fichier": "cancer-i.webp",
+  "nomEn": "Cáncer I"
+ },
+ {
   "nom": "Candy Blast",
   "pieces": 99,
   "fichier": "candy-blast.webp",
@@ -1038,12 +1044,6 @@
   "nomEn": "Wobbler"
  },
  {
-  "nom": "Cáncer I",
-  "pieces": 99,
-  "fichier": "cancer-i.webp",
-  "nomEn": "Cáncer I"
- },
- {
   "nom": "FEST Explorer",
   "pieces": 99,
   "fichier": "fest-explorer.webp",
@@ -1056,6 +1056,12 @@
   "nomEn": "Fiesta Accordion"
  },
  {
+  "nom": "Géminis I",
+  "pieces": 99,
+  "fichier": "geminis-i.webp",
+  "nomEn": "Géminis I"
+ },
+ {
   "nom": "Greeting Heart",
   "pieces": 99,
   "fichier": "greeting-heart.webp",
@@ -1066,12 +1072,6 @@
   "pieces": 99,
   "fichier": "groove-guitar.webp",
   "nomEn": "Groove Guitar"
- },
- {
-  "nom": "Géminis I",
-  "pieces": 99,
-  "fichier": "geminis-i.webp",
-  "nomEn": "Géminis I"
  },
  {
   "nom": "Hat and Mustache",
@@ -2016,18 +2016,6 @@
   "nomEn": "Kicker Challenge"
  },
  {
-  "nom": "LIVE Ranking Crown",
-  "pieces": 299,
-  "fichier": "live-ranking-crown.webp",
-  "nomEn": "LIVE Ranking Crown"
- },
- {
-  "nom": "LIVE Ranking Headband",
-  "pieces": 299,
-  "fichier": "live-ranking-headband.webp",
-  "nomEn": "LIVE Ranking Headband"
- },
- {
   "nom": "Labor Power",
   "pieces": 299,
   "fichier": "labor-power.webp",
@@ -2038,6 +2026,18 @@
   "pieces": 299,
   "fichier": "legend-crown.webp",
   "nomEn": "Legend Crown"
+ },
+ {
+  "nom": "LIVE Ranking Crown",
+  "pieces": 299,
+  "fichier": "live-ranking-crown.webp",
+  "nomEn": "LIVE Ranking Crown"
+ },
+ {
+  "nom": "LIVE Ranking Headband",
+  "pieces": 299,
+  "fichier": "live-ranking-headband.webp",
+  "nomEn": "LIVE Ranking Headband"
  },
  {
   "nom": "Love Call",
@@ -2442,16 +2442,16 @@
   "nomEn": "Confetti Bear"
  },
  {
-  "nom": "DJ Set",
-  "pieces": 399,
-  "fichier": "dj-set.webp",
-  "nomEn": "DJ Set"
- },
- {
   "nom": "Desert Survivals",
   "pieces": 399,
   "fichier": "desert-survivals.webp",
   "nomEn": "Desert Survivals"
+ },
+ {
+  "nom": "DJ Set",
+  "pieces": 399,
+  "fichier": "dj-set.webp",
+  "nomEn": "DJ Set"
  },
  {
   "nom": "Dreamy Hat",
@@ -3672,6 +3672,12 @@
   "nomEn": "Desert Tom"
  },
  {
+  "nom": "dinosaur",
+  "pieces": 1000,
+  "fichier": "dinosaur.webp",
+  "nomEn": "dinosaur"
+ },
+ {
   "nom": "Fairy Wings",
   "pieces": 1000,
   "fichier": "fr-fairy-wings-d9798a.webp",
@@ -3796,12 +3802,6 @@
   "pieces": 1000,
   "fichier": "worship-me.webp",
   "nomEn": "Worship Me"
- },
- {
-  "nom": "dinosaur",
-  "pieces": 1000,
-  "fichier": "dinosaur.webp",
-  "nomEn": "dinosaur"
  },
  {
   "nom": "Candy Puffs",
@@ -4680,12 +4680,6 @@
   "nomEn": "Flying Jets"
  },
  {
-  "nom": "LIVE on holiday",
-  "pieces": 5000,
-  "fichier": "live-on-holiday.webp",
-  "nomEn": "LIVE on holiday"
- },
- {
   "nom": "Leon's Sigil Cape",
   "pieces": 5000,
   "fichier": "leon-s-sigil-cape.webp",
@@ -4696,6 +4690,12 @@
   "pieces": 5000,
   "fichier": "let-fate-speak.webp",
   "nomEn": "Let Fate Speak"
+ },
+ {
+  "nom": "LIVE on holiday",
+  "pieces": 5000,
+  "fichier": "live-on-holiday.webp",
+  "nomEn": "LIVE on holiday"
  },
  {
   "nom": "Mystic Rod",
@@ -5454,16 +5454,16 @@
   "nomEn": "Dragon Flame"
  },
  {
-  "nom": "LIVE Legends",
-  "pieces": 29999,
-  "fichier": "live-legends.webp",
-  "nomEn": "LIVE Legends"
- },
- {
   "nom": "Lion",
   "pieces": 29999,
   "fichier": "lion.webp",
   "nomEn": "Lion"
+ },
+ {
+  "nom": "LIVE Legends",
+  "pieces": 29999,
+  "fichier": "live-legends.webp",
+  "nomEn": "LIVE Legends"
  },
  {
   "nom": "Majestic Genesis",

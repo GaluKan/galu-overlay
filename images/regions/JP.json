@@ -54,6 +54,12 @@
   "nomEn": "Club Cheers"
  },
  {
+  "nom": "coldy",
+  "pieces": 1,
+  "fichier": "coldy.webp",
+  "nomEn": "coldy"
+ },
+ {
   "nom": "Community Heart",
   "pieces": 1,
   "fichier": "community-heart.webp",
@@ -132,28 +138,16 @@
   "nomEn": "Ivory Grace"
  },
  {
-  "nom": "LIVE FEST 26",
-  "pieces": 1,
-  "fichier": "live-fest-26.webp",
-  "nomEn": "LIVE FEST 26"
- },
- {
-  "nom": "LUVE Cheer",
-  "pieces": 1,
-  "fichier": "luve-cheer.webp",
-  "nomEn": "LUVE Cheer"
- },
- {
-  "nom": "LUVX Cheer",
-  "pieces": 1,
-  "fichier": "luvx-cheer.webp",
-  "nomEn": "LUVX Cheer"
- },
- {
   "nom": "Little Acorn",
   "pieces": 1,
   "fichier": "little-acorn.webp",
   "nomEn": "Little Acorn"
+ },
+ {
+  "nom": "LIVE FEST 26",
+  "pieces": 1,
+  "fichier": "live-fest-26.webp",
+  "nomEn": "LIVE FEST 26"
  },
  {
   "nom": "Love KSA",
@@ -178,6 +172,18 @@
   "pieces": 1,
   "fichier": "love-you-so-much.webp",
   "nomEn": "Love you so much"
+ },
+ {
+  "nom": "LUVE Cheer",
+  "pieces": 1,
+  "fichier": "luve-cheer.webp",
+  "nomEn": "LUVE Cheer"
+ },
+ {
+  "nom": "LUVX Cheer",
+  "pieces": 1,
+  "fichier": "luvx-cheer.webp",
+  "nomEn": "LUVX Cheer"
  },
  {
   "nom": "Mantap",
@@ -340,12 +346,6 @@
   "pieces": 1,
   "fichier": "you-re-awesome.webp",
   "nomEn": "You're awesome"
- },
- {
-  "nom": "coldy",
-  "pieces": 1,
-  "fichier": "coldy.webp",
-  "nomEn": "coldy"
  },
  {
   "nom": "すれすれ",
@@ -792,6 +792,12 @@
   "nomEn": "Bubble Gum"
  },
  {
+  "nom": "Cáncer I",
+  "pieces": 99,
+  "fichier": "cancer-i.webp",
+  "nomEn": "Cáncer I"
+ },
+ {
   "nom": "Candy Blast",
   "pieces": 99,
   "fichier": "candy-blast.webp",
@@ -828,12 +834,6 @@
   "nomEn": "Wobbler"
  },
  {
-  "nom": "Cáncer I",
-  "pieces": 99,
-  "fichier": "cancer-i.webp",
-  "nomEn": "Cáncer I"
- },
- {
   "nom": "FEST Explorer",
   "pieces": 99,
   "fichier": "fest-explorer.webp",
@@ -846,6 +846,12 @@
   "nomEn": "Fiesta Accordion"
  },
  {
+  "nom": "Géminis I",
+  "pieces": 99,
+  "fichier": "geminis-i.webp",
+  "nomEn": "Géminis I"
+ },
+ {
   "nom": "Greeting Heart",
   "pieces": 99,
   "fichier": "greeting-heart.webp",
@@ -856,12 +862,6 @@
   "pieces": 99,
   "fichier": "groove-guitar.webp",
   "nomEn": "Groove Guitar"
- },
- {
-  "nom": "Géminis I",
-  "pieces": 99,
-  "fichier": "geminis-i.webp",
-  "nomEn": "Géminis I"
  },
  {
   "nom": "Hat and Mustache",
@@ -882,12 +882,6 @@
   "nomEn": "Heart KSA"
  },
  {
-  "nom": "LIVE On Air",
-  "pieces": 99,
-  "fichier": "live-on-air.webp",
-  "nomEn": "LIVE On Air"
- },
- {
   "nom": "Level-up Sparks",
   "pieces": 99,
   "fichier": "level-up-sparks.webp",
@@ -904,6 +898,12 @@
   "pieces": 99,
   "fichier": "little-crown.webp",
   "nomEn": "Little Crown"
+ },
+ {
+  "nom": "LIVE On Air",
+  "pieces": 99,
+  "fichier": "live-on-air.webp",
+  "nomEn": "LIVE On Air"
  },
  {
   "nom": "Love Painting",
@@ -1716,16 +1716,16 @@
   "nomEn": "Kicker Challenge"
  },
  {
-  "nom": "LIVE Ranking Headband",
-  "pieces": 299,
-  "fichier": "live-ranking-headband.webp",
-  "nomEn": "LIVE Ranking Headband"
- },
- {
   "nom": "Labor Power",
   "pieces": 299,
   "fichier": "labor-power.webp",
   "nomEn": "Labor Power"
+ },
+ {
+  "nom": "LIVE Ranking Headband",
+  "pieces": 299,
+  "fichier": "live-ranking-headband.webp",
+  "nomEn": "LIVE Ranking Headband"
  },
  {
   "nom": "Love Call",
@@ -2082,16 +2082,16 @@
   "nomEn": "Confetti Bear"
  },
  {
-  "nom": "DJ Set",
-  "pieces": 399,
-  "fichier": "dj-set.webp",
-  "nomEn": "DJ Set"
- },
- {
   "nom": "Desert Survivals",
   "pieces": 399,
   "fichier": "desert-survivals.webp",
   "nomEn": "Desert Survivals"
+ },
+ {
+  "nom": "DJ Set",
+  "pieces": 399,
+  "fichier": "dj-set.webp",
+  "nomEn": "DJ Set"
  },
  {
   "nom": "Dreamy Hat",
@@ -4848,16 +4848,16 @@
   "nomEn": "Dragon Flame"
  },
  {
-  "nom": "LIVE Legends",
-  "pieces": 29999,
-  "fichier": "live-legends.webp",
-  "nomEn": "LIVE Legends"
- },
- {
   "nom": "Lion",
   "pieces": 29999,
   "fichier": "lion.webp",
   "nomEn": "Lion"
+ },
+ {
+  "nom": "LIVE Legends",
+  "pieces": 29999,
+  "fichier": "live-legends.webp",
+  "nomEn": "LIVE Legends"
  },
  {
   "nom": "Majestic Genesis",
