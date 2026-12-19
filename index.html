@@ -173,6 +173,10 @@ button.wide{width:100%}
 #galGrid .gal.used>img{filter:grayscale(1);opacity:.4}
 #galGrid .gal.used>div{filter:grayscale(1);opacity:.5}
 #galGrid .gal.used:hover>img,#galGrid .gal.used.ok>img{opacity:.75}
+#galChips{display:flex;gap:5px;flex-wrap:wrap;margin:2px 0}
+#galChips button{padding:3px 9px;font-size:12px;border-radius:14px;background:rgba(255,216,77,.1);border:1px solid rgba(255,216,77,.35);color:#ffd84d}
+#galChips button.on{background:#ffd84d;color:#141414;font-weight:800}
+#galGrid .gal.first{outline:2px solid #ffd84d;outline-offset:2px}
 #galGrid .newTag{font-size:10px;color:#7dffb0;margin-top:2px}
 #galGrid .usedTag{position:absolute;top:6px;left:50%;transform:translateX(-50%);background:#e74c3c;color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;white-space:nowrap;z-index:2;filter:none}
 #galGrid{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
@@ -736,11 +740,19 @@ button.wide{width:100%}
   <div class="top"><b>🖼 Images des cadeaux</b><button id="galReload">↻</button><button id="galClose">✕</button></div>
   <div class="row" id="galTabs" style="margin:0"><button class="galTab" data-t="fav" id="tabFav" hidden>❤ Favoris</button><button class="galTab" data-t="new" id="tabNew" hidden>🆕 Nouveautés</button><button class="galTab on" data-t="mine" id="tabMine">⭐ Sélection</button><button class="galTab" data-t="fr" id="tabFr" hidden>🇫🇷 France</button><button class="galTab" data-t="pays" id="tabPays" hidden>🌍 Autres pays</button><select id="galPays" hidden style="width:auto;padding:5px 8px"></select><button class="galTab" data-t="all" id="tabAll">Tous les pays</button></div>
   <div class="row" id="galBar" style="margin:0;align-items:center">
-   <input id="galSearch" placeholder="Rechercher (rose, lion…)" style="flex:3">
+   <input id="galSearch" placeholder="Nom ou prix (rose, 99, 100-500, >1000…)" style="flex:3">
    <label style="flex:none;flex-direction:row;align-items:center;gap:6px;margin:0">Par page
     <select id="galPer" style="width:auto"><option value="50">50</option><option value="100">100</option><option value="200">200</option><option value="500">500</option><option value="0">Tous</option></select>
    </label>
   </div>
+  <div class="row" id="galFiltres" style="margin:0;align-items:center;gap:6px;flex-wrap:wrap">
+   <select id="galPrix" style="width:auto"><option value="">🪙 Tous les prix</option><option value="1-1">1 pièce</option><option value="2-9">2 à 9</option><option value="10-99">10 à 99</option><option value="100-499">100 à 499</option><option value="500-999">500 à 999</option><option value="1000-4999">1 000 à 4 999</option><option value="5000-9999">5 000 à 9 999</option><option value="10000-29999">10 000 à 29 999</option><option value="30000-">30 000 et plus</option></select>
+   <select id="galTheme" style="width:auto"></select>
+   <select id="galTri" style="width:auto"><option value="prix">↑ Prix croissant</option><option value="prix-">↓ Prix décroissant</option><option value="nom">A → Z</option></select>
+   <label class="chk" style="margin:0;font-size:13px;flex-direction:row;gap:5px;align-items:center"><input type="checkbox" id="galCacheUsed"> Masquer les déjà utilisés</label>
+   <button id="galRaz" title="Retirer les filtres" style="padding:5px 9px">✕ Filtres</button>
+  </div>
+  <div id="galChips"></div>
   <div id="galMsg"></div>
   <div id="galGrid"></div>
   <div id="galPages"></div>
@@ -2303,6 +2315,40 @@ $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''}
   };
   return d;
  }
+ // ----- Filtres de la galerie : prix, thème, tri -----
+ const GAL_THEMES={
+  noel:['🎄 Noël','christmas,xmas,santa,noel,noël,winter,hiver,snow,neige,holiday,reindeer,renne,elf,lutin,wreath,couronne,gingerbread,candy cane,mistletoe,frozen,cocoa,carol,jingle,sleigh,snowman,snowflake,penguin,festive'],
+  amour:['❤️ Amour','love,heart,coeur,cœur,kiss,bisou,rose,valentine,amour,romance,hug,câlin,calin,couple,ring,bague,cupid,marry,wedding'],
+  animaux:['🐾 Animaux','cat,chat,dog,chien,corgi,puppy,lion,tiger,tigre,bear,ours,panda,penguin,pingouin,rabbit,bunny,lapin,fox,renard,wolf,loup,bird,oiseau,owl,hibou,duck,canard,fish,poisson,whale,baleine,dolphin,dauphin,seal,phoque,horse,cheval,unicorn,licorne,dragon,monkey,singe,koala,lynx,leopard,eagle,aigle,falcon,faucon,frog,grenouille,squirrel,écureuil,hamster,turtle,tortue,shark,requin,butterfly,papillon,deer,cerf,sloth,giraffe,elephant,éléphant,crocodile,dino,paw,patte'],
+  vehicules:['🚗 Véhicules','car,voiture,truck,camion,jet,plane,avion,train,express,boat,bateau,yacht,ship,rocket,fusée,motor,moto,bike,vélo,helicopter,hélicoptère,bus,taxi,racing,course,ferrari,lambo,sports car,limo,submarine,ufo,spaceship,falcon,sleigh,traîneau,interstellar'],
+  fete:['🎉 Fête','party,fête,fete,confetti,firework,feu d\'artifice,balloon,ballon,celebrat,birthday,anniversaire,cake,gâteau,champagne,cheers,disco,dance,danse,festival,fest,carnival,trophy,trophée,gg,congrat,bravo,applause,crown,couronne'],
+  nourriture:['🍔 Nourriture','food,burger,pizza,donut,cookie,biscuit,cake,gâteau,ice cream,glace,candy,bonbon,chocolate,chocolat,coffee,café,tea,thé,banana,banane,cherry,cerise,apple,pomme,strawberry,fraise,juice,jus,milk,lait,cocoa,popcorn,taco,sushi,ramen,noodle,bread,pain,croissant,honey,miel,fruit,watermelon,pastèque,lollipop,sucette,macaron,baklava,sweet'],
+  fleurs:['🌸 Fleurs et nature','flower,fleur,rose,tulip,tulipe,sunflower,tournesol,blossom,cerisier,bloom,daisy,marguerite,lily,lys,garden,jardin,tree,arbre,palm,palmier,forest,forêt,leaf,feuille,wreath,garland,guirlande,clover,trèfle,cactus,mushroom,champi'],
+  luxe:['💎 Luxe','diamond,diamant,gold,golden,or,crown,couronne,king,roi,queen,reine,castle,château,palace,palais,yacht,mansion,treasure,trésor,jewel,bijou,money,argent,cash,rich,luxury,lux,royal,throne,trône,universe,univers,galaxy,galaxie,legend,légende'],
+  musique:['🎵 Musique','music,musique,song,chanson,dj,vinyl,vinyle,guitar,guitare,piano,drum,batterie,violin,violon,mic,micro,headphone,casque,melody,mélodie,rhythm,rythme,karaoke,singing,concert,accordion,accordéon,ukulele,saxophone,trumpet,trompette,album,radio,boombox,note'],
+  sport:['⚽ Sport','sport,football,foot,soccer,basketball,basket,tennis,golf,boxing,boxe,gloves,gants,trophy,trophée,medal,médaille,champion,goal,but,stadium,stade,racing,course,run,marathon,gym,muscle,surf,ski,skate,cheer,victory,victoire'],
+  mignon:['🧸 Mignons','cute,mignon,bear,ourson,teddy,bunny,lapin,kitty,chaton,puppy,chiot,baby,bébé,tiny,mini,little,petit,panda,hamster,duck,canard,penguin,pingouin,corgi,doll,poupée,plush,peluche,kawaii,sweet,doux,sakura,cherry blossom'],
+  live:['📺 LIVE et TikTok','live,tiktok,stream,ranking,classement,ticket,pass,fan club,club,team,équipe,vote,battle,match,gg,fest,festival,star,universe,galaxy,shuttle,rocket,super,mvp,vip'],
+  jeux:['🎮 Jeux','game,jeu,gaming,gamer,controller,manette,joystick,arcade,pixel,level,niveau,gg,boss,quest,quête,battle,bataille,sword,épée,shield,bouclier,dice,dé,card,carte,chess,échecs,puzzle,racing,wanted,ranking,classement,ticket,pass']
+ };
+ $('galTheme').innerHTML='<option value="">🏷 Tous les thèmes</option>'+Object.entries(GAL_THEMES).map(([k,[n]])=>`<option value="${k}">${n}</option>`).join('');
+ const motsTheme={};for(const k in GAL_THEMES)motsTheme[k]=GAL_THEMES[k][1].split(',').map(m=>m.trim().toLowerCase()).filter(Boolean);
+ const normTxt=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ function dansTheme(x,k){
+  const txt=' '+normTxt(x.nom+' '+(x.alias||'')+' '+(x.nomEn||'')+' '+x.path.replace(/^images\/(fr-)?/,'').replace(/[-_.]/g,' '))+' ';
+  // mot entier pour les mots courts, début de mot pour les autres (« santa » ne doit pas trouver « Nusantara »)
+  return motsTheme[k].some(m=>{const n=normTxt(m).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return new RegExp('(^|[^a-z])'+n+(n.length<=3?'([^a-z]|$)':'')).test(txt)});
+ }
+ // « 99 » = exactement 99 pièces ; « 100-500 » = entre les deux ; « >1000 » / « <50 » ; sinon recherche par nom
+ function filtrePrix(q){
+  let m;q=q.replace(/\s|pi[eè]ces?|coins?|🪙/gi,'');
+  if((m=q.match(/^(\d+)$/)))return p=>p===+m[1];
+  if((m=q.match(/^(\d+)-(\d+)$/)))return p=>p>=+m[1]&&p<=+m[2];
+  if((m=q.match(/^(>=?|\+)(\d+)$/)))return p=>p>=+m[2];
+  if((m=q.match(/^(\d+)\+$/)))return p=>p>=+m[1];
+  if((m=q.match(/^<=?(\d+)$/)))return p=>p<=+m[1];
+  return null;
+ }
  function drawGallery(keepPage){
   if(!keepPage)galPage=1;fusionAjouts();
   document.querySelectorAll('.galTab').forEach(t=>t.classList.toggle('on',t.dataset.t===galTab));
@@ -2315,9 +2361,23 @@ $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''}
   $('tabPays').hidden=!galPaysIdx.length;$('tabNew').hidden=!galNew.length;$('tabNew').textContent='🆕 Nouveautés ('+galNew.length+')';$('galPays').hidden=galTab!=='pays'||!galPaysIdx.length;
   const q=$('galSearch').value.trim().toLowerCase(), G=$('galGrid');G.innerHTML='';
   const src=galTab==='fav'?galFav:galTab==='mine'?(galMine||[]):galTab==='fr'?(galFr||[]):galTab==='pays'?(galPaysData[galPaysCode]||[]):galTab==='new'?galNew:(galCache||[]);
-  const found=src.filter(x=>!q||x.nom.toLowerCase().includes(q)||(x.alias&&x.alias.includes(q)));
+  const fp=q?filtrePrix(q):null,[pmin,pmax]=($('galPrix').value||'-').split('-').map(v=>v===''?null:+v),th=$('galTheme').value,tri=$('galTri').value;
+  const qn=normTxt(q);
+  const found=src.filter(x=>{
+   if(q){if(fp){if(x.pieces==null||!fp(x.pieces))return false}else if(!normTxt(x.nom).includes(qn)&&!(x.alias&&normTxt(x.alias).includes(qn)))return false}
+   if(pmin!=null&&(x.pieces==null||x.pieces<pmin))return false;
+   if(pmax!=null&&(x.pieces==null||x.pieces>pmax))return false;
+   if(th&&!dansTheme(x,th))return false;
+   if($('galCacheUsed').checked&&cur.cadeaux.some(g=>g!==galTarget&&(g.image===x.path||(g.nom&&giftKey(g.nom)===giftKey(x.nom)))))return false;
+   return true;
+  });
+  if(tri==='prix-')found.sort((a,b)=>(b.pieces??-1)-(a.pieces??-1));
+  else if(tri==='nom')found.sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));
+  else if(galTab!=='mine')found.sort((a,b)=>(a.pieces??1e9)-(b.pieces??1e9));
+  const filtre=!!(q||pmin!=null||pmax!=null||th||$('galCacheUsed').checked);$('galRaz').hidden=!($('galPrix').value||th||tri!=='prix'||q||$('galCacheUsed').checked);
+  $('galChips').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.c==='20000+'?'>20000':b.dataset.c)===q));
   $('galMsg').textContent=!src.length?(galTab==='fav'?'Pas encore de favoris : touche ♡ sur un cadeau.':galTab==='mine'?'La sélection est vide.':'Aucun cadeau dans le catalogue pour l\'instant.')
-   :q?found.length+' résultat'+(found.length>1?'s':''):'';
+   :filtre?found.length+' résultat'+(found.length>1?'s':''):'';
   const P=$('galPages');P.innerHTML='';
   if(galTab==='mine'&&!q){
    let last=null;
@@ -2328,6 +2388,7 @@ $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''}
   galPage=Math.min(Math.max(1,galPage),pages);
   const a=(galPage-1)*per;
   found.slice(a,a+per).forEach(x=>G.appendChild(tile(x)));
+  if(q){const f=G.querySelector('.gal');if(f){f.classList.add('first');f.title=(f.title?f.title+' — ':'')+'Entrée pour le choisir'}}
   G.scrollTop=0;
   if(found.length&&q)$('galMsg').textContent=found.length+' résultat'+(found.length>1?'s':'');
   if(pages<=1)return;
@@ -2364,6 +2425,18 @@ $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''}
  try{$('galPer').value=localStorage.getItem('galu-per')||'100'}catch(e){$('galPer').value='100'}
  $('galPer').onchange=e=>{try{localStorage.setItem('galu-per',e.target.value)}catch(err){};drawGallery()};
  document.querySelectorAll('.galTab').forEach(t=>t.onclick=()=>{galTab=t.dataset.t;drawGallery()});
+ // Prix les plus courants en un clic
+ const CHIPS=[1,5,10,15,20,30,50,99,100,149,199,299,399,499,999,1999,2999,4999,5999,9999,'20000+'];
+ $('galChips').innerHTML=CHIPS.map(c=>`<button data-c="${c}" title="${typeof c==='string'?'20 000 pièces et plus':'Exactement '+c+' pièces'}">🪙 ${typeof c==='string'?'20 000+':c.toLocaleString('fr-FR')}</button>`).join('');
+ $('galChips').querySelectorAll('button').forEach(b=>b.onclick=()=>{const v=b.dataset.c==='20000+'?'>20000':b.dataset.c;$('galSearch').value=$('galSearch').value===v?'':v;drawGallery()});
+ // Filtres retenus d'une fois sur l'autre
+ const GF='galu-filtres';
+ try{const f=JSON.parse(localStorage.getItem(GF)||'{}');if(f.prix!=null)$('galPrix').value=f.prix;if(f.theme!=null)$('galTheme').value=f.theme;if(f.tri)$('galTri').value=f.tri;$('galCacheUsed').checked=!!f.used}catch(e){}
+ const saveF=()=>{try{localStorage.setItem(GF,JSON.stringify({prix:$('galPrix').value,theme:$('galTheme').value,tri:$('galTri').value,used:$('galCacheUsed').checked}))}catch(e){}};
+ ['galPrix','galTheme','galTri','galCacheUsed'].forEach(id=>$(id).onchange=()=>{saveF();drawGallery()});
+ $('galRaz').onclick=()=>{$('galPrix').value='';$('galTheme').value='';$('galTri').value='prix';$('galCacheUsed').checked=false;$('galSearch').value='';saveF();drawGallery()};
+ // Entrée dans la recherche = prendre le premier résultat
+ $('galSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){const f=document.querySelector('#galGrid .gal');if(f){e.preventDefault();f.click()}}});
  $('galPays').onchange=async e=>{galPaysCode=e.target.value;try{localStorage.setItem('galu-pays',galPaysCode)}catch(x){};$('galMsg').textContent='Chargement…';await chargePays(galPaysCode);drawGallery()};
 
  refreshAll(true);

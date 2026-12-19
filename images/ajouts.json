@@ -1,27 +1,6 @@
 {
  "_info": "Cadeaux ajoutés à la main (absents de streamtoearn) et noms français vus dans TikTok. Ce fichier n'est jamais touché par la récupération automatique. nomsTikTok = nom exact reçu par Star-Pro (vérifié avec &debug).",
- "cadeaux": [
-  {
-   "nom": "Couronne de Noël",
-   "nomEn": "Christmas Wreath",
-   "pieces": 10,
-   "fichier": "couronne-de-noel.webp",
-   "pays": [
-    "FR"
-   ],
-   "date": "2026-12-17"
-  },
-  {
-   "nom": "Magie hivernale",
-   "nomEn": "Winter Magic",
-   "pieces": 19999,
-   "fichier": "winter-magic.webp",
-   "pays": [
-    "FR"
-   ],
-   "date": "2026-12-17"
-  }
- ],
+ "cadeaux": [],
  "nomsFr": {
   "santa-s-elf.webp": "Lutin du père Noël",
   "santa-s-mailbox.webp": "Boîte aux lettres du Père Noël",
@@ -42,12 +21,14 @@
   "cherry-blossom-bunny.webp": "Lapin à fleur de cerisier",
   "hand-heart.webp": "Cœur avec les mains",
   "confetti.webp": "Confettis",
-  "game-controller.webp": "Manette de jeu"
+  "game-controller.webp": "Manette de jeu",
+  "christmas-wreath.webp": "Couronne de Noël",
+  "winter-magic.webp": "Magie hivernale"
  },
  "nomsTikTok": {
-  "couronne-de-noel.webp": "Christmas Wreath",
   "santa-s-elf.webp": "Santa’s Elf",
   "say-hi-to-santa.webp": "Say Hi to Santa",
-  "smile-at-santa.webp": "Say Hi to Santa"
+  "smile-at-santa.webp": "Say Hi to Santa",
+  "christmas-wreath.webp": "Christmas Wreath"
  }
 }
