@@ -1,5 +1,5 @@
 {
- "_info": "Cadeaux ajoutés à la main (absents de streamtoearn) et noms français vus dans TikTok. Ce fichier n'est jamais touché par la récupération automatique.",
+ "_info": "Cadeaux ajoutés à la main (absents de streamtoearn) et noms français vus dans TikTok. Ce fichier n'est jamais touché par la récupération automatique. nomsTikTok = nom exact reçu par Star-Pro (vérifié avec &debug).",
  "cadeaux": [
   {
    "nom": "Couronne de Noël",
@@ -43,5 +43,11 @@
   "hand-heart.webp": "Cœur avec les mains",
   "confetti.webp": "Confettis",
   "game-controller.webp": "Manette de jeu"
+ },
+ "nomsTikTok": {
+  "couronne-de-noel.webp": "Christmas Wreath",
+  "santa-s-elf.webp": "Santa’s Elf",
+  "say-hi-to-santa.webp": "Say Hi to Santa",
+  "smile-at-santa.webp": "Say Hi to Santa"
  }
 }
