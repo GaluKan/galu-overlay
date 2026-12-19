@@ -592,6 +592,17 @@ button.wide{width:100%}
 .th-bloc .card.focus{transform:scale(1.06);box-shadow:inset 4px 4px 0 #c6c6c6,inset -4px -4px 0 #555,0 0 0 4px #fff}
 .th-bloc.anim .card,.th-bloc .anim .card{animation:pixelIn .6s steps(6) backwards}
 
+
+/* --- Console Shop (magasin de jeux vidéo) --- */
+.th-consoleshop .panel{background:linear-gradient(rgba(255,255,255,.04) 2px,transparent 2px) 0 0/100% 64px,linear-gradient(180deg,rgba(28,22,58,calc(.6 + var(--pa)*.4)),rgba(14,10,32,calc(.65 + var(--pa)*.35)));border-radius:10px;border:4px solid #2b2350;padding-top:48px}
+.th-consoleshop .panel>.deco{background:linear-gradient(90deg,#00d26a 0 25%,#ff3b3b 25% 50%,#2f8bff 50% 75%,#ffd21f 75%) top/100% 8px no-repeat;border-radius:6px 6px 0 0}
+.th-consoleshop .panel h1{font-family:'Press Start 2P',monospace;font-weight:400;font-size:.62em;color:#fff;letter-spacing:2px;text-shadow:0 0 10px #2f8bff,0 0 22px #b44bff,3px 3px 0 #1a1238;line-height:1.5}
+.th-consoleshop .card{background:linear-gradient(180deg,#3a3f4b 0 18%,#2a2e37 18%),#2a2e37;border:3px solid #15171c;border-radius:10px 10px 14px 14px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.15),0 6px 0 #101216}
+.th-consoleshop .card::before{content:'';position:absolute;left:12%;right:12%;top:20%;bottom:30%;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,0));border-radius:6px;border:2px solid rgba(255,255,255,.12);z-index:0}
+.th-consoleshop .card::after{content:'';position:absolute;top:6px;right:8px;width:30px;height:12px;border-radius:6px;background:radial-gradient(circle at 4px 6px,#00d26a 3px,transparent 3.5px),radial-gradient(circle at 12px 6px,#ff3b3b 3px,transparent 3.5px),radial-gradient(circle at 20px 6px,#2f8bff 3px,transparent 3.5px),radial-gradient(circle at 28px 6px,#ffd21f 3px,transparent 3.5px);z-index:3}
+.th-consoleshop .card:nth-child(4n+1){border-top-color:#00d26a}.th-consoleshop .card:nth-child(4n+2){border-top-color:#ff3b3b}.th-consoleshop .card:nth-child(4n+3){border-top-color:#2f8bff}.th-consoleshop .card:nth-child(4n){border-top-color:#ffd21f}
+.th-consoleshop .act,.th-consoleshop .nom{font-family:'Russo One',sans-serif;color:#fff;letter-spacing:1px;text-shadow:2px 2px 0 #000}
+.th-consoleshop .card.focus{transform:scale(1.07) translateY(-4px);box-shadow:inset 0 -6px 0 rgba(0,0,0,.35),0 10px 0 #101216,0 0 26px rgba(47,139,255,.7)}
 @keyframes bounceIn{0%{opacity:0;transform:scale(.3)}60%{opacity:1;transform:scale(1.08)}80%{transform:scale(.96)}}
 @keyframes flipIn{from{opacity:0;transform:perspective(800px) rotateY(-90deg)}}
 @keyframes swingIn{0%{opacity:0;transform:rotate(-12deg) translateY(-40px)}70%{opacity:1;transform:rotate(3deg)}}
@@ -775,14 +786,14 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
 const THEMES={
  neon:['Néon','#ff2d55'],verre:['Verre dépoli','#7c5cff'],sombre:['Minimal sombre','#00d1b2'],clair:['Minimal clair','#ff5a36'],
  pastel:['Pastel doux','#c48bff'],fete:['Fête','#ff2d95'],noel:['Noël','#d42a2a'],halloween:['Halloween','#ff8c1a'],
- police:['Police / RP','#1e6bff'],course:['Course','#e10600'],militaire:['Militaire','#d9c36a'],espace:['Espace','#6aa8ff'],cyber:['Cyberpunk','#fcee0a'],
+ consoleshop:['Console Shop','#2f8bff'],police:['Police / RP','#1e6bff'],course:['Course','#e10600'],militaire:['Militaire','#d9c36a'],espace:['Espace','#6aa8ff'],cyber:['Cyberpunk','#fcee0a'],
  pirate:['Pirate','#c9a24a'],medieval:['Médiéval','#e9c46a'],casino:['Casino','#d4af37'],foot:['Foot / Stade','#ffd400'],ferme:['Ferme','#ffd84d'],
  garage:['Garage','#ffcc00'],zombie:['Zombie','#6bd12f'],bloc:['Blocs pixel','#4e8a2e'],plage:['Plage / Été','#19c1d6'],comics:['BD / Comics','#e3001b'],
  street:['Street / Graffiti','#ff3df0'],synth:['Années 80','#ff3cc8'],glace:['Glace','#8fd0ff'],bonbon:['Bonbons','#ff5fa8'],luxe:['Luxe noir et or','#c9a227'],
  japon:['Japon','#e61e28'],feu:['Feu / Volcan','#ff6a00'],ocean:['Océan','#4fd8ff'],amour:['Saint-Valentin','#ff4f8b'],
  tcg:['Cartes à collectionner','#3fa9ff'],superette:['Supérette','#e5242a'],ville:['Ville la nuit','#ff2fa0'],farwest:['Far West','#b3261e'],
  survie:['Survie','#f2c100'],horreur:['Horreur','#8b0000'],arcade:['Arcade rétro','#00e5ff']};
-const THEME_GROUPS=[['Neutres',['neon','verre','sombre','clair','pastel','fete','noel','halloween']],['Ambiances de jeux',['tcg','superette','ville','farwest','survie','horreur','arcade']],
+const THEME_GROUPS=[['Neutres',['neon','verre','sombre','clair','pastel','fete','noel','halloween']],['Ambiances de jeux',['tcg','consoleshop','superette','ville','farwest','survie','horreur','arcade']],
  ['Jeux et RP',['police','course','militaire','garage','zombie','bloc','espace','cyber','pirate','medieval','casino','foot','ferme']],
  ['Styles',['comics','street','synth','luxe','japon','feu','ocean','glace','plage','bonbon','amour']]];
 /* ===== Comptes (Firebase) : colle ici la configuration de ton projet ===== */
