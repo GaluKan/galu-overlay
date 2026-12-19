@@ -66,22 +66,10 @@
   "nomEn": "Club Cheers"
  },
  {
-  "nom": "Club Cheers",
-  "pieces": 1,
-  "fichier": "fr-club-cheers-ef8921.webp",
-  "nomEn": null
- },
- {
   "nom": "Coffee",
   "pieces": 1,
   "fichier": "coffee.webp",
   "nomEn": "Coffee"
- },
- {
-  "nom": "coldy",
-  "pieces": 1,
-  "fichier": "coldy.webp",
-  "nomEn": "coldy"
  },
  {
   "nom": "Community Gift",
@@ -150,16 +138,16 @@
   "nomEn": "Glow Stick"
  },
  {
-  "nom": "Go for it!",
-  "pieces": 1,
-  "fichier": "go-for-it.webp",
-  "nomEn": "Go for it!"
- },
- {
   "nom": "Go Popular",
   "pieces": 1,
   "fichier": "go-popular.webp",
   "nomEn": "Go Popular"
+ },
+ {
+  "nom": "Go for it!",
+  "pieces": 1,
+  "fichier": "go-for-it.webp",
+  "nomEn": "Go for it!"
  },
  {
   "nom": "Guardian Wings",
@@ -210,16 +198,28 @@
   "nomEn": "Ivory Grace"
  },
  {
-  "nom": "Little Acorn",
-  "pieces": 1,
-  "fichier": "little-acorn.webp",
-  "nomEn": "Little Acorn"
- },
- {
   "nom": "LIVE FEST 26",
   "pieces": 1,
   "fichier": "live-fest-26.webp",
   "nomEn": "LIVE FEST 26"
+ },
+ {
+  "nom": "LUVE Cheer",
+  "pieces": 1,
+  "fichier": "luve-cheer.webp",
+  "nomEn": "LUVE Cheer"
+ },
+ {
+  "nom": "LUVX Cheer",
+  "pieces": 1,
+  "fichier": "luvx-cheer.webp",
+  "nomEn": "LUVX Cheer"
+ },
+ {
+  "nom": "Little Acorn",
+  "pieces": 1,
+  "fichier": "little-acorn.webp",
+  "nomEn": "Little Acorn"
  },
  {
   "nom": "Love KSA",
@@ -238,18 +238,6 @@
   "pieces": 1,
   "fichier": "love-you-so-much.webp",
   "nomEn": "Love you so much"
- },
- {
-  "nom": "LUVE Cheer",
-  "pieces": 1,
-  "fichier": "luve-cheer.webp",
-  "nomEn": "LUVE Cheer"
- },
- {
-  "nom": "LUVX Cheer",
-  "pieces": 1,
-  "fichier": "luvx-cheer.webp",
-  "nomEn": "LUVX Cheer"
  },
  {
   "nom": "Mamma Mia",
@@ -300,12 +288,6 @@
   "nomEn": "Music  Album"
  },
  {
-  "nom": "Music  Album",
-  "pieces": 1,
-  "fichier": "fr-music-album-21caa7.webp",
-  "nomEn": null
- },
- {
   "nom": "Music Mic",
   "pieces": 1,
   "fichier": "music-mic.webp",
@@ -354,16 +336,16 @@
   "nomEn": "Pop"
  },
  {
-  "nom": "Power of Diamond",
-  "pieces": 1,
-  "fichier": "power-of-diamond.webp",
-  "nomEn": "Power of Diamond"
- },
- {
   "nom": "Power Veil",
   "pieces": 1,
   "fichier": "power-veil.webp",
   "nomEn": "Power Veil"
+ },
+ {
+  "nom": "Power of Diamond",
+  "pieces": 1,
+  "fichier": "power-of-diamond.webp",
+  "nomEn": "Power of Diamond"
  },
  {
   "nom": "Rainbow",
@@ -390,16 +372,16 @@
   "nomEn": "Rose"
  },
  {
-  "nom": "Santa’s Elf",
-  "pieces": 1,
-  "fichier": "santa-s-elf.webp",
-  "nomEn": "Santa’s Elf"
- },
- {
   "nom": "SEA Shell",
   "pieces": 1,
   "fichier": "sea-shell.webp",
   "nomEn": "SEA Shell"
+ },
+ {
+  "nom": "Santa’s Elf",
+  "pieces": 1,
+  "fichier": "santa-s-elf.webp",
+  "nomEn": "Santa’s Elf"
  },
  {
   "nom": "Shield",
@@ -508,6 +490,12 @@
   "pieces": 1,
   "fichier": "you-re-awesome.webp",
   "nomEn": "You're awesome"
+ },
+ {
+  "nom": "coldy",
+  "pieces": 1,
+  "fichier": "coldy.webp",
+  "nomEn": "coldy"
  },
  {
   "nom": "Team Bracelet",
@@ -628,12 +616,6 @@
   "pieces": 9,
   "fichier": "club-power.webp",
   "nomEn": "Club Power"
- },
- {
-  "nom": "Club Power",
-  "pieces": 9,
-  "fichier": "fr-club-power-d560ca.webp",
-  "nomEn": null
  },
  {
   "nom": "Super Popular",
@@ -1056,12 +1038,6 @@
   "nomEn": "Bubble Gum"
  },
  {
-  "nom": "Cáncer I",
-  "pieces": 99,
-  "fichier": "cancer-i.webp",
-  "nomEn": "Cáncer I"
- },
- {
   "nom": "Candy Blast",
   "pieces": 99,
   "fichier": "candy-blast.webp",
@@ -1086,12 +1062,6 @@
   "nomEn": "Club Victory"
  },
  {
-  "nom": "Club Victory",
-  "pieces": 99,
-  "fichier": "fr-club-victory-078faa.webp",
-  "nomEn": null
- },
- {
   "nom": "Cow-napping",
   "pieces": 99,
   "fichier": "cow-napping.webp",
@@ -1110,6 +1080,12 @@
   "nomEn": "Wobbler"
  },
  {
+  "nom": "Cáncer I",
+  "pieces": 99,
+  "fichier": "cancer-i.webp",
+  "nomEn": "Cáncer I"
+ },
+ {
   "nom": "FEST Explorer",
   "pieces": 99,
   "fichier": "fest-explorer.webp",
@@ -1122,12 +1098,6 @@
   "nomEn": "Fiesta Accordion"
  },
  {
-  "nom": "Géminis I",
-  "pieces": 99,
-  "fichier": "geminis-i.webp",
-  "nomEn": "Géminis I"
- },
- {
   "nom": "Greeting Heart",
   "pieces": 99,
   "fichier": "greeting-heart.webp",
@@ -1138,6 +1108,12 @@
   "pieces": 99,
   "fichier": "groove-guitar.webp",
   "nomEn": "Groove Guitar"
+ },
+ {
+  "nom": "Géminis I",
+  "pieces": 99,
+  "fichier": "geminis-i.webp",
+  "nomEn": "Géminis I"
  },
  {
   "nom": "Hat and Mustache",
@@ -1302,12 +1278,6 @@
   "nomEn": "Hand Heart"
  },
  {
-  "nom": "Hand Heart",
-  "pieces": 100,
-  "fichier": "fr-hand-heart-47e908.webp",
-  "nomEn": null
- },
- {
   "nom": "Heart My Earthling",
   "pieces": 100,
   "fichier": "heart-my-earthling.webp",
@@ -1366,12 +1336,6 @@
   "pieces": 100,
   "fichier": "shell-energy.webp",
   "nomEn": "Shell Energy"
- },
- {
-  "nom": "Shell Energy",
-  "pieces": 100,
-  "fichier": "fr-shell-energy-78a1b6.webp",
-  "nomEn": null
  },
  {
   "nom": "Singing Magic",
@@ -1820,14 +1784,8 @@
  {
   "nom": "Magic Genie",
   "pieces": 200,
-  "fichier": "sugar-whiskers.webp",
+  "fichier": "magic-genie.webp",
   "nomEn": "Sugar Whiskers"
- },
- {
-  "nom": "Magic Genie",
-  "pieces": 200,
-  "fichier": "fr-magic-genie-c75054.webp",
-  "nomEn": null
  },
  {
   "nom": "Semsemia",
@@ -2130,18 +2088,6 @@
   "nomEn": "Kicker Challenge"
  },
  {
-  "nom": "Labor Power",
-  "pieces": 299,
-  "fichier": "labor-power.webp",
-  "nomEn": "Labor Power"
- },
- {
-  "nom": "Legend Crown",
-  "pieces": 299,
-  "fichier": "legend-crown.webp",
-  "nomEn": "Legend Crown"
- },
- {
   "nom": "LIVE Ranking Crown",
   "pieces": 299,
   "fichier": "live-ranking-crown.webp",
@@ -2152,6 +2098,18 @@
   "pieces": 299,
   "fichier": "live-ranking-headband.webp",
   "nomEn": "LIVE Ranking Headband"
+ },
+ {
+  "nom": "Labor Power",
+  "pieces": 299,
+  "fichier": "labor-power.webp",
+  "nomEn": "Labor Power"
+ },
+ {
+  "nom": "Legend Crown",
+  "pieces": 299,
+  "fichier": "legend-crown.webp",
+  "nomEn": "Legend Crown"
  },
  {
   "nom": "Love Call",
@@ -2490,12 +2448,6 @@
   "nomEn": "Vinyl Flip"
  },
  {
-  "nom": "Vinyl Flip",
-  "pieces": 349,
-  "fichier": "fr-vinyl-flip-6a9048.webp",
-  "nomEn": null
- },
- {
   "nom": "Singing frogs",
   "pieces": 398,
   "fichier": "singing-frogs.webp",
@@ -2544,16 +2496,16 @@
   "nomEn": "Confetti Bear"
  },
  {
-  "nom": "Desert Survivals",
-  "pieces": 399,
-  "fichier": "desert-survivals.webp",
-  "nomEn": "Desert Survivals"
- },
- {
   "nom": "DJ Set",
   "pieces": 399,
   "fichier": "dj-set.webp",
   "nomEn": "DJ Set"
+ },
+ {
+  "nom": "Desert Survivals",
+  "pieces": 399,
+  "fichier": "desert-survivals.webp",
+  "nomEn": "Desert Survivals"
  },
  {
   "nom": "Dreamy Hat",
@@ -3426,12 +3378,6 @@
   "nomEn": "Mystery Box"
  },
  {
-  "nom": "Mystery Box",
-  "pieces": 500,
-  "fichier": "fr-mystery-box-072142.webp",
-  "nomEn": null
- },
- {
   "nom": "Out Pops Jollie!",
   "pieces": 500,
   "fichier": "out-pops-jollie.webp",
@@ -3708,12 +3654,6 @@
   "nomEn": "Grand show"
  },
  {
-  "nom": "Grand show",
-  "pieces": 999,
-  "fichier": "fr-grand-show-f77726.webp",
-  "nomEn": null
- },
- {
   "nom": "Lucky Airdrop Box",
   "pieces": 999,
   "fichier": "lucky-airdrop-box.webp",
@@ -3760,12 +3700,6 @@
   "pieces": 1000,
   "fichier": "desert-tom.webp",
   "nomEn": "Desert Tom"
- },
- {
-  "nom": "dinosaur",
-  "pieces": 1000,
-  "fichier": "dinosaur.webp",
-  "nomEn": "dinosaur"
  },
  {
   "nom": "Fairy Wings",
@@ -3892,6 +3826,12 @@
   "pieces": 1000,
   "fichier": "worship-me.webp",
   "nomEn": "Worship Me"
+ },
+ {
+  "nom": "dinosaur",
+  "pieces": 1000,
+  "fichier": "dinosaur.webp",
+  "nomEn": "dinosaur"
  },
  {
   "nom": "Candy Puffs",
@@ -4668,12 +4608,6 @@
   "nomEn": "Sage’s Venture"
  },
  {
-  "nom": "Sage’s Venture",
-  "pieces": 4999,
-  "fichier": "fr-sage-s-venture-d0676b.webp",
-  "nomEn": null
- },
- {
   "nom": "Sports Car",
   "pieces": 4999,
   "fichier": "sports-car.webp",
@@ -4764,6 +4698,12 @@
   "nomEn": "Flying Jets"
  },
  {
+  "nom": "LIVE on holiday",
+  "pieces": 5000,
+  "fichier": "live-on-holiday.webp",
+  "nomEn": "LIVE on holiday"
+ },
+ {
   "nom": "Leon's Sigil Cape",
   "pieces": 5000,
   "fichier": "leon-s-sigil-cape.webp",
@@ -4776,12 +4716,6 @@
   "nomEn": "Let Fate Speak"
  },
  {
-  "nom": "LIVE on holiday",
-  "pieces": 5000,
-  "fichier": "live-on-holiday.webp",
-  "nomEn": "LIVE on holiday"
- },
- {
   "nom": "Mystic Rod",
   "pieces": 5000,
   "fichier": "mystic-rod.webp",
@@ -4792,12 +4726,6 @@
   "pieces": 5000,
   "fichier": "seaside-romance.webp",
   "nomEn": "Seaside Romance"
- },
- {
-  "nom": "Seaside Romance",
-  "pieces": 5000,
-  "fichier": "fr-seaside-romance-610396.webp",
-  "nomEn": null
  },
  {
   "nom": "Unicorn Fantasy",
@@ -5112,12 +5040,6 @@
   "nomEn": "Falcon"
  },
  {
-  "nom": "Falcon",
-  "pieces": 10999,
-  "fichier": "fr-falcon-1d9154.webp",
-  "nomEn": null
- },
- {
   "nom": "Glider",
   "pieces": 10999,
   "fichier": "glider.webp",
@@ -5168,14 +5090,8 @@
  {
   "nom": "Daylight Debut",
   "pieces": 13999,
-  "fichier": "fr-daylight-debut-c45ea1.webp",
-  "nomEn": null
- },
- {
-  "nom": "Daylight Debut",
-  "pieces": 13999,
   "fichier": "daylight-debut.webp",
-  "nomEn": "Daylight Debut"
+  "nomEn": null
  },
  {
   "nom": "Spaceship",
@@ -5236,12 +5152,6 @@
   "pieces": 15000,
   "fichier": "black-wolf.webp",
   "nomEn": "Black Wolf"
- },
- {
-  "nom": "Black Wolf",
-  "pieces": 15000,
-  "fichier": "fr-black-wolf-e43f4f.webp",
-  "nomEn": null
  },
  {
   "nom": "Community Support",
@@ -5532,16 +5442,16 @@
   "nomEn": "Dragon Flame"
  },
  {
-  "nom": "Lion",
-  "pieces": 29999,
-  "fichier": "lion.webp",
-  "nomEn": "Lion"
- },
- {
   "nom": "LIVE Legends",
   "pieces": 29999,
   "fichier": "live-legends.webp",
   "nomEn": "LIVE Legends"
+ },
+ {
+  "nom": "Lion",
+  "pieces": 29999,
+  "fichier": "lion.webp",
+  "nomEn": "Lion"
  },
  {
   "nom": "Majestic Genesis",

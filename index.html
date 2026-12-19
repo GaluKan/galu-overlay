@@ -151,6 +151,9 @@ button.wide{width:100%}
 @keyframes plus{0%{opacity:0;transform:translateY(20%) scale(.6)}15%{opacity:1;transform:translateY(0) scale(1.15)}100%{opacity:0;transform:translateY(-120%) scale(1)}}
 @keyframes reached{50%{transform:scale(1.1);filter:brightness(1.3)}}
 .g-imgrow button{padding:4px 9px;flex-shrink:0}
+.g-nomrow{display:flex;gap:6px;align-items:center}.g-nomrow .g-nom{flex:1;min-width:0}
+.g-prix{flex-shrink:0;font-size:12px;font-weight:800;color:#ffd84d;background:rgba(255,216,77,.12);border:1px solid rgba(255,216,77,.35);border-radius:8px;padding:3px 7px;white-space:nowrap}
+.g-prix:empty{display:none}
 .g-evts{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12px;color:var(--mut)}
 .g-evts button{padding:3px 7px;font-size:12px;opacity:.55}
 .g-evts button.on{opacity:1;background:#f5c542;color:#141414;border-color:#f5c542;font-weight:700}
@@ -1124,7 +1127,12 @@ const TEST_KEY=giftKey('AlerteTest'),FOLLOW_KEY=giftKey('Follow'), LEVEL_KEYS=ne
 const alertQ=[];let alertBusy=false,alertCur=null;
 // Gros cadeau : valeur en pièces envoyée par Star-Pro ({pieces}), anti-doublon pendant un combo
 // Prix des cadeaux : celui envoyé par Star-Pro, sinon celui du catalogue (images/cadeaux.json) × le nombre
-const PRIX={},IMGCAT={},NOMCAT={};
+const PRIX={},IMGCAT={},NOMCAT={},PRIXF={};
+// Prix d'une tuile : par son nom (ou ses noms équivalents), sinon par son image du catalogue
+function prixDe(g){
+ for(const k of tileKeys({...g,evts:[]}))if(PRIX[k])return PRIX[k];
+ const f=String(g.image||'').replace(/^images\//,'');return PRIXF[f]||0;
+}
 // Noms équivalents (français / anglais) d'un même cadeau : une tuile « Couronne de Noël » réagit aussi à « Christmas Wreath »
 const ALIAS={};
 Promise.all(['images/cadeaux.json','images/france.json','images/ajouts.json'].map(u=>fetch(u).then(r=>r.ok?r.json():[]).catch(()=>[]))).then(js=>{
@@ -1137,9 +1145,9 @@ Promise.all(['images/cadeaux.json','images/france.json','images/ajouts.json'].ma
  for(const f in (aj.nomsTikTok||{})){note(f,aj.nomsTikTok[f]);const c=cat.find(x=>x.fichier===f);if(c)note(f,c.nom);if(aj.nomsFr&&aj.nomsFr[f])note(f,aj.nomsFr[f])}
  Object.values(parFichier).forEach(set=>{if(set.size<2)return;const l=[...set];l.forEach(k=>{ALIAS[k]=[...new Set([...(ALIAS[k]||[]),...l])]})});
  return js.map(j=>Array.isArray(j)?j:(j.cadeaux||[]));
-}).then(ls=>ls.flat().forEach(x=>{
- if(!x||!(x.pieces>0))return;[x.nom,x.nomEn].forEach(n=>{if(n){const k=giftKey(n);if(!(k in PRIX))PRIX[k]=x.pieces;if(x.fichier&&!(k in IMGCAT))IMGCAT[k]='images/'+x.fichier;if(!(k in NOMCAT))NOMCAT[k]=x.nom}});
-}));
+}).then(ls=>{ls.flat().forEach(x=>{
+ if(!x||!(x.pieces>0))return;[x.nom,x.nomEn].forEach(n=>{if(n){const k=giftKey(n);if(!(k in PRIX))PRIX[k]=x.pieces;if(x.fichier&&!(k in IMGCAT))IMGCAT[k]='images/'+x.fichier;if(x.fichier&&!(x.fichier in PRIXF))PRIXF[x.fichier]=x.pieces;if(!(k in NOMCAT))NOMCAT[k]=x.nom}});
+});document.querySelectorAll('#giftList .gift').forEach(d=>d._majPrix&&d._majPrix())});
 const piecesOf=d=>{
  const v=parseInt(String(d.pieces??'').replace(/[^\d]/g,''),10),sp=isNaN(v)?0:v;
  const nb=Math.max(1,parseInt(d.nombre,10)||1),cat=(PRIX[giftKey(d.cadeau)]||0)*nb;
@@ -1671,7 +1679,7 @@ function initEditor(){
   $('nbGifts').textContent=cur.cadeaux.length;
   cur.cadeaux.forEach((g,i)=>{
    const d=document.createElement('div');d.className='gift';
-   d.innerHTML=`<input class="g-ico" title="Emoji"><div class="g-main"><input class="g-nom" placeholder="Nom du cadeau"><div class="g-imgrow"><input class="g-act" placeholder="Texte (ex. : JET)"><input class="g-act2" placeholder="2e ligne en couleur (ex. : MAGIQUE)"></div><div class="g-imgrow"><input class="g-img" placeholder="Image : lien ou images/rose.png"><button data-a="gal" title="Choisir dans la galerie">🖼</button><button data-a="upl" title="Envoyer une image depuis ton PC (ex. : capture de ton véhicule)">📤</button></div><div class="g-evts"></div><div class="g-goal"></div></div><div class="g-btns"><button data-a="drag" class="drag" title="Glisser pour déplacer">⠿</button><button data-a="style" title="Couleurs de ce cadeau">🎨</button><button data-a="up" title="Monter">↑</button><button data-a="dup" title="Dupliquer ce cadeau">⧉</button><button data-a="down" title="Descendre">↓</button><button data-a="del" title="Supprimer">✕</button></div>`;
+   d.innerHTML=`<input class="g-ico" title="Emoji"><div class="g-main"><div class="g-nomrow"><input class="g-nom" placeholder="Nom du cadeau"><span class="g-prix" title="Prix du cadeau (catalogue)"></span></div><div class="g-imgrow"><input class="g-act" placeholder="Texte (ex. : JET)"><input class="g-act2" placeholder="2e ligne en couleur (ex. : MAGIQUE)"></div><div class="g-imgrow"><input class="g-img" placeholder="Image : lien ou images/rose.png"><button data-a="gal" title="Choisir dans la galerie">🖼</button><button data-a="upl" title="Envoyer une image depuis ton PC (ex. : capture de ton véhicule)">📤</button></div><div class="g-evts"></div><div class="g-goal"></div></div><div class="g-btns"><button data-a="drag" class="drag" title="Glisser pour déplacer">⠿</button><button data-a="style" title="Couleurs de ce cadeau">🎨</button><button data-a="up" title="Monter">↑</button><button data-a="dup" title="Dupliquer ce cadeau">⧉</button><button data-a="down" title="Descendre">↓</button><button data-a="del" title="Supprimer">✕</button></div>`;
    const f={'g-ico':'icone','g-nom':'nom','g-img':'image'};
    // Texte sur 2 champs (stocké « ligne 1 | ligne 2 »)
    const a1=d.querySelector('.g-act'),a2=d.querySelector('.g-act2');
@@ -1679,6 +1687,10 @@ function initEditor(){
    const joinAct=()=>{const x=a1.value.trim(),y=a2.value.trim();g.action=y?(x+' | '+y):x;soon()};
    a1.oninput=a2.oninput=joinAct;
    for(const cls in f){const inp=d.querySelector('.'+cls);inp.value=g[f[cls]]||'';inp.oninput=()=>{g[f[cls]]=inp.value;soon();if(cls==='g-img')thumb()}}
+   // Prix du cadeau (catalogue), mis à jour quand on change le nom ou l'image
+   const px=d.querySelector('.g-prix');
+   d._majPrix=()=>{const p=prixDe(g);px.textContent=p?'🪙 '+p.toLocaleString('fr-FR'):''};d._majPrix();
+   d.querySelector('.g-nom').addEventListener('input',d._majPrix);d.querySelector('.g-img').addEventListener('input',d._majPrix);
    const imIn=d.querySelector('.g-img');
    if(String(g.image||'').startsWith('data:')){imIn.value='';imIn.placeholder='✔ Image envoyée depuis ton PC (efface pour changer)';imIn.onkeydown=e=>{if(e.key==='Backspace'||e.key==='Delete'){g.image='';drawGifts();preview(false)}}}
    const ge=d.querySelector('.g-evts');
@@ -2225,16 +2237,16 @@ $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''}
  const prettify=f=>f.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').replace(/^\w/,c=>c.toUpperCase());
  let nomsTT={};const galNomAuto=new WeakMap(); // nom mis automatiquement par la galerie (on peut le remplacer en changeant d'image)
  let nomsFr={},ajouts=[],fusionFaite=false,fusionAjouts=()=>{};
- const mapJson=arr=>arr.map(x=>nomsFr[x.fichier]?{nom:nomsFr[x.fichier],nomEn:x.nomEn||x.nom,pieces:x.pieces,groupe:x.groupe||'',alias:(x.nom+' '+(x.nomEn||'')).toLowerCase(),path:'images/'+x.fichier}:({nom:x.nom,nomEn:x.nomEn||null,pieces:x.pieces,groupe:x.groupe||'',alias:(x.nomEn||'').toLowerCase(),path:'images/'+x.fichier}));
+ const mapJson=arr=>arr.map(x=>nomsFr[x.fichier]?{nom:nomsFr[x.fichier],nomEn:x.nom,pieces:x.pieces,groupe:x.groupe||'',alias:(x.nom+' '+(x.nomEn||'')).toLowerCase(),path:'images/'+x.fichier}:({nom:x.nom,nomEn:null,pieces:x.pieces,groupe:x.groupe||'',alias:(x.nomEn||'').toLowerCase(),path:'images/'+x.fichier}));
  async function loadGallery(force){
   if(galCache&&!force)return;
   try{const r=await fetch('images/ajouts.json?t='+Date.now());const j=r.ok?await r.json():{};nomsFr=j.nomsFr||{};nomsTT=j.nomsTikTok||{};ajouts=j.cadeaux||[]}catch(e){nomsFr={};ajouts=[]}
-  const ajoute=(liste,filtre)=>{if(!liste)return liste;const vus=new Set(liste.map(x=>x.path));ajouts.filter(filtre).forEach(a=>{const m=mapJson([a])[0];m.alias=(a.nomEn||'').toLowerCase();if(!vus.has(m.path))liste.push(m);else{const i=liste.findIndex(x=>x.path===m.path);liste[i]={...liste[i],nom:a.nom,pieces:a.pieces??liste[i].pieces}}});return liste.sort((a,b)=>(a.pieces??1e9)-(b.pieces??1e9)||a.nom.localeCompare(b.nom,'fr'))};
+  const ajoute=(liste,filtre)=>{if(!liste)return liste;const vus=new Set(liste.map(x=>x.path));ajouts.filter(filtre).forEach(a=>{const m=mapJson([a])[0];m.alias=(a.nomEn||'').toLowerCase();m.nomEn=a.nomEn||null;if(!vus.has(m.path))liste.push(m);else{const i=liste.findIndex(x=>x.path===m.path);liste[i]={...liste[i],nomEn:a.nomEn||liste[i].nomEn||liste[i].nom,nom:a.nom,pieces:a.pieces??liste[i].pieces}}});return liste.sort((a,b)=>(a.pieces??1e9)-(b.pieces??1e9)||a.nom.localeCompare(b.nom,'fr'))};
   fusionFaite=false;
   fusionAjouts=()=>{if(fusionFaite||!galCache)return;fusionFaite=true;
    ajoute(galFr,a=>(a.pays||[]).includes('FR'));ajoute(galCache,()=>true);
    const lim=new Date(Date.now()-7*864e5).toISOString().slice(0,10);
-   ajouts.filter(a=>a.date&&a.date>=lim).forEach(a=>{const m=mapJson([a])[0];if(!galNew.some(x=>x.path===m.path))galNew.unshift({...m,alias:(a.nomEn||'').toLowerCase(),date:a.date,pays:a.pays||[]})});
+   ajouts.filter(a=>a.date&&a.date>=lim).forEach(a=>{const m=mapJson([a])[0];m.nomEn=a.nomEn||null;if(!galNew.some(x=>x.path===m.path))galNew.unshift({...m,alias:(a.nomEn||'').toLowerCase(),date:a.date,pays:a.pays||[]})});
   };
   try{const r=await fetch('images/mes-cadeaux.json?t='+Date.now());galMine=r.ok?mapJson(await r.json()):[]}catch(e){galMine=[]}
   try{const r=await fetch('images/france.json?t='+Date.now());galFr=r.ok?mapJson(await r.json()):[]}catch(e){galFr=[]}

@@ -225,9 +225,25 @@ async function scrapeRegion(code) {
       keepRegions.add(fichier);
       out.push({ nom, pieces: nums.length ? Number(nums[nums.length - 1]) : (cat?.pieces ?? null), fichier, nomEn: cat?.nom || null });
     }
-    out.sort((a, b) => (a.pieces ?? 1e9) - (b.pieces ?? 1e9) || a.nom.localeCompare(b.nom, 'fr'));
-    return out;
+    return dedoublonne(out).sort((a, b) => (a.pieces ?? 1e9) - (b.pieces ?? 1e9) || a.nom.localeCompare(b.nom, 'fr'));
   } finally { await pg.close().catch(() => { }); }
+}
+// Doublons : même nom + même prix avec deux images (le site sert parfois deux fois le même cadeau).
+// On garde l'image « officielle » (nom-du-cadeau.webp du catalogue), sinon celle dont le nom correspond, sinon la première.
+const fichiersCatalogue = new Set(result.map(r => r.fichier));
+function dedoublonne(liste) {
+  const groupes = new Map();
+  for (const x of liste) {
+    const k = String(x.nom).toLowerCase().replace(/\s+/g, ' ').trim() + '|' + (x.pieces ?? '');
+    (groupes.get(k) || groupes.set(k, []).get(k)).push(x);
+  }
+  return [...groupes.values()].map(g => {
+    if (g.length === 1) return g[0];
+    const sl = slug(g[0].nom);
+    const officiel = [...fichiersCatalogue].find(f => f.replace(/\.[a-z0-9]+$/i, '') === sl);
+    if (officiel) return { ...g[0], fichier: officiel };
+    return g.find(x => x.fichier.replace(/\.[a-z0-9]+$/i, '') === sl) || g.find(x => x.fichier.startsWith('fr-' + sl + '-')) || g[0];
+  });
 }
 await fs.mkdir(`${OUT}/regions`, { recursive: true });
 const index = [];
