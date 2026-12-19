@@ -2223,9 +2223,9 @@ $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''}
   return {owner:m[1],repo:(seg&&!seg.includes('.'))?seg:m[1]+'.github.io'};
  }
  const prettify=f=>f.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').replace(/^\w/,c=>c.toUpperCase());
- let nomsTT={};
+ let nomsTT={};const galNomAuto=new WeakMap(); // nom mis automatiquement par la galerie (on peut le remplacer en changeant d'image)
  let nomsFr={},ajouts=[],fusionFaite=false,fusionAjouts=()=>{};
- const mapJson=arr=>arr.map(x=>nomsFr[x.fichier]?{nom:nomsFr[x.fichier],pieces:x.pieces,groupe:x.groupe||'',alias:(x.nom+' '+(x.nomEn||'')).toLowerCase(),path:'images/'+x.fichier}:({nom:x.nom,pieces:x.pieces,groupe:x.groupe||'',alias:(x.nomEn||'').toLowerCase(),path:'images/'+x.fichier}));
+ const mapJson=arr=>arr.map(x=>nomsFr[x.fichier]?{nom:nomsFr[x.fichier],nomEn:x.nomEn||x.nom,pieces:x.pieces,groupe:x.groupe||'',alias:(x.nom+' '+(x.nomEn||'')).toLowerCase(),path:'images/'+x.fichier}:({nom:x.nom,nomEn:x.nomEn||null,pieces:x.pieces,groupe:x.groupe||'',alias:(x.nomEn||'').toLowerCase(),path:'images/'+x.fichier}));
  async function loadGallery(force){
   if(galCache&&!force)return;
   try{const r=await fetch('images/ajouts.json?t='+Date.now());const j=r.ok?await r.json():{};nomsFr=j.nomsFr||{};nomsTT=j.nomsTikTok||{};ajouts=j.cadeaux||[]}catch(e){nomsFr={};ajouts=[]}
@@ -2282,7 +2282,11 @@ $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''}
   }
   d.onclick=()=>{
    if(dejaG&&!d.classList.contains('ok')){d.classList.add('ok');toast('Déjà utilisé dans cet overlay : reclique pour l\'ajouter quand même',3500);return}
-   galTarget.image=x.path;if(!galTarget.nom)galTarget.nom=x.nom;
+   // Nom du cadeau = le nom exact que TikTok / Star-Pro envoie (sinon le nom anglais du catalogue), jamais la traduction
+   const nomTT=nomsTT[x.path.replace(/^images\//,'')]||x.nomEn||x.nom;
+   const ancienImg=galNomAuto.get(galTarget);galTarget.image=x.path;
+   if(!galTarget.nom||galTarget.nom===ancienImg||galTarget.nom===x.nom)galTarget.nom=nomTT;
+   galNomAuto.set(galTarget,nomTT);
    $('modal').hidden=true;drawGifts();preview(false);toast(x.nom+' ajouté ✔');
   };
   return d;
