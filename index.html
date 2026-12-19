@@ -1613,12 +1613,13 @@ function initEditor(){
    const d=document.createElement('div');d.className='saved'+(o.id===cur.id?' on':'');
    const lbl={grille:'plein écran',bas:'bandeau bas',haut:'bandeau haut',droite:'colonne droite',gauche:'colonne gauche'}[o.disposition]||'';
    const live=cloud()&&liveId===o.id;
-   d.innerHTML=`<div><b></b><small>${live?'<span style="color:#ff3b5c;font-weight:800">● EN DIRECT</span> · ':''}${o.cadeaux.length} cadeau${o.cadeaux.length>1?'x':''} · ${lbl}</small></div>${cloud()?`<button class="goLive" title="Mettre en direct sur le lien unique" style="${live?'background:#ff3b5c;border-color:#ff3b5c':''}">📺</button>`:''}<button class="del" title="Supprimer">🗑</button>`;
+   d.innerHTML=`<div><b></b><small>${live?'<span style="color:#ff3b5c;font-weight:800">● EN DIRECT</span> · ':''}${o.cadeaux.length} cadeau${o.cadeaux.length>1?'x':''} · ${lbl}</small></div>${cloud()?`<button class="goLive" title="Mettre en direct sur le lien unique" style="${live?'background:#ff3b5c;border-color:#ff3b5c':''}">📺</button>`:''}<button class="dupO" title="Dupliquer cet overlay">⧉</button><button class="del" title="Supprimer">🗑</button>`;
    d.querySelector('b').textContent=o.nom||'Sans nom';
    d.onclick=()=>{cur=clone(o);syncBase=cloud()?norm(o):null;setLast(o.id);refreshAll(true);
     let auto=false;try{auto=localStorage.getItem('galu_autoDirect')==='1'}catch(e){}
     if(auto&&liveId&&o.id!==liveId)goLive(o);else toast('« '+(o.nom||'Sans nom')+' » chargé')};
    const gl=d.querySelector('.goLive');if(gl)gl.onclick=e=>{e.stopPropagation();goLive(o)};
+   d.querySelector('.dupO').onclick=e=>{e.stopPropagation();dupliquer(o)};
    d.querySelector('.del').onclick=e=>{
     e.stopPropagation();
     if(!confirm('Supprimer « '+(o.nom||'Sans nom')+' » ?'))return;
@@ -1912,7 +1913,15 @@ $('bAdd').onclick=()=>{cur.cadeaux.push({icone:'🎁',nom:'',action:'',image:''}
  };
  $('bNew').onclick=()=>{cur={...defaut(),nom:'Nouvel overlay',titre:'',cadeaux:[]};refreshAll(false);$('iNom').select()};
  $('bUndo').onclick=()=>histGo(-1);$('bRedo').onclick=()=>histGo(1);
- $('bDup').onclick=()=>{cur=clone(cur);cur.id=uid();cur.nom+=' (copie)';refreshAll(false);toast('Copie créée : pense à sauvegarder')};
+ // Dupliquer un overlay : la copie est ouverte et enregistrée tout de suite (jamais mise en direct toute seule)
+ function dupliquer(o){
+  const c=clone(o);c.id=uid();c.nom=(o.nom||'Sans nom').replace(/ \(copie( \d+)?\)$/,'')+' (copie)';
+  let k=2;while(saved.some(x=>x.nom===c.nom))c.nom=(o.nom||'Sans nom').replace(/ \(copie( \d+)?\)$/,'')+' (copie '+(k++)+')';
+  delete c.maj;delete c.owner;delete c.modele;
+  cur=c;syncBase=null;setLast(c.id);refreshAll(false);
+  $('bSave').click();toast('« '+c.nom+' » créé : modifie-le sans toucher à l\'original',3500);
+ }
+ $('bDup').onclick=()=>dupliquer(cur);
  const link=()=>{
   const base=location.href.split('#')[0];
   return cloud()&&saved.some(o=>o.id===cur.id)?base+'#f='+cur.id:base+'#o='+enc({...cur,id:undefined,maj:undefined});
