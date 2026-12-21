@@ -60,6 +60,12 @@
   "nomEn": "coldy"
  },
  {
+  "nom": "Community Gift",
+  "pieces": 1,
+  "fichier": "community-gift.webp",
+  "nomEn": "Community Gift"
+ },
+ {
   "nom": "Community Heart",
   "pieces": 1,
   "fichier": "community-heart.webp",
@@ -346,12 +352,6 @@
   "pieces": 1,
   "fichier": "you-re-awesome.webp",
   "nomEn": "You're awesome"
- },
- {
-  "nom": "すれすれ",
-  "pieces": 1,
-  "fichier": "cadeau-8.webp",
-  "nomEn": "すれすれ"
  },
  {
   "nom": "Team Bracelet",
@@ -3342,7 +3342,7 @@
   "nomEn": "Galaxy"
  },
  {
-  "nom": "Giraffe",
+  "nom": "Gerry the Giraffe",
   "pieces": 1000,
   "fichier": "giraffe.webp",
   "nomEn": "Giraffe"
@@ -4497,7 +4497,7 @@
   "nom": "Falcon",
   "pieces": 10999,
   "fichier": "falcon.webp",
-  "nomEn": null
+  "nomEn": "Falcon"
  },
  {
   "nom": "Glider",
@@ -4798,6 +4798,12 @@
   "pieces": 22500,
   "fichier": "siren-s-aria.webp",
   "nomEn": "Siren's Aria"
+ },
+ {
+  "nom": "The King of Stage",
+  "pieces": 23000,
+  "fichier": "the-king-of-stage.webp",
+  "nomEn": "The King of Stage"
  },
  {
   "nom": "Infinite Heart",

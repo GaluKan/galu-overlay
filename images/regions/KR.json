@@ -1,5 +1,11 @@
 [
  {
+  "nom": "2026",
+  "pieces": 1,
+  "fichier": "2026.webp",
+  "nomEn": "2026"
+ },
+ {
   "nom": "A Shard of Hope",
   "pieces": 1,
   "fichier": "a-shard-of-hope.webp",
@@ -196,6 +202,12 @@
   "pieces": 1,
   "fichier": "my-first-rose.webp",
   "nomEn": "My First Rose"
+ },
+ {
+  "nom": "Nusantara Coin",
+  "pieces": 1,
+  "fichier": "nusantara-coin.webp",
+  "nomEn": "Nusantara Coin"
  },
  {
   "nom": "Oldies",
@@ -526,6 +538,12 @@
   "pieces": 10,
   "fichier": "treasure-s-key.webp",
   "nomEn": "Treasure's Key"
+ },
+ {
+  "nom": "Xmas Teddy",
+  "pieces": 10,
+  "fichier": "xmas-teddy.webp",
+  "nomEn": "Xmas Teddy"
  },
  {
   "nom": "Bravo!",
@@ -904,6 +922,12 @@
   "pieces": 100,
   "fichier": "mountain-baby.webp",
   "nomEn": "Mountain Baby"
+ },
+ {
+  "nom": "Nusantara Treasure",
+  "pieces": 100,
+  "fichier": "nusantara-treasure.webp",
+  "nomEn": "Nusantara Treasure"
  },
  {
   "nom": "Power Chip",
@@ -2694,6 +2718,12 @@
   "nomEn": "Drum Pop"
  },
  {
+  "nom": "Eureka Moment",
+  "pieces": 500,
+  "fichier": "eureka-moment.webp",
+  "nomEn": "Eureka Moment"
+ },
+ {
   "nom": "Gem Gun",
   "pieces": 500,
   "fichier": "gem-gun.webp",
@@ -2986,6 +3016,12 @@
   "pieces": 700,
   "fichier": "sax-appeal.webp",
   "nomEn": "Sax Appeal"
+ },
+ {
+  "nom": "Teddy Random Box",
+  "pieces": 799,
+  "fichier": "teddy-random-box.webp",
+  "nomEn": "Teddy Random Box"
  },
  {
   "nom": "Which Bro?",
@@ -3510,6 +3546,12 @@
   "nomEn": "Stage Dive"
  },
  {
+  "nom": "2026 Blind box",
+  "pieces": 2026,
+  "fichier": "2026-blind-box.webp",
+  "nomEn": "2026 Blind box"
+ },
+ {
   "nom": "Whale Diving",
   "pieces": 2150,
   "fichier": "whale-diving.webp",
@@ -3657,6 +3699,12 @@
   "nom": "Match Maniac",
   "pieces": 2999,
   "fichier": "fr-match-maniac-0b24be.webp",
+  "nomEn": null
+ },
+ {
+  "nom": "Misty Maniac",
+  "pieces": 2999,
+  "fichier": "fr-misty-maniac-77945a.webp",
   "nomEn": null
  },
  {
@@ -4026,6 +4074,12 @@
   "nomEn": "Unicorn Fantasy"
  },
  {
+  "nom": "Xmas Music Box",
+  "pieces": 5000,
+  "fichier": "xmas-music-box.webp",
+  "nomEn": "Xmas Music Box"
+ },
+ {
   "nom": "Fluffy Buddies",
   "pieces": 5388,
   "fichier": "fluffy-buddies.webp",
@@ -4164,6 +4218,12 @@
   "nomEn": "Snowy Bear"
  },
  {
+  "nom": "Nusantara Wonder",
+  "pieces": 7000,
+  "fichier": "nusantara-wonder.webp",
+  "nomEn": "Nusantara Wonder"
+ },
+ {
   "nom": "Rally Car",
   "pieces": 7000,
   "fichier": "rally-car.webp",
@@ -4269,7 +4329,7 @@
   "nom": "Falcon",
   "pieces": 10999,
   "fichier": "falcon.webp",
-  "nomEn": null
+  "nomEn": "Falcon"
  },
  {
   "nom": "Glider",
@@ -4458,6 +4518,12 @@
   "nomEn": "White Tiger"
  },
  {
+  "nom": "LIVE best stage",
+  "pieces": 16999,
+  "fichier": "live-best-stage.webp",
+  "nomEn": "LIVE best stage"
+ },
+ {
   "nom": "Amusement Park",
   "pieces": 17000,
   "fichier": "amusement-park.webp",
@@ -4540,6 +4606,12 @@
   "pieces": 20000,
   "fichier": "tiktok-shuttle.webp",
   "nomEn": "TikTok Shuttle"
+ },
+ {
+  "nom": "Xmas Shopping",
+  "pieces": 20000,
+  "fichier": "xmas-shopping.webp",
+  "nomEn": "Xmas Shopping"
  },
  {
   "nom": "Legacy in Bloom",

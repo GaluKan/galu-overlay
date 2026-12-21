@@ -36,12 +36,6 @@
   "nomEn": "Cake Slice"
  },
  {
-  "nom": "CALVITO",
-  "pieces": 1,
-  "fichier": "calvito.webp",
-  "nomEn": "CALVITO"
- },
- {
   "nom": "Candy Cane",
   "pieces": 1,
   "fichier": "candy-cane.webp",
@@ -70,6 +64,12 @@
   "pieces": 1,
   "fichier": "coldy.webp",
   "nomEn": "coldy"
+ },
+ {
+  "nom": "Community Gift",
+  "pieces": 1,
+  "fichier": "community-gift.webp",
+  "nomEn": "Community Gift"
  },
  {
   "nom": "Community Heart",

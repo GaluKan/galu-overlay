@@ -78,12 +78,6 @@
   "nomEn": "coldy"
  },
  {
-  "nom": "Community Gift",
-  "pieces": 1,
-  "fichier": "community-gift.webp",
-  "nomEn": "Community Gift"
- },
- {
   "nom": "Community Heart",
   "pieces": 1,
   "fichier": "community-heart.webp",
@@ -202,6 +196,12 @@
   "pieces": 1,
   "fichier": "ivory-grace.webp",
   "nomEn": "Ivory Grace"
+ },
+ {
+  "nom": "Lellini Verde",
+  "pieces": 1,
+  "fichier": "lellini-verde.webp",
+  "nomEn": "Lellini Verde"
  },
  {
   "nom": "Little Acorn",
@@ -5037,7 +5037,7 @@
   "nom": "Falcon",
   "pieces": 10999,
   "fichier": "falcon.webp",
-  "nomEn": "Falcon"
+  "nomEn": null
  },
  {
   "nom": "Glider",

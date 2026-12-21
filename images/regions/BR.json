@@ -1,11 +1,5 @@
 [
  {
-  "nom": "0FPS",
-  "pieces": 1,
-  "fichier": "0fps.webp",
-  "nomEn": "0FPS"
- },
- {
   "nom": "2026",
   "pieces": 1,
   "fichier": "2026.webp",
@@ -52,6 +46,12 @@
   "pieces": 1,
   "fichier": "coldy.webp",
   "nomEn": "coldy"
+ },
+ {
+  "nom": "Community Gift",
+  "pieces": 1,
+  "fichier": "community-gift.webp",
+  "nomEn": "Community Gift"
  },
  {
   "nom": "Community Heart",
@@ -3198,7 +3198,7 @@
   "nomEn": "Galaxy"
  },
  {
-  "nom": "Gerry the Giraffe",
+  "nom": "Giraffe",
   "pieces": 1000,
   "fichier": "giraffe.webp",
   "nomEn": "Giraffe"
@@ -4365,7 +4365,7 @@
   "nom": "Falcon",
   "pieces": 10999,
   "fichier": "falcon.webp",
-  "nomEn": null
+  "nomEn": "Falcon"
  },
  {
   "nom": "Glider",
@@ -4407,7 +4407,7 @@
   "nom": "Daylight Debut",
   "pieces": 13999,
   "fichier": "daylight-debut.webp",
-  "nomEn": "Daylight Debut"
+  "nomEn": null
  },
  {
   "nom": "Monster Truck",

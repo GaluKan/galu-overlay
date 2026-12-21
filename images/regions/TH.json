@@ -54,12 +54,6 @@
   "nomEn": "coldy"
  },
  {
-  "nom": "Community Gift",
-  "pieces": 1,
-  "fichier": "community-gift.webp",
-  "nomEn": "Community Gift"
- },
- {
   "nom": "Community Heart",
   "pieces": 1,
   "fichier": "community-heart.webp",
@@ -226,6 +220,12 @@
   "pieces": 1,
   "fichier": "my-first-rose.webp",
   "nomEn": "My First Rose"
+ },
+ {
+  "nom": "NeoX17",
+  "pieces": 1,
+  "fichier": "neox17.webp",
+  "nomEn": "NeoX17"
  },
  {
   "nom": "Nusantara Coin",
@@ -4443,7 +4443,7 @@
   "nom": "Falcon",
   "pieces": 10999,
   "fichier": "falcon.webp",
-  "nomEn": null
+  "nomEn": "Falcon"
  },
  {
   "nom": "Glider",

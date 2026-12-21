@@ -36,12 +36,6 @@
   "nomEn": "Candy Cane"
  },
  {
-  "nom": "Chimi",
-  "pieces": 1,
-  "fichier": "chimi.webp",
-  "nomEn": "Chimi"
- },
- {
   "nom": "Club Cheers",
   "pieces": 1,
   "fichier": "club-cheers.webp",
@@ -52,6 +46,12 @@
   "pieces": 1,
   "fichier": "coldy.webp",
   "nomEn": "coldy"
+ },
+ {
+  "nom": "Community Gift",
+  "pieces": 1,
+  "fichier": "community-gift.webp",
+  "nomEn": "Community Gift"
  },
  {
   "nom": "Community Heart",
@@ -3402,7 +3402,7 @@
   "nomEn": "Galaxy"
  },
  {
-  "nom": "Gerry the Giraffe",
+  "nom": "Giraffe",
   "pieces": 1000,
   "fichier": "giraffe.webp",
   "nomEn": "Giraffe"
@@ -4521,7 +4521,7 @@
   "nom": "Falcon",
   "pieces": 10999,
   "fichier": "falcon.webp",
-  "nomEn": null
+  "nomEn": "Falcon"
  },
  {
   "nom": "Glider",

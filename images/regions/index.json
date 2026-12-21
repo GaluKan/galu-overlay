@@ -17,7 +17,7 @@
  {
   "code": "CA",
   "nom": "Canada",
-  "nb": 815
+  "nb": 808
  },
  {
   "code": "MA",
@@ -42,12 +42,12 @@
  {
   "code": "US",
   "nom": "États-Unis",
-  "nb": 847
+  "nb": 840
  },
  {
   "code": "GB",
   "nom": "Royaume-Uni",
-  "nb": 763
+  "nb": 823
  },
  {
   "code": "DE",
@@ -72,7 +72,7 @@
  {
   "code": "NL",
   "nom": "Pays-Bas",
-  "nb": 860
+  "nb": 785
  },
  {
   "code": "PL",
@@ -122,12 +122,12 @@
  {
   "code": "JP",
   "nom": "Japon",
-  "nb": 827
+  "nb": 828
  },
  {
   "code": "KR",
   "nom": "Corée du Sud",
-  "nb": 790
+  "nb": 802
  },
  {
   "code": "ID",

@@ -84,12 +84,6 @@
   "nomEn": "coldy"
  },
  {
-  "nom": "Community Gift",
-  "pieces": 1,
-  "fichier": "community-gift.webp",
-  "nomEn": "Community Gift"
- },
- {
   "nom": "Community Heart",
   "pieces": 1,
   "fichier": "community-heart.webp",
@@ -412,6 +406,12 @@
   "pieces": 1,
   "fichier": "steven-wingman.webp",
   "nomEn": "Steven Wingman"
+ },
+ {
+  "nom": "Team Maxi",
+  "pieces": 1,
+  "fichier": "team-maxi.webp",
+  "nomEn": "Team Maxi"
  },
  {
   "nom": "Thumbs Up",
@@ -5121,7 +5121,7 @@
   "nom": "Falcon",
   "pieces": 10999,
   "fichier": "falcon.webp",
-  "nomEn": "Falcon"
+  "nomEn": null
  },
  {
   "nom": "Glider",
@@ -5276,8 +5276,8 @@
  {
   "nom": "Gaming Console",
   "pieces": 15000,
-  "fichier": "fr-gaming-console-3fb6d2.webp",
-  "nomEn": null
+  "fichier": "gaming-console.webp",
+  "nomEn": "Gaming Console"
  },
  {
   "nom": "Go Big Stallion",

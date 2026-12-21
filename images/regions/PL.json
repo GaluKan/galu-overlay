@@ -72,6 +72,12 @@
   "nomEn": "coldy"
  },
  {
+  "nom": "Community Gift",
+  "pieces": 1,
+  "fichier": "community-gift.webp",
+  "nomEn": "Community Gift"
+ },
+ {
   "nom": "Community Heart",
   "pieces": 1,
   "fichier": "community-heart.webp",
@@ -184,12 +190,6 @@
   "pieces": 1,
   "fichier": "ivory-grace.webp",
   "nomEn": "Ivory Grace"
- },
- {
-  "nom": "Jobi7 Minus",
-  "pieces": 1,
-  "fichier": "jobi7-minus.webp",
-  "nomEn": "Jobi7 Minus"
  },
  {
   "nom": "Little Acorn",

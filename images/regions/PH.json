@@ -60,6 +60,12 @@
   "nomEn": "coldy"
  },
  {
+  "nom": "Community Gift",
+  "pieces": 1,
+  "fichier": "community-gift.webp",
+  "nomEn": "Community Gift"
+ },
+ {
   "nom": "Community Heart",
   "pieces": 1,
   "fichier": "community-heart.webp",
@@ -346,12 +352,6 @@
   "pieces": 1,
   "fichier": "you-re-awesome.webp",
   "nomEn": "You're awesome"
- },
- {
-  "nom": "Zhopperz Crew",
-  "pieces": 1,
-  "fichier": "zhopperz-crew.webp",
-  "nomEn": "Zhopperz Crew"
  },
  {
   "nom": "Team Bracelet",
@@ -4527,7 +4527,7 @@
   "nom": "Falcon",
   "pieces": 10999,
   "fichier": "falcon.webp",
-  "nomEn": null
+  "nomEn": "Falcon"
  },
  {
   "nom": "Glider",
@@ -4652,8 +4652,8 @@
  {
   "nom": "Gaming Console",
   "pieces": 15000,
-  "fichier": "fr-gaming-console-3fb6d2.webp",
-  "nomEn": null
+  "fichier": "gaming-console.webp",
+  "nomEn": "Gaming Console"
  },
  {
   "nom": "Gobble Grab",

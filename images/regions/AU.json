@@ -4593,7 +4593,7 @@
   "nom": "Falcon",
   "pieces": 10999,
   "fichier": "falcon.webp",
-  "nomEn": "Falcon"
+  "nomEn": null
  },
  {
   "nom": "Glider",
@@ -4647,7 +4647,7 @@
   "nom": "Daylight Debut",
   "pieces": 13999,
   "fichier": "daylight-debut.webp",
-  "nomEn": null
+  "nomEn": "Daylight Debut"
  },
  {
   "nom": "Monster Truck",

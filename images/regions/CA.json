@@ -390,12 +390,6 @@
   "nomEn": "Pumpkin Pie"
  },
  {
-  "nom": "Shelly's Hat",
-  "pieces": 5,
-  "fichier": "shelly-s-hat.webp",
-  "nomEn": "Shelly's Hat"
- },
- {
   "nom": "South Coast Vibes",
   "pieces": 5,
   "fichier": "south-coast-vibes.webp",
@@ -480,12 +474,6 @@
   "nomEn": "Friendship Necklace"
  },
  {
-  "nom": "Gaming Console",
-  "pieces": 10,
-  "fichier": "gaming-console.webp",
-  "nomEn": "Gaming Console"
- },
- {
   "nom": "Gold Boxing Gloves",
   "pieces": 10,
   "fichier": "gold-boxing-gloves.webp",
@@ -538,12 +526,6 @@
   "pieces": 10,
   "fichier": "magic-feather.webp",
   "nomEn": "Magic Feather"
- },
- {
-  "nom": "Present Surprise",
-  "pieces": 10,
-  "fichier": "present-surprise.webp",
-  "nomEn": "Present Surprise"
  },
  {
   "nom": "Rosa",
@@ -616,6 +598,12 @@
   "pieces": 15,
   "fichier": "lyric-mail.webp",
   "nomEn": "Lyric Mail"
+ },
+ {
+  "nom": "Trumpet",
+  "pieces": 15,
+  "fichier": "trumpet.webp",
+  "nomEn": "Trumpet"
  },
  {
   "nom": "Embrace Destiny",
@@ -1494,12 +1482,6 @@
   "nomEn": null
  },
  {
-  "nom": "Ostrich Attack",
-  "pieces": 249,
-  "fichier": "ostrich-attack.webp",
-  "nomEn": "Ostrich Attack"
- },
- {
   "nom": "Palm Breeze",
   "pieces": 249,
   "fichier": "palm-breeze.webp",
@@ -1786,12 +1768,6 @@
   "pieces": 299,
   "fichier": "rookies-cup.webp",
   "nomEn": "Rookies Cup"
- },
- {
-  "nom": "Safari Hat",
-  "pieces": 299,
-  "fichier": "safari-hat.webp",
-  "nomEn": "Safari Hat"
  },
  {
   "nom": "Sax Groove",
@@ -2526,12 +2502,6 @@
   "nomEn": "Xmas Tree Hat"
  },
  {
-  "nom": "Binoculars",
-  "pieces": 450,
-  "fichier": "binoculars.webp",
-  "nomEn": "Binoculars"
- },
- {
   "nom": "Celebration Hat",
   "pieces": 450,
   "fichier": "celebration-hat.webp",
@@ -2904,12 +2874,6 @@
   "nomEn": "Mystery Box"
  },
  {
-  "nom": "Ostrich Stampede",
-  "pieces": 500,
-  "fichier": "ostrich-stampede.webp",
-  "nomEn": "Ostrich Stampede"
- },
- {
   "nom": "Out Pops Jollie!",
   "pieces": 500,
   "fichier": "out-pops-jollie.webp",
@@ -3094,12 +3058,6 @@
   "pieces": 700,
   "fichier": "colorful-wings.webp",
   "nomEn": "Colorful Wings"
- },
- {
-  "nom": "Nigel's Bike",
-  "pieces": 700,
-  "fichier": "nigel-s-bike.webp",
-  "nomEn": "Nigel's Bike"
  },
  {
   "nom": "Sax Appeal",

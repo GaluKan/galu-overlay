@@ -5139,7 +5139,7 @@
   "nom": "Daylight Debut",
   "pieces": 13999,
   "fichier": "daylight-debut.webp",
-  "nomEn": "Daylight Debut"
+  "nomEn": null
  },
  {
   "nom": "Monster Truck",
@@ -5222,8 +5222,8 @@
  {
   "nom": "Gaming Console",
   "pieces": 15000,
-  "fichier": "fr-gaming-console-3fb6d2.webp",
-  "nomEn": null
+  "fichier": "gaming-console.webp",
+  "nomEn": "Gaming Console"
  },
  {
   "nom": "Go Big Stallion",
