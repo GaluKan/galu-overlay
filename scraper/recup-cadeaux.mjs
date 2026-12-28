@@ -272,14 +272,18 @@ for (const [code, nomPays] of Object.entries(PAYS)) {
       l = await scrapeRegion(code);
     }
     if (precedent.length > 100 && l.length && recouvre(l, precedent) < 0.9) {
-      // toujours suspect : on garde l'ancienne liste, plus les vrais nouveaux cadeaux déjà connus dans le catalogue mondial
-      debug.regions[code] = `gardé l'ancienne liste (${precedent.length}) : le site a renvoyé un autre pays`;
-      index.push({ code, nom: nomPays, nb: precedent.length });
-      continue;
+      // toujours suspect (le site mélange les pays) : on garde l'ancienne liste ET on ajoute les nouveaux cadeaux,
+      // sauf ceux qui portent clairement le nom d'un autre pays
+      const etranger = /uae|ksa|qatar|egypt|morocco|dubai|yalla|habibi|saudi|arabian|bosphorus|tombala|kokina|darbuka|\boud\b|\bnoor\b|desert|dune|camel|harbour bridge/i;
+      const k = x => x.nom.toLowerCase().trim() + '|' + x.pieces, deja = new Set(precedent.map(k));
+      const ajout = code === 'FR' ? l.filter(x => !deja.has(k(x)) && !etranger.test(x.nom)) : l.filter(x => !deja.has(k(x)));
+      l = [...precedent, ...ajout];
+      debug.regions[code + '_suspect'] = `liste du site douteuse : ancienne gardée + ${ajout.length} nouveaux`;
     }
     // fusion douce : un cadeau absent cette fois (site incomplet) n'est pas perdu tant qu'il existe au catalogue
     const cles = new Set(l.map(x => x.nom.toLowerCase() + '|' + x.pieces));
     const garde = precedent.filter(x => !cles.has(x.nom.toLowerCase() + '|' + x.pieces) && result.some(r => r.nom === x.nom));
+    // en cas de doublon, l'entrée récupérée maintenant (l) passe devant l'ancienne
     l = dedoublonne([...l, ...garde]).sort((a, b) => (a.pieces ?? 1e9) - (b.pieces ?? 1e9) || a.nom.localeCompare(b.nom, 'fr'));
     debug.regions[code] = l.length;
     if (!l.length) continue;
