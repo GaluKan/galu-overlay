@@ -257,9 +257,30 @@ function dedoublonne(liste) {
 await fs.mkdir(`${OUT}/regions`, { recursive: true });
 const index = [];
 debug.regions = {};
+// Garde-fou : le site renvoie parfois la liste d'un AUTRE pays (ex. France = Algérie/Arabie saoudite).
+// On compare avec la liste précédente du même pays : si elle a trop changé, on réessaie, puis on garde l'ancienne.
+const noms = l => new Set(l.map(x => x.nom));
+const recouvre = (a, b) => { const A = noms(a), B = noms(b); let c = 0; for (const n of B) if (A.has(n)) c++; return B.size ? c / B.size : 1; };
 for (const [code, nomPays] of Object.entries(PAYS)) {
   try {
-    const l = await scrapeRegion(code);
+    let precedent = [];
+    try { precedent = JSON.parse(await fs.readFile(`${OUT}/regions/${code}.json`, 'utf8')); } catch { }
+    let l = await scrapeRegion(code);
+    for (let essai = 1; essai <= 2 && precedent.length > 100 && l.length && recouvre(l, precedent) < 0.9; essai++) {
+      debug.regions[code + '_essai' + essai] = Math.round(recouvre(l, precedent) * 100) + '% en commun';
+      await new Promise(r => setTimeout(r, 8000));
+      l = await scrapeRegion(code);
+    }
+    if (precedent.length > 100 && l.length && recouvre(l, precedent) < 0.9) {
+      // toujours suspect : on garde l'ancienne liste, plus les vrais nouveaux cadeaux déjà connus dans le catalogue mondial
+      debug.regions[code] = `gardé l'ancienne liste (${precedent.length}) : le site a renvoyé un autre pays`;
+      index.push({ code, nom: nomPays, nb: precedent.length });
+      continue;
+    }
+    // fusion douce : un cadeau absent cette fois (site incomplet) n'est pas perdu tant qu'il existe au catalogue
+    const cles = new Set(l.map(x => x.nom.toLowerCase() + '|' + x.pieces));
+    const garde = precedent.filter(x => !cles.has(x.nom.toLowerCase() + '|' + x.pieces) && result.some(r => r.nom === x.nom));
+    l = dedoublonne([...l, ...garde]).sort((a, b) => (a.pieces ?? 1e9) - (b.pieces ?? 1e9) || a.nom.localeCompare(b.nom, 'fr'));
     debug.regions[code] = l.length;
     if (!l.length) continue;
     if (code !== 'FR' && l.length > result.length * 0.9) { debug.regions[code] += ' (ignoré : liste mondiale)'; continue; }
