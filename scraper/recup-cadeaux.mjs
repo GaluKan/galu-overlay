@@ -230,20 +230,29 @@ async function scrapeRegion(code) {
 }
 // Doublons : même nom + même prix avec deux images (le site sert parfois deux fois le même cadeau).
 // On garde l'image « officielle » (nom-du-cadeau.webp du catalogue), sinon celle dont le nom correspond, sinon la première.
-const fichiersCatalogue = new Set(result.map(r => r.fichier));
+// Doublons : même nom + même prix avec deux images. Règle : on garde la PLUS RÉCENTE
+// (celle vue pour la première fois le plus tard, ou jamais vue = nouvelle), l'ancienne image reste sur le disque.
+let vusAvant = {};
+try { vusAvant = JSON.parse(await fs.readFile(`${OUT}/nouveautes.json`, 'utf8')).vus || {}; } catch { }
+const dateVu = f => { const d = vusAvant[f]; return !d ? '9999-99-99' : d === 'ancien' ? '0000-00-00' : d; };
 function dedoublonne(liste) {
   const groupes = new Map();
   for (const x of liste) {
     const k = String(x.nom).toLowerCase().replace(/\s+/g, ' ').trim() + '|' + (x.pieces ?? '');
     (groupes.get(k) || groupes.set(k, []).get(k)).push(x);
   }
-  return [...groupes.values()].map(g => {
-    if (g.length === 1) return g[0];
-    const sl = slug(g[0].nom);
-    const officiel = [...fichiersCatalogue].find(f => f.replace(/\.[a-z0-9]+$/i, '') === sl);
-    if (officiel) return { ...g[0], fichier: officiel };
-    return g.find(x => x.fichier.replace(/\.[a-z0-9]+$/i, '') === sl) || g.find(x => x.fichier.startsWith('fr-' + sl + '-')) || g[0];
-  });
+  return [...groupes.values()].map(g => g.length === 1 ? g[0]
+    : [...g].sort((a, b) => dateVu(b.fichier).localeCompare(dateVu(a.fichier)))[0]);
+}
+// Le catalogue complet aussi
+{
+  const avant = result.length, propre = dedoublonne(result);
+  if (propre.length !== avant) {
+    result.length = 0; result.push(...propre);
+    result.sort((a, b) => (a.pieces ?? 1e9) - (b.pieces ?? 1e9) || a.nom.localeCompare(b.nom, 'fr'));
+    await fs.writeFile(`${OUT}/cadeaux.json`, JSON.stringify(result, null, 1));
+  }
+  debug.doublonsCatalogue = avant - propre.length;
 }
 await fs.mkdir(`${OUT}/regions`, { recursive: true });
 const index = [];
