@@ -1,9 +1,27 @@
 [
  {
+  "nom": "2026",
+  "pieces": 1,
+  "fichier": "2026.webp",
+  "nomEn": "2026"
+ },
+ {
+  "nom": "2027!",
+  "pieces": 1,
+  "fichier": "2027.webp",
+  "nomEn": "2027!"
+ },
+ {
   "nom": "A Shard of Hope",
   "pieces": 1,
   "fichier": "a-shard-of-hope.webp",
   "nomEn": "A Shard of Hope"
+ },
+ {
+  "nom": "Alien Pet",
+  "pieces": 1,
+  "fichier": "alien-pet.webp",
+  "nomEn": "Alien Pet"
  },
  {
   "nom": "Basketball",
@@ -48,6 +66,12 @@
   "nomEn": "Chili"
  },
  {
+  "nom": "Clapperboard",
+  "pieces": 1,
+  "fichier": "clapperboard.webp",
+  "nomEn": "Clapperboard"
+ },
+ {
   "nom": "Club Cheers",
   "pieces": 1,
   "fichier": "club-cheers.webp",
@@ -66,6 +90,12 @@
   "nomEn": "coldy"
  },
  {
+  "nom": "Community Gift",
+  "pieces": 1,
+  "fichier": "community-gift.webp",
+  "nomEn": "Community Gift"
+ },
+ {
   "nom": "Community Heart",
   "pieces": 1,
   "fichier": "community-heart.webp",
@@ -78,10 +108,10 @@
   "nomEn": "Cool"
  },
  {
-  "nom": "Cool love",
+  "nom": "Dinosaur footprint",
   "pieces": 1,
-  "fichier": "cool-love.webp",
-  "nomEn": "Cool love"
+  "fichier": "dinosaur-footprint.webp",
+  "nomEn": "Dinosaur footprint"
  },
  {
   "nom": "Dolce Vita",
@@ -160,6 +190,12 @@
   "pieces": 1,
   "fichier": "halloween-mood.webp",
   "nomEn": "Halloween mood"
+ },
+ {
+  "nom": "Happy New Year",
+  "pieces": 1,
+  "fichier": "happy-new-year.webp",
+  "nomEn": "Happy New Year"
  },
  {
   "nom": "Happy Twinkle",
@@ -306,6 +342,12 @@
   "nomEn": "My First Rose"
  },
  {
+  "nom": "Nusantara Coin",
+  "pieces": 1,
+  "fichier": "nusantara-coin.webp",
+  "nomEn": "Nusantara Coin"
+ },
+ {
   "nom": "Oldies",
   "pieces": 1,
   "fichier": "oldies.webp",
@@ -322,12 +364,6 @@
   "pieces": 1,
   "fichier": "palm-of-protection.webp",
   "nomEn": "Palm of Protection"
- },
- {
-  "nom": "Pika pika chuuuu",
-  "pieces": 1,
-  "fichier": "pika-pika-chuuuu.webp",
-  "nomEn": "Pika pika chuuuu"
  },
  {
   "nom": "Pop",
@@ -366,6 +402,12 @@
   "nomEn": "Rose"
  },
  {
+  "nom": "Santa’s Elf",
+  "pieces": 1,
+  "fichier": "santa-s-elf.webp",
+  "nomEn": "Santa’s Elf"
+ },
+ {
   "nom": "SEA Shell",
   "pieces": 1,
   "fichier": "sea-shell.webp",
@@ -376,6 +418,12 @@
   "pieces": 1,
   "fichier": "slay.webp",
   "nomEn": "Slay"
+ },
+ {
+  "nom": "Snowflake",
+  "pieces": 1,
+  "fichier": "snowflake.webp",
+  "nomEn": "Snowflake"
  },
  {
   "nom": "Snowy Heart",
@@ -394,12 +442,6 @@
   "pieces": 1,
   "fichier": "steven-wingman.webp",
   "nomEn": "Steven Wingman"
- },
- {
-  "nom": "Summer Pass S",
-  "pieces": 1,
-  "fichier": "summer-pass-s.webp",
-  "nomEn": "Summer Pass S"
  },
  {
   "nom": "Thumbs Up",
@@ -612,12 +654,6 @@
   "nomEn": "Banana Peel"
  },
  {
-  "nom": "Black Panther",
-  "pieces": 10,
-  "fichier": "panther.webp",
-  "nomEn": "Panther"
- },
- {
   "nom": "Black Paw",
   "pieces": 10,
   "fichier": "black-paw.webp",
@@ -634,6 +670,18 @@
   "pieces": 10,
   "fichier": "cherry-blossom-bunny.webp",
   "nomEn": "Cherry Blossom Bunny"
+ },
+ {
+  "nom": "Christmas Wreath",
+  "pieces": 10,
+  "fichier": "christmas-wreath.webp",
+  "nomEn": "Christmas Wreath"
+ },
+ {
+  "nom": "Corgi Christmas",
+  "pieces": 10,
+  "fichier": "corgi-christmas.webp",
+  "nomEn": "Corgi Christmas"
  },
  {
   "nom": "Courage potion",
@@ -690,6 +738,12 @@
   "nomEn": "Heart Gaze"
  },
  {
+  "nom": "Hood of Good",
+  "pieces": 10,
+  "fichier": "hood-of-good.webp",
+  "nomEn": "Hood of Good"
+ },
+ {
   "nom": "I Like What I See",
   "pieces": 10,
   "fichier": "i-like-what-i-see.webp",
@@ -702,6 +756,12 @@
   "nomEn": "I love you"
  },
  {
+  "nom": "Invincible Like",
+  "pieces": 10,
+  "fichier": "invincible-like.webp",
+  "nomEn": "Invincible Like"
+ },
+ {
   "nom": "Journey Pass",
   "pieces": 10,
   "fichier": "journey-pass.webp",
@@ -712,6 +772,12 @@
   "pieces": 10,
   "fichier": "live-ranking-ticket.webp",
   "nomEn": "LIVE Ranking Ticket"
+ },
+ {
+  "nom": "Love Shield",
+  "pieces": 10,
+  "fichier": "love-shield.webp",
+  "nomEn": "Love Shield"
  },
  {
   "nom": "Magic Feather",
@@ -750,10 +816,28 @@
   "nomEn": "Style Me Up"
  },
  {
+  "nom": "Tater Christmas",
+  "pieces": 10,
+  "fichier": "tater-christmas.webp",
+  "nomEn": "Tater Christmas"
+ },
+ {
+  "nom": "Tiny Christmas",
+  "pieces": 10,
+  "fichier": "tiny-christmas.webp",
+  "nomEn": "Tiny Christmas"
+ },
+ {
   "nom": "Tiny Diny",
   "pieces": 10,
   "fichier": "tiny-diny.webp",
   "nomEn": "Tiny Diny"
+ },
+ {
+  "nom": "Tom Christmas",
+  "pieces": 10,
+  "fichier": "tom-christmas.webp",
+  "nomEn": "Tom Christmas"
  },
  {
   "nom": "Treasure's Key",
@@ -1236,6 +1320,12 @@
   "nomEn": "Mountain Baby"
  },
  {
+  "nom": "Nusantara Treasure",
+  "pieces": 100,
+  "fichier": "nusantara-treasure.webp",
+  "nomEn": "Nusantara Treasure"
+ },
+ {
   "nom": "Power Chip",
   "pieces": 100,
   "fichier": "power-chip.webp",
@@ -1596,6 +1686,12 @@
   "nomEn": "Rose Hand"
  },
  {
+  "nom": "Santa’s Mailbox",
+  "pieces": 199,
+  "fichier": "santa-s-mailbox.webp",
+  "nomEn": "Santa’s Mailbox"
+ },
+ {
   "nom": "Sending positivity",
   "pieces": 199,
   "fichier": "sending-positivity.webp",
@@ -1690,12 +1786,6 @@
   "pieces": 214,
   "fichier": "rose-bear.webp",
   "nomEn": "Rose Bear"
- },
- {
-  "nom": "Cat",
-  "pieces": 222,
-  "fichier": "cat.webp",
-  "nomEn": "Cat"
  },
  {
   "nom": "Amped Up",
@@ -1980,12 +2070,6 @@
   "nomEn": "Hi! Rosie!"
  },
  {
-  "nom": "Judy Pose",
-  "pieces": 299,
-  "fichier": "judy-pose.webp",
-  "nomEn": "Judy Pose"
- },
- {
   "nom": "Kicker Challenge",
   "pieces": 299,
   "fichier": "kicker-challenge.webp",
@@ -2142,12 +2226,6 @@
   "nomEn": "Wakey Mallow"
  },
  {
-  "nom": "Wind Force",
-  "pieces": 299,
-  "fichier": "wind-force.webp",
-  "nomEn": "Wind Force"
- },
- {
   "nom": "Feather Mask",
   "pieces": 300,
   "fichier": "feather-mask.webp",
@@ -2158,6 +2236,12 @@
   "pieces": 300,
   "fichier": "galaxy-s-bestest.webp",
   "nomEn": "Galaxy's Bestest"
+ },
+ {
+  "nom": "Partyhead 2027",
+  "pieces": 300,
+  "fichier": "partyhead-2027.webp",
+  "nomEn": "Partyhead 2027"
  },
  {
   "nom": "Backing Monkey",
@@ -2228,8 +2312,8 @@
  {
   "nom": "Gingerbread Man",
   "pieces": 349,
-  "fichier": "gingerbread-man.webp",
-  "nomEn": "Gingerbread Man"
+  "fichier": "fr-gingerbread-man-47417d.webp",
+  "nomEn": null
  },
  {
   "nom": "Juicy Cap",
@@ -2508,6 +2592,12 @@
   "nomEn": "Melody Headset"
  },
  {
+  "nom": "Moment",
+  "pieces": 399,
+  "fichier": "moment.webp",
+  "nomEn": "Moment"
+ },
+ {
   "nom": "Otter Kiss",
   "pieces": 399,
   "fichier": "otter-kiss.webp",
@@ -2544,12 +2634,6 @@
   "nomEn": "Relaxed Goose"
  },
  {
-  "nom": "Rocket Game",
-  "pieces": 399,
-  "fichier": "rocket-game.webp",
-  "nomEn": "Rocket Game"
- },
- {
   "nom": "Rocky the Rock Bean",
   "pieces": 399,
   "fichier": "rocky-the-rock-bean.webp",
@@ -2580,10 +2664,22 @@
   "nomEn": "Sage's Slash"
  },
  {
+  "nom": "Sands of Power",
+  "pieces": 399,
+  "fichier": "sands-of-power.webp",
+  "nomEn": "Sands of Power"
+ },
+ {
   "nom": "Santa Owl Surprise",
   "pieces": 399,
   "fichier": "santa-owl-surprise.webp",
   "nomEn": "Santa Owl Surprise"
+ },
+ {
+  "nom": "Say Hi to Santa",
+  "pieces": 399,
+  "fichier": "say-hi-to-santa.webp",
+  "nomEn": "Say Hi to Santa"
  },
  {
   "nom": "Shoot the Apple",
@@ -2602,6 +2698,12 @@
   "pieces": 399,
   "fichier": "singing-sax.webp",
   "nomEn": "Singing Sax"
+ },
+ {
+  "nom": "Smile at Santa",
+  "pieces": 399,
+  "fichier": "smile-at-santa.webp",
+  "nomEn": "Smile at Santa"
  },
  {
   "nom": "Spring Serenade",
@@ -3138,16 +3240,22 @@
   "nomEn": "Drum Pop"
  },
  {
+  "nom": "Eureka Moment",
+  "pieces": 500,
+  "fichier": "eureka-moment.webp",
+  "nomEn": "Eureka Moment"
+ },
+ {
+  "nom": "Flower Show",
+  "pieces": 500,
+  "fichier": "flower-show.webp",
+  "nomEn": "Flower Show"
+ },
+ {
   "nom": "Gem Gun",
   "pieces": 500,
   "fichier": "gem-gun.webp",
   "nomEn": "Gem Gun"
- },
- {
-  "nom": "Halloween Ghost",
-  "pieces": 500,
-  "fichier": "halloween-ghost.webp",
-  "nomEn": "Halloween Ghost"
  },
  {
   "nom": "Heart Guitar",
@@ -3264,12 +3372,6 @@
   "nomEn": "Out Pops Jollie!"
  },
  {
-  "nom": "Polaris",
-  "pieces": 500,
-  "fichier": "star-map-polaris.webp",
-  "nomEn": "Star Map Polaris"
- },
- {
   "nom": "Prairie Blitzy",
   "pieces": 500,
   "fichier": "prairie-blitzy.webp",
@@ -3316,12 +3418,6 @@
   "pieces": 500,
   "fichier": "roo-mother.webp",
   "nomEn": "Roo Mother"
- },
- {
-  "nom": "Roses",
-  "pieces": 500,
-  "fichier": "roses.webp",
-  "nomEn": "Roses"
  },
  {
   "nom": "Shell of a Warrior",
@@ -3420,12 +3516,6 @@
   "nomEn": "Fruit Box"
  },
  {
-  "nom": "Rookie King",
-  "pieces": 599,
-  "fichier": "rookie-king.webp",
-  "nomEn": "Rookie King"
- },
- {
   "nom": "Soccer Holo",
   "pieces": 599,
   "fichier": "soccer-holo.webp",
@@ -3436,6 +3526,12 @@
   "pieces": 600,
   "fichier": "join-butterflies.webp",
   "nomEn": "Join Butterflies"
+ },
+ {
+  "nom": "Kokina Flower",
+  "pieces": 600,
+  "fichier": "kokina-flower.webp",
+  "nomEn": "Kokina Flower"
  },
  {
   "nom": "Sakura Flute",
@@ -3486,16 +3582,16 @@
   "nomEn": "Sax Appeal"
  },
  {
+  "nom": "New Year Miracle",
+  "pieces": 799,
+  "fichier": "new-year-miracle.webp",
+  "nomEn": "New Year Miracle"
+ },
+ {
   "nom": "Which Bro?",
   "pieces": 799,
   "fichier": "which-bro.webp",
   "nomEn": "Which Bro?"
- },
- {
-  "nom": "Bear Blind Box",
-  "pieces": 800,
-  "fichier": "bear-blind-box.webp",
-  "nomEn": "Bear Blind Box"
  },
  {
   "nom": "Curry Table",
@@ -3564,6 +3660,12 @@
   "nomEn": "Flamingo Floaty"
  },
  {
+  "nom": "Go, Agent Honey!",
+  "pieces": 999,
+  "fichier": "go-agent-honey.webp",
+  "nomEn": "Go, Agent Honey!"
+ },
+ {
   "nom": "Grand show",
   "pieces": 999,
   "fichier": "grand-show.webp",
@@ -3574,12 +3676,6 @@
   "pieces": 999,
   "fichier": "lucky-airdrop-box.webp",
   "nomEn": "Lucky Airdrop Box"
- },
- {
-  "nom": "Snowfall",
-  "pieces": 999,
-  "fichier": "fr-snowfall-dfcf0c.webp",
-  "nomEn": null
  },
  {
   "nom": "Travel with You",
@@ -3918,6 +4014,12 @@
   "nomEn": "Space Cat"
  },
  {
+  "nom": "Spotlight",
+  "pieces": 1500,
+  "fichier": "spotlight.webp",
+  "nomEn": "Spotlight"
+ },
+ {
   "nom": "Under Control",
   "pieces": 1500,
   "fichier": "under-control.webp",
@@ -3940,6 +4042,12 @@
   "pieces": 1500,
   "fichier": "you-re-so-fly.webp",
   "nomEn": "You're So Fly"
+ },
+ {
+  "nom": "Yummy 2027",
+  "pieces": 1500,
+  "fichier": "yummy-2027.webp",
+  "nomEn": "Yummy 2027"
  },
  {
   "nom": "Shooting Stars",
@@ -4014,6 +4122,12 @@
   "nomEn": "Love Drop"
  },
  {
+  "nom": "Tombala New Year",
+  "pieces": 1800,
+  "fichier": "tombala-new-year.webp",
+  "nomEn": "Tombala New Year"
+ },
+ {
   "nom": "Carousel",
   "pieces": 1999,
   "fichier": "carousel.webp",
@@ -4054,6 +4168,12 @@
   "pieces": 1999,
   "fichier": "star-of-red-carpet.webp",
   "nomEn": "Star of Red Carpet"
+ },
+ {
+  "nom": "Summon the Honey",
+  "pieces": 1999,
+  "fichier": "summon-the-honey.webp",
+  "nomEn": "Summon the Honey"
  },
  {
   "nom": "Club",
@@ -4104,6 +4224,12 @@
   "nomEn": "Vacation LIVE"
  },
  {
+  "nom": "2026 Blind box",
+  "pieces": 2026,
+  "fichier": "2026-blind-box.webp",
+  "nomEn": "2026 Blind box"
+ },
+ {
   "nom": "Whale Diving",
   "pieces": 2150,
   "fichier": "whale-diving.webp",
@@ -4138,6 +4264,12 @@
   "pieces": 2199,
   "fichier": "sage-s-coinbot.webp",
   "nomEn": "Sage's Coinbot"
+ },
+ {
+  "nom": "Santa’s House",
+  "pieces": 2200,
+  "fichier": "santa-s-house.webp",
+  "nomEn": "Santa’s House"
  },
  {
   "nom": "Sleigh Serenade",
@@ -4260,12 +4392,6 @@
   "nomEn": "FEST Showtime!"
  },
  {
-  "nom": "Frozen Throne",
-  "pieces": 2999,
-  "fichier": "frozen-throne.webp",
-  "nomEn": "Frozen Throne"
- },
- {
   "nom": "Legends Scroll",
   "pieces": 2999,
   "fichier": "legends-scroll.webp",
@@ -4287,12 +4413,6 @@
   "nom": "Match Maniac",
   "pieces": 2999,
   "fichier": "fr-match-maniac-70a06f.webp",
-  "nomEn": null
- },
- {
-  "nom": "Misty Maniac",
-  "pieces": 2999,
-  "fichier": "fr-misty-maniac-10ab50.webp",
   "nomEn": null
  },
  {
@@ -4430,8 +4550,8 @@
  {
   "nom": "Happy Holidays",
   "pieces": 3999,
-  "fichier": "happy-holidays.webp",
-  "nomEn": "Happy Holidays"
+  "fichier": "merry-christmas.webp",
+  "nomEn": "Merry Christmas"
  },
  {
   "nom": "LIVE Ranking Party",
@@ -4450,6 +4570,12 @@
   "pieces": 3999,
   "fichier": "sagitario-iii.webp",
   "nomEn": "Sagitario III"
+ },
+ {
+  "nom": "Show Time",
+  "pieces": 3999,
+  "fichier": "show-time.webp",
+  "nomEn": "Show Time"
  },
  {
   "nom": "Snowball game",
@@ -4476,12 +4602,6 @@
   "nomEn": "Gaming Keyboard"
  },
  {
-  "nom": "Gorilla Explorer",
-  "pieces": 4088,
-  "fichier": "gorilla-explorer.webp",
-  "nomEn": "Gorilla Explorer"
- },
- {
   "nom": "Magic World",
   "pieces": 4088,
   "fichier": "magic-world.webp",
@@ -4492,6 +4612,12 @@
   "pieces": 4088,
   "fichier": "shine-bright.webp",
   "nomEn": "Shine Bright"
+ },
+ {
+  "nom": "Snow Leopard",
+  "pieces": 4500,
+  "fichier": "snow-leopard.webp",
+  "nomEn": "Snow Leopard"
  },
  {
   "nom": "Your Concert",
@@ -4752,6 +4878,12 @@
   "nomEn": "My Dream Stage"
  },
  {
+  "nom": "Santa’s Express",
+  "pieces": 5999,
+  "fichier": "santa-s-express.webp",
+  "nomEn": "Santa’s Express"
+ },
+ {
   "nom": "Future City",
   "pieces": 6000,
   "fichier": "future-city.webp",
@@ -4812,10 +4944,22 @@
   "nomEn": "TikTok Red Carpet"
  },
  {
+  "nom": "Bosphorus New Year",
+  "pieces": 6999,
+  "fichier": "bosphorus-new-year.webp",
+  "nomEn": "Bosphorus New Year"
+ },
+ {
   "nom": "Celebration Time",
   "pieces": 6999,
   "fichier": "celebration-time.webp",
   "nomEn": "Celebration Time"
+ },
+ {
+  "nom": "Desert Lord Leon",
+  "pieces": 6999,
+  "fichier": "desert-lord-leon.webp",
+  "nomEn": "Desert Lord Leon"
  },
  {
   "nom": "Happy Party",
@@ -4846,6 +4990,18 @@
   "pieces": 7000,
   "fichier": "black-swan.webp",
   "nomEn": "Black Swan"
+ },
+ {
+  "nom": "Mad Dash 2027",
+  "pieces": 7000,
+  "fichier": "mad-dash-2027.webp",
+  "nomEn": "Mad Dash 2027"
+ },
+ {
+  "nom": "Nusantara Wonder",
+  "pieces": 7000,
+  "fichier": "nusantara-wonder.webp",
+  "nomEn": "Nusantara Wonder"
  },
  {
   "nom": "Rally Car",
@@ -4902,10 +5058,22 @@
   "nomEn": "Leon and Lili"
  },
  {
+  "nom": "Epic Honey Squad",
+  "pieces": 9999,
+  "fichier": "epic-honey-squad.webp",
+  "nomEn": "Epic Honey Squad"
+ },
+ {
   "nom": "FEST World",
   "pieces": 9999,
   "fichier": "fest-world.webp",
   "nomEn": "FEST World"
+ },
+ {
+  "nom": "Santa Town",
+  "pieces": 9999,
+  "fichier": "santa-s-here.webp",
+  "nomEn": "Santa’s Here!"
  },
  {
   "nom": "You Are Wanted!",
@@ -4986,18 +5154,6 @@
   "nomEn": "Hot Rods"
  },
  {
-  "nom": "Ice Queen",
-  "pieces": 12000,
-  "fichier": "prime-power-2025.webp",
-  "nomEn": "Prime Power 2025"
- },
- {
-  "nom": "Race Car",
-  "pieces": 12000,
-  "fichier": "race-car.webp",
-  "nomEn": "Race Car"
- },
- {
   "nom": "Red Lightning",
   "pieces": 12000,
   "fichier": "fr-red-lightning-5f4859.webp",
@@ -5006,8 +5162,8 @@
  {
   "nom": "Superstar",
   "pieces": 12000,
-  "fichier": "breakthrough-superstar.webp",
-  "nomEn": "Breakthrough Superstar"
+  "fichier": "fr-superstar-b8f2f7.webp",
+  "nomEn": null
  },
  {
   "nom": "Legend Rider",
@@ -5036,8 +5192,8 @@
  {
   "nom": "Monster Truck",
   "pieces": 14000,
-  "fichier": "monster-truck.webp",
-  "nomEn": "Monster Truck"
+  "fichier": "fr-monster-truck-89d7ca.webp",
+  "nomEn": null
  },
  {
   "nom": "Crystal Heart",
@@ -5068,6 +5224,12 @@
   "pieces": 14999,
   "fichier": "trident-of-life.webp",
   "nomEn": "Trident of Life"
+ },
+ {
+  "nom": "2027 on the Run!",
+  "pieces": 15000,
+  "fichier": "2027-on-the-run.webp",
+  "nomEn": "2027 on the Run!"
  },
  {
   "nom": "A Fun House",
@@ -5160,6 +5322,12 @@
   "nomEn": "Pyramids"
  },
  {
+  "nom": "Record Slayer",
+  "pieces": 15000,
+  "fichier": "record-slayer.webp",
+  "nomEn": "Record Slayer"
+ },
+ {
   "nom": "Riyadh",
   "pieces": 15000,
   "fichier": "riyadh.webp",
@@ -5178,12 +5346,6 @@
   "nomEn": "Time for Family"
  },
  {
-  "nom": "Ultimate Match",
-  "pieces": 15000,
-  "fichier": "ultimate-match.webp",
-  "nomEn": "Ultimate Match"
- },
- {
   "nom": "Vintage Car",
   "pieces": 15000,
   "fichier": "vintage-car.webp",
@@ -5200,6 +5362,12 @@
   "pieces": 15999,
   "fichier": "white-tiger.webp",
   "nomEn": "White Tiger"
+ },
+ {
+  "nom": "LIVE best stage",
+  "pieces": 16999,
+  "fichier": "live-best-stage.webp",
+  "nomEn": "LIVE best stage"
  },
  {
   "nom": "Amusement Park",
@@ -5268,6 +5436,12 @@
   "nomEn": "Mount Olympus"
  },
  {
+  "nom": "Winter Magic",
+  "pieces": 19999,
+  "fichier": "winter-magic.webp",
+  "nomEn": "Winter Magic"
+ },
+ {
   "nom": "Castle Fantasy",
   "pieces": 20000,
   "fichier": "castle-fantasy.webp",
@@ -5278,12 +5452,6 @@
   "pieces": 20000,
   "fichier": "gyeongbokgung.webp",
   "nomEn": "Gyeongbokgung"
- },
- {
-  "nom": "Ice Kingdom",
-  "pieces": 20000,
-  "fichier": "ice-kingdom.webp",
-  "nomEn": "Ice Kingdom"
  },
  {
   "nom": "Premium Shuttle",
@@ -5324,8 +5492,8 @@
  {
   "nom": "Rookie Tiger",
   "pieces": 21000,
-  "fichier": "rookie-tiger.webp",
-  "nomEn": "Rookie Tiger"
+  "fichier": "fr-rookie-tiger-6ecd3a.webp",
+  "nomEn": null
  },
  {
   "nom": "Black Tiger",

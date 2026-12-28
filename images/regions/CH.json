@@ -2216,8 +2216,8 @@
  {
   "nom": "Gingerbread Man",
   "pieces": 349,
-  "fichier": "gingerbread-man.webp",
-  "nomEn": "Gingerbread Man"
+  "fichier": "fr-gingerbread-man-47417d.webp",
+  "nomEn": null
  },
  {
   "nom": "Juicy Cap",
@@ -3518,8 +3518,8 @@
  {
   "nom": "Snowfall",
   "pieces": 999,
-  "fichier": "fr-snowfall-dfcf0c.webp",
-  "nomEn": null
+  "fichier": "snowfalls.webp",
+  "nomEn": "Snowfalls"
  },
  {
   "nom": "Travel with You",
@@ -4388,8 +4388,8 @@
  {
   "nom": "Happy Holidays",
   "pieces": 3999,
-  "fichier": "happy-holidays.webp",
-  "nomEn": "Happy Holidays"
+  "fichier": "merry-christmas.webp",
+  "nomEn": "Merry Christmas"
  },
  {
   "nom": "LIVE Ranking Party",
@@ -4958,8 +4958,8 @@
  {
   "nom": "Superstar",
   "pieces": 12000,
-  "fichier": "breakthrough-superstar.webp",
-  "nomEn": "Breakthrough Superstar"
+  "fichier": "fr-superstar-b8f2f7.webp",
+  "nomEn": null
  },
  {
   "nom": "Legend Rider",
@@ -4994,8 +4994,8 @@
  {
   "nom": "Monster Truck",
   "pieces": 14000,
-  "fichier": "monster-truck.webp",
-  "nomEn": "Monster Truck"
+  "fichier": "fr-monster-truck-89d7ca.webp",
+  "nomEn": null
  },
  {
   "nom": "Crystal Heart",
@@ -5276,8 +5276,8 @@
  {
   "nom": "Rookie Tiger",
   "pieces": 21000,
-  "fichier": "rookie-tiger.webp",
-  "nomEn": "Rookie Tiger"
+  "fichier": "fr-rookie-tiger-6ecd3a.webp",
+  "nomEn": null
  },
  {
   "nom": "Black Tiger",

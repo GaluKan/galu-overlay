@@ -24,16 +24,40 @@
   "cle": "0b94442d808fc9346e4476eafc7504f7"
  },
  {
+  "nom": "2027!",
+  "pieces": 1,
+  "fichier": "2027.webp",
+  "cle": "053b7d4942b68ec221f85f217aefc7ea"
+ },
+ {
   "nom": "A Shard of Hope",
   "pieces": 1,
   "fichier": "a-shard-of-hope.webp",
   "cle": "34207c50c472435d7d582ef5c1ca8ff2"
  },
  {
+  "nom": "Alex Family",
+  "pieces": 1,
+  "fichier": "alex-family.webp",
+  "cle": "community_gift_matting.cd5f1ba8ef8ea8dc2d282e78da271ef6"
+ },
+ {
   "nom": "Alien Pet",
   "pieces": 1,
   "fichier": "alien-pet.webp",
   "cle": "7df71aebf196c75a8b4d553f777d5666"
+ },
+ {
+  "nom": "BabyBera",
+  "pieces": 1,
+  "fichier": "babybera.webp",
+  "cle": "saliency_seg_1785952441015_0.6be91582eb789580eb265617258e4008"
+ },
+ {
+  "nom": "Bamti Heart",
+  "pieces": 1,
+  "fichier": "bamti-heart.webp",
+  "cle": "saliency_seg_1786496242525_0.c4a303dafd658e6edfe8f144a999136d"
  },
  {
   "nom": "Baseball",
@@ -46,12 +70,6 @@
   "pieces": 1,
   "fichier": "basketball.webp",
   "cle": "a3c4986dc501ba6d1d5ee257d4f29dc8"
- },
- {
-  "nom": "Bechito",
-  "pieces": 1,
-  "fichier": "bechito.webp",
-  "cle": "community_gift_matting.5358f6ac27ea174c635abac4aecf8e8e"
  },
  {
   "nom": "Bibingka",
@@ -90,6 +108,12 @@
   "cle": "ffc82a70ae46c453b7fc2d72da289bfd"
  },
  {
+  "nom": "C D P FAMILY",
+  "pieces": 1,
+  "fichier": "c-d-p-family.webp",
+  "cle": "community_gift_matting.1e4563ec3e838625b41b6a0d1d9d0dd6"
+ },
+ {
   "nom": "Cake Slice",
   "pieces": 1,
   "fichier": "cake-slice.webp",
@@ -114,6 +138,18 @@
   "cle": "2721ad129e67ef94c22889552f621fd5"
  },
  {
+  "nom": "Chame",
+  "pieces": 1,
+  "fichier": "chame.webp",
+  "cle": "community_gift_matting.e7122212dbded33a9158c1492a13390c"
+ },
+ {
+  "nom": "Chaos",
+  "pieces": 1,
+  "fichier": "chaos.webp",
+  "cle": "saliency_seg_1780016439178_0.61f99094eb0dbbede7ee6da383252566"
+ },
+ {
   "nom": "Charge me up",
   "pieces": 1,
   "fichier": "charge-me-up.webp",
@@ -136,6 +172,12 @@
   "pieces": 1,
   "fichier": "chilli-pepper.webp",
   "cle": "226bd28d1fb2c06be7086de99220968e"
+ },
+ {
+  "nom": "Chimi",
+  "pieces": 1,
+  "fichier": "chimi.webp",
+  "cle": "saliency_seg_1775208483317_0.01f9b81cbd6464ac0efc4cbfc40fc058"
  },
  {
   "nom": "Christmas Tree",
@@ -246,6 +288,12 @@
   "cle": "00e243db87dc49ac6e8d889c89ae068f"
  },
  {
+  "nom": "Dziubaskers",
+  "pieces": 1,
+  "fichier": "dziubaskers.webp",
+  "cle": "community_gift_matting.e2dc1f39efc8632074b1a04cb3d56577"
+ },
+ {
   "nom": "Easter Heart",
   "pieces": 1,
   "fichier": "easter-heart.webp",
@@ -288,12 +336,6 @@
   "cle": "74d227ac9a8f2ca487150b8fe81eafc0"
  },
  {
-  "nom": "Fejkiseka",
-  "pieces": 1,
-  "fichier": "fejkiseka.webp",
-  "cle": "saliency_seg_1767784862097_0.920bc58d40097c622966c70c8065bcab"
- },
- {
   "nom": "Fest Pop",
   "pieces": 1,
   "fichier": "fest-pop.webp",
@@ -310,6 +352,12 @@
   "pieces": 1,
   "fichier": "fireworks.webp",
   "cle": "2b36de0ed2fc89c41fcc2d48309b1808"
+ },
+ {
+  "nom": "Fizzy Love",
+  "pieces": 1,
+  "fichier": "fizzy-love.webp",
+  "cle": "619fd60588a2461d65bdcf69c40e8f98"
  },
  {
   "nom": "Flame heart",
@@ -438,28 +486,16 @@
   "cle": "37e3125552d8c8f4f4e4ecb2d8a13f1d"
  },
  {
-  "nom": "Halepas",
-  "pieces": 1,
-  "fichier": "halepas.webp",
-  "cle": "community_gift_matting.62b3120753162dbb9b88c07e421a10ca"
- },
- {
   "nom": "Halloween mood",
   "pieces": 1,
   "fichier": "halloween-mood.webp",
   "cle": "f8a93a89c7bda1031918ff6c10c57a94"
  },
  {
-  "nom": "Hamada",
+  "nom": "Happy New Year",
   "pieces": 1,
-  "fichier": "hamada.webp",
-  "cle": "saliency_seg_1775208252751_0.e6f2fbc38e0d3584f2ccfbaa4eee27b2"
- },
- {
-  "nom": "Happy Mother's Day",
-  "pieces": 1,
-  "fichier": "happy-mother-s-day.webp",
-  "cle": "de9e0843a1b8ad17227ffdb2bc6ca8cf"
+  "fichier": "happy-new-year.webp",
+  "cle": "2a4ab1bda3100d1586309a65a8826977"
  },
  {
   "nom": "Happy Twinkle",
@@ -502,12 +538,6 @@
   "pieces": 1,
   "fichier": "hello.webp",
   "cle": "8adba9ea23cd43ea405e4c5a9157950a"
- },
- {
-  "nom": "Holiday Pin",
-  "pieces": 1,
-  "fichier": "holiday-pin.webp",
-  "cle": "cbaafc7e96ba673d1503e56fb0f1dc39"
  },
  {
   "nom": "House Firelight",
@@ -576,12 +606,6 @@
   "cle": "a2dac663648ac3a82ced4f40228d1499"
  },
  {
-  "nom": "JDub Wave",
-  "pieces": 1,
-  "fichier": "jdub-wave.webp",
-  "cle": "saliency_seg_1774576142466_0.5027d7687216912cbbd0a88496b5b1b4"
- },
- {
   "nom": "July Love",
   "pieces": 1,
   "fichier": "july-love.webp",
@@ -606,10 +630,16 @@
   "cle": "f17b449d60feaae90a4f2039b0306f1f"
  },
  {
-  "nom": "Lellini Verde",
+  "nom": "La Posi",
   "pieces": 1,
-  "fichier": "lellini-verde.webp",
-  "cle": "saliency_seg_1775732227932_0.334647ba3c034b90f3389dc7bbe6a473"
+  "fichier": "la-posi.webp",
+  "cle": "saliency_seg_1779056712458_0.db39b48f237f6c622f7c0483379c7405"
+ },
+ {
+  "nom": "Lag de Blazek",
+  "pieces": 1,
+  "fichier": "lag-de-blazek.webp",
+  "cle": "saliency_seg_1776960880790_0.b1105581759ea35fc35395a1ae6b0f57"
  },
  {
   "nom": "Light",
@@ -648,6 +678,12 @@
   "cle": "b0b440049293eda3417b84fc38509f9e"
  },
  {
+  "nom": "Los mascapitos",
+  "pieces": 1,
+  "fichier": "los-mascapitos.webp",
+  "cle": "saliency_seg_1775333355887_0.76979f2c0210807b2ff5c073ff249092"
+ },
+ {
   "nom": "Love Egypt",
   "pieces": 1,
   "fichier": "love-egypt.webp",
@@ -676,12 +712,6 @@
   "pieces": 1,
   "fichier": "love-oman.webp",
   "cle": "553c1fe2686114ea5350676cb8dba838"
- },
- {
-  "nom": "Love potion",
-  "pieces": 1,
-  "fichier": "love-potion.webp",
-  "cle": "e2a243e1f8eb7cccf7e0934904ff4e26"
  },
  {
   "nom": "Love Qatar",
@@ -750,12 +780,6 @@
   "cle": "3e5b02d8d9c035d7df162fdd3eb7159b"
  },
  {
-  "nom": "May Пау",
-  "pieces": 1,
-  "fichier": "may.webp",
-  "cle": "saliency_seg_1775477319289_0.ee30430c3e74b95da77b79009efcfb64"
- },
- {
   "nom": "Metal Tulip",
   "pieces": 1,
   "fichier": "metal-tulip.webp",
@@ -816,10 +840,10 @@
   "cle": "55163429fc2a3043a3273d2fcd7cd85e"
  },
  {
-  "nom": "NeoX17",
+  "nom": "Nasi Lemak",
   "pieces": 1,
-  "fichier": "neox17.webp",
-  "cle": "saliency_seg_1776954108565_0.3237b863609bfa725f64ff230748eadc"
+  "fichier": "nasi-lemak.webp",
+  "cle": "6aea9335b218459a4333572099d3dd20"
  },
  {
   "nom": "Nice to meet you",
@@ -870,16 +894,10 @@
   "cle": "3397c249205c0ac05db3ba5384f5676f"
  },
  {
-  "nom": "Pika pika chuuuu",
+  "nom": "PatriX Láda",
   "pieces": 1,
-  "fichier": "pika-pika-chuuuu.webp",
-  "cle": "saliency_seg_1786985699417_0.4c4cf6a504fce77664a1f2163039f9f6"
- },
- {
-  "nom": "Pink Heart",
-  "pieces": 1,
-  "fichier": "pink-heart.webp",
-  "cle": "ee78e70004a6ecf2b44c72a92fe55473"
+  "fichier": "patrix-lada.webp",
+  "cle": "community_gift_matting.c5eb8c7d027133073a4ef5ef54445514"
  },
  {
   "nom": "Placeholder",
@@ -912,6 +930,12 @@
   "cle": "f5657e4c3b38600c3302f67765230a12"
  },
  {
+  "nom": "poz1tiv",
+  "pieces": 1,
+  "fichier": "poz1tiv.webp",
+  "cle": "saliency_seg_1780410497406_1.112ebd4686e92ae79af52d5d72420505"
+ },
+ {
   "nom": "Present",
   "pieces": 1,
   "fichier": "present.webp",
@@ -933,7 +957,7 @@
   "nom": "Pumpkin",
   "pieces": 1,
   "fichier": "pumpkin.webp",
-  "cle": "3c8a3eff5ab463989dd65281e7a5514a"
+  "cle": "c9734b74f0e4e79bdfa2ef07c393d8ee"
  },
  {
   "nom": "Qatar Heart",
@@ -978,12 +1002,6 @@
   "cle": "0053dc95af7a3c7475c7687bc42925f9"
  },
  {
-  "nom": "Rendang Chicken",
-  "pieces": 1,
-  "fichier": "rendang-chicken.webp",
-  "cle": "f8b3d353309539f59a3f4549e446eb4e"
- },
- {
   "nom": "Rose",
   "pieces": 1,
   "fichier": "rose.webp",
@@ -994,6 +1012,12 @@
   "pieces": 1,
   "fichier": "salakot.webp",
   "cle": "b4f7dd5c4f7c59d00e5a0046dac64ac0"
+ },
+ {
+  "nom": "Santa Heart",
+  "pieces": 1,
+  "fichier": "santa-heart.webp",
+  "cle": "3403ea4724a4371e0cf68ecb1b4f283f"
  },
  {
   "nom": "Santa’s Elf",
@@ -1012,12 +1036,6 @@
   "pieces": 1,
   "fichier": "shield.webp",
   "cle": "9376538261b96d1c10003023de899001"
- },
- {
-  "nom": "Shocker Team",
-  "pieces": 1,
-  "fichier": "shocker-team.webp",
-  "cle": "saliency_seg_1780029161574_0.e3409ba13ec958c654dcc7a67095e2cb"
  },
  {
   "nom": "Silver Fern",
@@ -1098,10 +1116,10 @@
   "cle": "3eac97ff3c4603f6c5500cd0ca1aa9e1"
  },
  {
-  "nom": "Team Maxi",
+  "nom": "Team Montura",
   "pieces": 1,
-  "fichier": "team-maxi.webp",
-  "cle": "saliency_seg_1775729316941_0.fdc7b6a52199ccbd8f7eb06738627fda"
+  "fichier": "team-montura.webp",
+  "cle": "saliency_seg_1775068782476_0.9ea7717cc3b028ddb06adf7c75f1a333"
  },
  {
   "nom": "Tennis Love",
@@ -1146,22 +1164,28 @@
   "cle": "327a29d13fade9f0cdc25a2ccc1670d8"
  },
  {
+  "nom": "TU CALVO",
+  "pieces": 1,
+  "fichier": "tu-calvo.webp",
+  "cle": "saliency_seg_1778343407969_1.313a7bccf7b449b5e5ab7263f32c6f0f"
+ },
+ {
   "nom": "Tulip",
   "pieces": 1,
   "fichier": "tulip.webp",
   "cle": "234b32efd0ebfafbe355b0d4d2dcf135"
  },
  {
-  "nom": "Umai",
-  "pieces": 1,
-  "fichier": "umai.webp",
-  "cle": "saliency_seg_1779902931859_0.d7d7552a46be1fff0407fc46355e65e6"
- },
- {
   "nom": "umbrella",
   "pieces": 1,
   "fichier": "umbrella.webp",
   "cle": "ba0dd88772b3aef05a9089db317553a2"
+ },
+ {
+  "nom": "Viejón Charge",
+  "pieces": 1,
+  "fichier": "viejon-charge.webp",
+  "cle": "community_gift_matting.d2da32e6791e7ebfe662f22e11e2eb3e"
  },
  {
   "nom": "Welcome Dallah",
@@ -1248,28 +1272,34 @@
   "cle": "saliency_seg_1776203122826_0.6d5d1801c75ae54c53573fbf8665100f"
  },
  {
-  "nom": "العم شكشك",
+  "nom": "سوسو",
   "pieces": 1,
-  "fichier": "cadeau-9.webp",
-  "cle": "saliency_seg_1787241468773_0.12f583e20303adbf9e1ac17acbd97fc1"
+  "fichier": "cadeau-7.webp",
+  "cle": "saliency_seg_1776948064487_0.c070491c4de7aa8cc38e6c2ed5f19cb9"
  },
  {
-  "nom": "بطاطا عازف",
+  "nom": "مع نفسك",
   "pieces": 1,
-  "fichier": "cadeau-3.webp",
-  "cle": "saliency_seg_1777432062446_0.c6358ea5c12b1bf0db3d0a795839eb92"
+  "fichier": "cadeau-8.webp",
+  "cle": "saliency_seg_1779745826294_1.caf6291091bcbb177661a830ab7b43e3"
  },
  {
-  "nom": "علاء الجيمر",
+  "nom": "ポム部員の印",
   "pieces": 1,
-  "fichier": "cadeau-6.webp",
-  "cle": "saliency_seg_1775680983692_1.d1f0ea8a0638abdace7aa8a157a4b54b"
+  "fichier": "cadeau-2.webp",
+  "cle": "community_gift_matting.1bd6b554523c59a77802bbaa497e23bb"
  },
  {
-  "nom": "이츠 레인",
+  "nom": "青髪のあうる",
   "pieces": 1,
-  "fichier": "cadeau.webp",
-  "cle": "saliency_seg_1776237942045_0.bac0d86977042928c99bb53388c0c461"
+  "fichier": "cadeau-10.webp",
+  "cle": "saliency_seg_1779259978193_0.a6da9c0b290abc9674b6173ad5817b4c"
+ },
+ {
+  "nom": "Baklava",
+  "pieces": 2,
+  "fichier": "baklava.webp",
+  "cle": "290b0bbe71a11b1d4f054dc7344517aa"
  },
  {
   "nom": "Team Bracelet",
@@ -1386,6 +1416,12 @@
   "cle": "001cf4a5001213092be94671e398fbe1"
  },
  {
+  "nom": "Gingerbread Man",
+  "pieces": 5,
+  "fichier": "gingerbread-man.webp",
+  "cle": "af01db3e3cb9f54ea2cb421fab6062bc"
+ },
+ {
   "nom": "Golden Player",
   "pieces": 5,
   "fichier": "golden-player.webp",
@@ -1494,6 +1530,12 @@
   "cle": "98c1588235d99cdfa00698ea236ba8e3"
  },
  {
+  "nom": "Red bean soup",
+  "pieces": 5,
+  "fichier": "red-bean-soup.webp",
+  "cle": "0cb2112147c4f2c2f8fb2e178fe50d02"
+ },
+ {
   "nom": "Rocket",
   "pieces": 5,
   "fichier": "rocket.webp",
@@ -1504,6 +1546,12 @@
   "pieces": 5,
   "fichier": "sakura.webp",
   "cle": "f12a81dc35fae43b126e2c84fd97638b"
+ },
+ {
+  "nom": "Sampaguita",
+  "pieces": 5,
+  "fichier": "sampaguita.webp",
+  "cle": "8f6c9713d606e9b5aa193f207fd00fd7"
  },
  {
   "nom": "Scream",
@@ -1584,6 +1632,12 @@
   "cle": "579f1709202892e0356e526fccfcc3c0"
  },
  {
+  "nom": "Winter",
+  "pieces": 5,
+  "fichier": "winter.webp",
+  "cle": "c5082ae30a99b3c369003018ea8d07f9"
+ },
+ {
   "nom": "Divine Fingers",
   "pieces": 6,
   "fichier": "divine-fingers.webp",
@@ -1600,6 +1654,12 @@
   "pieces": 7,
   "fichier": "cheer-bonbon.webp",
   "cle": "5466ae5425483ea0378a274b94e9f96f"
+ },
+ {
+  "nom": "Fighting",
+  "pieces": 7,
+  "fichier": "fighting.webp",
+  "cle": "583965b435b19df1ed4c1a75197714fb"
  },
  {
   "nom": "Applause",
@@ -1692,12 +1752,6 @@
   "cle": "258d58fa8a5c9d9b1b75122f467a4d28"
  },
  {
-  "nom": "Christmas Koala",
-  "pieces": 10,
-  "fichier": "christmas-koala.webp",
-  "cle": "39acffd31fb6a61ecb76d042b0910465"
- },
- {
   "nom": "Christmas Wreath",
   "pieces": 10,
   "fichier": "christmas-wreath.webp",
@@ -1716,6 +1770,12 @@
   "cle": "561068722f5cd9ff44fd03b86da632d6"
  },
  {
+  "nom": "Crocodile",
+  "pieces": 10,
+  "fichier": "crocodile.webp",
+  "cle": "98a452e22f786481db221e0176cb7b43"
+ },
+ {
   "nom": "Crying banana",
   "pieces": 10,
   "fichier": "crying-banana.webp",
@@ -1732,6 +1792,12 @@
   "pieces": 10,
   "fichier": "curious-twinkle.webp",
   "cle": "14274fafd91670097b01044527f37d3d"
+ },
+ {
+  "nom": "DJ Cactus",
+  "pieces": 10,
+  "fichier": "dj-cactus.webp",
+  "cle": "f118a062862736bd7064d73757f075bb"
  },
  {
   "nom": "DJ Vinyl",
@@ -1944,6 +2010,12 @@
   "cle": "1bcba34c2795b7d9d7e7e47c66244205"
  },
  {
+  "nom": "Meowthumbs Up",
+  "pieces": 10,
+  "fichier": "meowthumbs-up.webp",
+  "cle": "6cf437d7ee9c92e7e80de6419514e08c"
+ },
+ {
   "nom": "Mind Blown",
   "pieces": 10,
   "fichier": "mind-blown.webp",
@@ -2106,12 +2178,6 @@
   "cle": "61a96a8e0b6f88312d34b338cbdcd041"
  },
  {
-  "nom": "Xmas Teddy",
-  "pieces": 10,
-  "fichier": "xmas-teddy.webp",
-  "cle": "56cbe4774e5aebac1b3cff4016d5e5ad"
- },
- {
   "nom": "You’re the Best!",
   "pieces": 10,
   "fichier": "you-re-the-best.webp",
@@ -2134,6 +2200,12 @@
   "pieces": 15,
   "fichier": "kudos-for-my-star.webp",
   "cle": "538dd8c1904f795fced4ae91f0a2aab0"
+ },
+ {
+  "nom": "Lipstick",
+  "pieces": 15,
+  "fichier": "lipstick.webp",
+  "cle": "c4b068d14448a180b05764d836da0b35"
  },
  {
   "nom": "Live Up Earth",
@@ -2196,12 +2268,6 @@
   "cle": "1e1f1b03b60c3d8c893bdf9aa119f5a1"
  },
  {
-  "nom": "Candle",
-  "pieces": 20,
-  "fichier": "candle.webp",
-  "cle": "089322dcea53e38289feab5abe7a0202"
- },
- {
   "nom": "Dombra",
   "pieces": 20,
   "fichier": "dombra.webp",
@@ -2218,12 +2284,6 @@
   "pieces": 20,
   "fichier": "g-o-a-t-busker.webp",
   "cle": "a9ff60f42b278cc1e8278139dfebfca2"
- },
- {
-  "nom": "Go Go Hero",
-  "pieces": 20,
-  "fichier": "go-go-hero.webp",
-  "cle": "c7ba917720daf5eb5dd13d7ad66161df"
  },
  {
   "nom": "Headphone TikTok",
@@ -2376,12 +2436,6 @@
   "cle": "6703facdac34caefbd0617a6321afe9b"
  },
  {
-  "nom": "Championship",
-  "pieces": 30,
-  "fichier": "championship.webp",
-  "cle": "856ae0af9921a0237d4582f71cf594a6"
- },
- {
   "nom": "Cheese Donuts",
   "pieces": 30,
   "fichier": "cheese-donuts.webp",
@@ -2488,12 +2542,6 @@
   "pieces": 50,
   "fichier": "genius.webp",
   "cle": "9d9469f778fcb4adf6fba39a99492ae4"
- },
- {
-  "nom": "Pavlova",
-  "pieces": 50,
-  "fichier": "pavlova.webp",
-  "cle": "fcc620715ed7983681f4d644a197eaee"
  },
  {
   "nom": "Tea",
@@ -2806,6 +2854,12 @@
   "pieces": 99,
   "fichier": "love-chain.webp",
   "cle": "b3698fd201dd90064fac4f37c1296321"
+ },
+ {
+  "nom": "Love Luck",
+  "pieces": 99,
+  "fichier": "love-luck.webp",
+  "cle": "5fae055a66f7d2a2a51c6665bb3ed45f"
  },
  {
   "nom": "Love Painting",
@@ -3444,10 +3498,22 @@
   "cle": "22f69eef49f776fffdc551b0691d48b4"
  },
  {
+  "nom": "Fizz Pop",
+  "pieces": 199,
+  "fichier": "fizz-pop.webp",
+  "cle": "0dfe8c87f48ea04ad3055f373bb6e06c"
+ },
+ {
   "nom": "Floating Octopus",
   "pieces": 199,
   "fichier": "floating-octopus.webp",
   "cle": "022d496f79aa50d3042f0660d37ed48a"
+ },
+ {
+  "nom": "Flower Festival",
+  "pieces": 199,
+  "fichier": "flower-festival.webp",
+  "cle": "9bfe63e39b581a69ff944758c3eae5a0"
  },
  {
   "nom": "Flower Headband",
@@ -3750,6 +3816,12 @@
   "cle": "ebb5bcf8d8fe3f8975eeb76b37ddbd77"
  },
  {
+  "nom": "Sun Crown",
+  "pieces": 199,
+  "fichier": "sun-crown.webp",
+  "cle": "d8ff207e02d52519088dd71c79b6d503"
+ },
+ {
   "nom": "Sunglasses",
   "pieces": 199,
   "fichier": "sunglasses.webp",
@@ -3795,7 +3867,13 @@
   "nom": "Wooly Hat",
   "pieces": 199,
   "fichier": "wooly-hat.webp",
-  "cle": "a234d0187047fa48805c8ea2e1f1f756"
+  "cle": "4a04c412de2d036a9567741f8ea45e4e"
+ },
+ {
+  "nom": "Xmas Mishka Bear",
+  "pieces": 199,
+  "fichier": "xmas-mishka-bear.webp",
+  "cle": "700c1c8817847317407cc2b8c6c9da42"
  },
  {
   "nom": "Baglama",
@@ -3966,16 +4044,16 @@
   "cle": "5dbc1a278d23250024a8e3acea4ca1ff"
  },
  {
-  "nom": "Flower wreath",
-  "pieces": 249,
-  "fichier": "flower-wreath.webp",
-  "cle": "e4156b83450e2984194f3560c5666b6f"
- },
- {
   "nom": "Forest Elf",
   "pieces": 249,
   "fichier": "forest-elf.webp",
   "cle": "1aeb39ecbb493ea520e23588df61caa1"
+ },
+ {
+  "nom": "Furry Friends",
+  "pieces": 249,
+  "fichier": "furry-friends.webp",
+  "cle": "e32c454fd7a61809ca3aec7a10986c8a"
  },
  {
   "nom": "Ice Cream Mic",
@@ -4092,6 +4170,12 @@
   "cle": "09a90416e09340b2d5a1046d2fc3ef01"
  },
  {
+  "nom": "All Star Crown",
+  "pieces": 299,
+  "fichier": "all-star-crown.webp",
+  "cle": "2cb730224c914b49bf76574c93df8b17"
+ },
+ {
   "nom": "Azura Horns",
   "pieces": 299,
   "fichier": "azura-horns.webp",
@@ -4192,6 +4276,12 @@
   "pieces": 299,
   "fichier": "crystal-shoe.webp",
   "cle": "af684e26138b33fd04ab50bd35a14a7c"
+ },
+ {
+  "nom": "Cuddle Season",
+  "pieces": 299,
+  "fichier": "cuddle-season.webp",
+  "cle": "502a9f5a4263d298cf2d126127c38a7f"
  },
  {
   "nom": "Dancing Flower",
@@ -4398,6 +4488,12 @@
   "cle": "b9f95b541fa21eb5325fd8f6ffe1a551"
  },
  {
+  "nom": "Lucky Hammer",
+  "pieces": 299,
+  "fichier": "lucky-hammer.webp",
+  "cle": "20c2552ac641c3a099584873bc9a630c"
+ },
+ {
   "nom": "Melody Glasses",
   "pieces": 299,
   "fichier": "melody-glasses.webp",
@@ -4506,6 +4602,12 @@
   "cle": "57acaf0590c56c219493b71fe8d2961d"
  },
  {
+  "nom": "Rookie Star",
+  "pieces": 299,
+  "fichier": "rookie-star.webp",
+  "cle": "bd920e8099ed4fdd48cdca7c04c5fcb6"
+ },
+ {
   "nom": "Rookies Cup",
   "pieces": 299,
   "fichier": "rookies-cup.webp",
@@ -4546,6 +4648,12 @@
   "pieces": 299,
   "fichier": "starlight-compass.webp",
   "cle": "239d5419829614a89000230ece14b287"
+ },
+ {
+  "nom": "Super Dog",
+  "pieces": 299,
+  "fichier": "super-dog.webp",
+  "cle": "47cb5409434d3c60ed864aab15bc60bc"
  },
  {
   "nom": "Swing Cello",
@@ -4650,6 +4758,12 @@
   "cle": "7d7f997e77c650d8b5f5dfd120b40379"
  },
  {
+  "nom": "Partyhead 2027",
+  "pieces": 300,
+  "fichier": "partyhead-2027.webp",
+  "cle": "49a6685e96f293c08520f2a997bd95d2"
+ },
+ {
   "nom": "Satellite Dish",
   "pieces": 300,
   "fichier": "satellite-dish.webp",
@@ -4738,12 +4852,6 @@
   "pieces": 349,
   "fichier": "festival-bracelet.webp",
   "cle": "6faf18511ee366ec80c955d8e6b4153a"
- },
- {
-  "nom": "Gingerbread Man",
-  "pieces": 349,
-  "fichier": "gingerbread-man.webp",
-  "cle": "47417dd0758e895c33632863017f5d78"
  },
  {
   "nom": "Juicy Cap",
@@ -4858,6 +4966,12 @@
   "pieces": 349,
   "fichier": "vinyl-flip.webp",
   "cle": "5f5ed81e3e714fc1a30ec6efd379cd91"
+ },
+ {
+  "nom": "Vivi Fash Mag",
+  "pieces": 349,
+  "fichier": "vivi-fash-mag.webp",
+  "cle": "aea606c2b2ddd0628e0a5b8e66505f79"
  },
  {
   "nom": "Campfire",
@@ -5094,6 +5208,12 @@
   "cle": "0a2a365726e4eddddc7d71c43110c9b4"
  },
  {
+  "nom": "Moment",
+  "pieces": 399,
+  "fichier": "moment.webp",
+  "cle": "92c6cd1bd51a7bddc99b3134995bfd4d"
+ },
+ {
   "nom": "Otter Kiss",
   "pieces": 399,
   "fichier": "otter-kiss.webp",
@@ -5272,6 +5392,12 @@
   "pieces": 399,
   "fichier": "you-are-loved.webp",
   "cle": "4d9bbf004850dfc97cfaae9859c1c28d"
+ },
+ {
+  "nom": "Bear with Rose",
+  "pieces": 400,
+  "fichier": "bear-with-rose.webp",
+  "cle": "86e551c15a7281c2852d9a746ed95fe1"
  },
  {
   "nom": "Bounce Speakers",
@@ -5490,6 +5616,12 @@
   "cle": "5b5e6863e349500d0c8ad6d67353728b"
  },
  {
+  "nom": "Fizzy Cheers",
+  "pieces": 449,
+  "fichier": "fizzy-cheers.webp",
+  "cle": "cca54c9f49ced72f157cf6c73de9469c"
+ },
+ {
   "nom": "Lightning Look",
   "pieces": 449,
   "fichier": "lightning-look.webp",
@@ -5542,6 +5674,12 @@
   "pieces": 449,
   "fichier": "xmas-tree-hat.webp",
   "cle": "07611650030bc00a33787a7a0d91dcec"
+ },
+ {
+  "nom": "Beat Pilot",
+  "pieces": 450,
+  "fichier": "beat-pilot.webp",
+  "cle": "5caa831013502cc75fa19768268c8586"
  },
  {
   "nom": "Celebration Hat",
@@ -5674,6 +5812,12 @@
   "pieces": 499,
   "fichier": "basket-of-spring.webp",
   "cle": "8a4457914a240328749e9aed13961c5f"
+ },
+ {
+  "nom": "BBQ Grill",
+  "pieces": 499,
+  "fichier": "bbq-grill.webp",
+  "cle": "ca104abebac824e1e77c95a46968db26"
  },
  {
   "nom": "Coral",
@@ -5886,6 +6030,12 @@
   "cle": "a69d76a839610298cbac876bf84dc2e0"
  },
  {
+  "nom": "Decoration Station",
+  "pieces": 500,
+  "fichier": "decoration-station.webp",
+  "cle": "de3a6624dd4cb1bd8450c5eb3ebc8aa1"
+ },
+ {
   "nom": "Diamond Microphone",
   "pieces": 500,
   "fichier": "diamond-microphone.webp",
@@ -5946,6 +6096,12 @@
   "cle": "4207ce4d04faf4ce573f1bff6198f48f"
  },
  {
+  "nom": "Five Elements",
+  "pieces": 500,
+  "fichier": "five-elements.webp",
+  "cle": "64335b3ded3d88fcb47edba5ed9e0a23"
+ },
+ {
   "nom": "Flower Show",
   "pieces": 500,
   "fichier": "flower-show.webp",
@@ -5998,6 +6154,18 @@
   "pieces": 500,
   "fichier": "honey-strummer.webp",
   "cle": "dc29a63f887723774f536e65fd449e56"
+ },
+ {
+  "nom": "House Ball",
+  "pieces": 500,
+  "fichier": "house-ball.webp",
+  "cle": "84863eef8b8dc9c8c26d7df06463a87b"
+ },
+ {
+  "nom": "House Hat",
+  "pieces": 500,
+  "fichier": "house-hat.webp",
+  "cle": "2bc2bdf11df97dc6ccd3f25936304332"
  },
  {
   "nom": "Iron Anchor",
@@ -6112,6 +6280,12 @@
   "pieces": 500,
   "fichier": "out-pops-jollie.webp",
   "cle": "e53788667317b88089b3e8728c67100f"
+ },
+ {
+  "nom": "Oyen Kebaya",
+  "pieces": 500,
+  "fichier": "oyen-kebaya.webp",
+  "cle": "36f35fde9067165bc530d9c0d3aa192c"
  },
  {
   "nom": "Pelita",
@@ -6336,6 +6510,12 @@
   "cle": "fe5bf1d97adafcdc675222a9facfe6ee"
  },
  {
+  "nom": "Lucky Moon Blocks",
+  "pieces": 599,
+  "fichier": "lucky-moon-blocks.webp",
+  "cle": "aa8de6c666b2ba05d62013b9fcebdb2a"
+ },
+ {
   "nom": "Rookie King",
   "pieces": 599,
   "fichier": "rookie-king.webp",
@@ -6360,10 +6540,10 @@
   "cle": "79afcda7ceb1228d393f4987e12a857c"
  },
  {
-  "nom": "Kitty's Marmalade",
+  "nom": "Kokina Flower",
   "pieces": 600,
-  "fichier": "kitty-s-marmalade.webp",
-  "cle": "bfc3b560a344109fd1a4b78e55a14100"
+  "fichier": "kokina-flower.webp",
+  "cle": "2d8d7cf141edb93cac0506a873a43a26"
  },
  {
   "nom": "Record Player",
@@ -6430,6 +6610,12 @@
   "pieces": 700,
   "fichier": "hello-shaun.webp",
   "cle": "3189a08df3e90c2df35b4f4e990ef23c"
+ },
+ {
+  "nom": "Omikuji",
+  "pieces": 700,
+  "fichier": "omikuji.webp",
+  "cle": "369c5bde7a416f61798637826b4c0099"
  },
  {
   "nom": "Sax Appeal",
@@ -6514,6 +6700,12 @@
   "pieces": 800,
   "fichier": "suncatcher.webp",
   "cle": "0c96b9780b6622d6759b70dd670b0e18"
+ },
+ {
+  "nom": "Tango",
+  "pieces": 800,
+  "fichier": "tango.webp",
+  "cle": "187a6167000302142cf8f30c947b210c"
  },
  {
   "nom": "unity ballon",
@@ -6624,12 +6816,6 @@
   "cle": "a77a193fa0ed2abc360ec88cd12b6695"
  },
  {
-  "nom": "Flamingo",
-  "pieces": 999,
-  "fichier": "flamingo.webp",
-  "cle": "66b00f97a576cb9b63d981a079ebefb1"
- },
- {
   "nom": "Flamingo Floaty",
   "pieces": 999,
   "fichier": "flamingo-floaty.webp",
@@ -6690,6 +6876,12 @@
   "cle": "23f0b6df8b243fe69b9e72de893d54f2"
  },
  {
+  "nom": "Snowfalls",
+  "pieces": 999,
+  "fichier": "snowfalls.webp",
+  "cle": "dfcf0cc63ab768f88b6768b895d6ba3d"
+ },
+ {
   "nom": "Superstriker Sage",
   "pieces": 999,
   "fichier": "superstriker-sage.webp",
@@ -6730,12 +6922,6 @@
   "pieces": 1000,
   "fichier": "blooming-ribbons.webp",
   "cle": "f76750ab58ee30fc022c9e4e11d25c9d"
- },
- {
-  "nom": "Cooper Baseball",
-  "pieces": 1000,
-  "fichier": "cooper-baseball.webp",
-  "cle": "8dd38d31d771b6df30a5fbebf99cd7c1"
  },
  {
   "nom": "Dance with me",
@@ -6888,6 +7074,12 @@
   "cle": "fec4403f264e6b457d579914a13dd92c"
  },
  {
+  "nom": "House Frog",
+  "pieces": 1000,
+  "fichier": "house-frog.webp",
+  "cle": "7b95fe616fa0f34f56e0e7562b863688"
+ },
+ {
   "nom": "Hunting Dog",
   "pieces": 1000,
   "fichier": "hunting-dog.webp",
@@ -7024,12 +7216,6 @@
   "pieces": 1000,
   "fichier": "watermelon-party.webp",
   "cle": "5b75ca9a5d43bf6ad909641c8b580b12"
- },
- {
-  "nom": "Waterslide",
-  "pieces": 1000,
-  "fichier": "waterslide.webp",
-  "cle": "84805fed7cb50a853123cc1c77612ced"
  },
  {
   "nom": "Worship Me",
@@ -7284,6 +7470,12 @@
   "cle": "1379dd334a16615a8731a3a4f97b932f"
  },
  {
+  "nom": "Gateway to Glory",
+  "pieces": 1500,
+  "fichier": "gateway-to-glory.webp",
+  "cle": "a161b61ff0a64aa4163b9136f2ba3fc5"
+ },
+ {
   "nom": "Good Auspices",
   "pieces": 1500,
   "fichier": "good-auspices.webp",
@@ -7362,10 +7554,28 @@
   "cle": "41ab262223560f85b09ebe603d33d91c"
  },
  {
+  "nom": "Red Carpet",
+  "pieces": 1500,
+  "fichier": "red-carpet.webp",
+  "cle": "5ca6fccc67a405733af4a489f31b1b0e"
+ },
+ {
   "nom": "Space Cat",
   "pieces": 1500,
   "fichier": "space-cat.webp",
   "cle": "a87fadcaa884d9d4191c7b68580eb08a"
+ },
+ {
+  "nom": "Spotlight",
+  "pieces": 1500,
+  "fichier": "spotlight.webp",
+  "cle": "93351426e444cd47f9f5d7f85e19e45c"
+ },
+ {
+  "nom": "Sweeter Together",
+  "pieces": 1500,
+  "fichier": "sweeter-together.webp",
+  "cle": "c0118a09b9a923e2700716fd16fbaa69"
  },
  {
   "nom": "Time Warp",
@@ -7408,6 +7618,12 @@
   "pieces": 1500,
   "fichier": "you-re-so-fly.webp",
   "cle": "6250163a81c588fca53191e2ae01031a"
+ },
+ {
+  "nom": "Yummy 2027",
+  "pieces": 1500,
+  "fichier": "yummy-2027.webp",
+  "cle": "32db8fa00a08c978f6abb78c72d40fb4"
  },
  {
   "nom": "Shooting Stars",
@@ -7458,6 +7674,12 @@
   "cle": "8547d7ef3c97f209396f0e57f010d78d"
  },
  {
+  "nom": "Vinyl Scratch",
+  "pieces": 1600,
+  "fichier": "vinyl-scratch.webp",
+  "cle": "7027cb8a00236748325237ecbb631f0f"
+ },
+ {
   "nom": "Center Stage",
   "pieces": 1799,
   "fichier": "center-stage.webp",
@@ -7500,6 +7722,12 @@
   "cle": "d80eedff9321f5acabafbc885918139e"
  },
  {
+  "nom": "Tombala New Year",
+  "pieces": 1800,
+  "fichier": "tombala-new-year.webp",
+  "cle": "d73dacb8cec12eff5517eeac9cb15a43"
+ },
+ {
   "nom": "Watch out",
   "pieces": 1800,
   "fichier": "watch-out.webp",
@@ -7534,6 +7762,12 @@
   "pieces": 1999,
   "fichier": "catch-the-harvest.webp",
   "cle": "b317a3e04d7a9c2868ba63b5bd80caa7"
+ },
+ {
+  "nom": "Christmas Magic",
+  "pieces": 1999,
+  "fichier": "christmas-magic.webp",
+  "cle": "da4106d0772279a3876bc440c93ac071"
  },
  {
   "nom": "Cooper Flies Home",
@@ -7662,12 +7896,6 @@
   "cle": "4f7f618d209c8fb1f99757a42f65fa71"
  },
  {
-  "nom": "Duden Waterfalls",
-  "pieces": 2000,
-  "fichier": "duden-waterfalls.webp",
-  "cle": "07106fdeae01ead1288d9cf5d763e67d"
- },
- {
   "nom": "Hot Churrasco",
   "pieces": 2000,
   "fichier": "hot-churrasco.webp",
@@ -7776,6 +8004,12 @@
   "cle": "443c163954f4f7636909fb6980518745"
  },
  {
+  "nom": "Wonder LIVE",
+  "pieces": 2199,
+  "fichier": "wonder-live.webp",
+  "cle": "3965c3f33bc17d8dc3de66f400e16053"
+ },
+ {
   "nom": "Dancing Capybaras",
   "pieces": 2200,
   "fichier": "dancing-capybaras.webp",
@@ -7822,12 +8056,6 @@
   "pieces": 2200,
   "fichier": "stargazing.webp",
   "cle": "5792ef0fde9ca93d8ce1d793ede8aacc"
- },
- {
-  "nom": "STARS Honor",
-  "pieces": 2200,
-  "fichier": "stars-honor.webp",
-  "cle": "a2a78cdb3dce570d167ee8839eb9d736"
  },
  {
   "nom": "Wave Lights",
@@ -7932,6 +8160,18 @@
   "cle": "4534f3347a52b694da18d4c948709f1c"
  },
  {
+  "nom": "Hiking Oyen",
+  "pieces": 2800,
+  "fichier": "hiking-oyen.webp",
+  "cle": "527f07d8b1c7b394f80491ceeb9b46c6"
+ },
+ {
+  "nom": "Kebap",
+  "pieces": 2800,
+  "fichier": "kebap.webp",
+  "cle": "adb735c4a244d3e89e3dfef9f9870746"
+ },
+ {
   "nom": "Stroke Me",
   "pieces": 2800,
   "fichier": "stroke-me.webp",
@@ -8002,6 +8242,12 @@
   "pieces": 2999,
   "fichier": "community-rally.webp",
   "cle": "975476a220c95dd1a8a167565485c210"
+ },
+ {
+  "nom": "Dune Ballad",
+  "pieces": 2999,
+  "fichier": "dune-ballad.webp",
+  "cle": "2be715ca484cb70c3f32ec53c37979ad"
  },
  {
   "nom": "Fame Stairs",
@@ -8103,7 +8349,7 @@
   "nom": "Misty Maniac",
   "pieces": 2999,
   "fichier": "misty-maniac.webp",
-  "cle": "9a2915da80d1e9dbd8c5225af95dc9e5"
+  "cle": "2ebc8679542f9c6ba53e1051b271f984"
  },
  {
   "nom": "Ocelot Chase",
@@ -8292,10 +8538,22 @@
   "cle": "95ee0b03f6f4725d216b24bd82025225"
  },
  {
+  "nom": "Ice Skating Bear",
+  "pieces": 3999,
+  "fichier": "ice-skating-bear.webp",
+  "cle": "a1d986b0560e3fe8aa28525400a1f849"
+ },
+ {
   "nom": "LIVE Ranking Party",
   "pieces": 3999,
   "fichier": "live-ranking-party.webp",
   "cle": "05d7645e5e500f4d49564e413842186d"
+ },
+ {
+  "nom": "Merry Christmas",
+  "pieces": 3999,
+  "fichier": "merry-christmas.webp",
+  "cle": "95ee0b03f6f4725d216b24bd82025225"
  },
  {
   "nom": "Piscis III",
@@ -8304,10 +8562,22 @@
   "cle": "7756ef5070ac9ec6d400ca512e1c37e6"
  },
  {
+  "nom": "Rookie Tiger",
+  "pieces": 3999,
+  "fichier": "rookie-tiger.webp",
+  "cle": "ccf9ba8d90303e5c86bba9e9f7b388fe"
+ },
+ {
   "nom": "Sagitario III",
   "pieces": 3999,
   "fichier": "sagitario-iii.webp",
   "cle": "b931500b0783119a60b6835f34822329"
+ },
+ {
+  "nom": "Show Time",
+  "pieces": 3999,
+  "fichier": "show-time.webp",
+  "cle": "94d541009942acade264d90a9179ed02"
  },
  {
   "nom": "Snowball game",
@@ -8332,6 +8602,12 @@
   "pieces": 3999,
   "fichier": "sumo-cat.webp",
   "cle": "39f6f1ad33b5f24c493c2ca29579b0e9"
+ },
+ {
+  "nom": "City of Dreams",
+  "pieces": 4000,
+  "fichier": "city-of-dreams.webp",
+  "cle": "dc0838d5fcd270597857add657811c17"
  },
  {
   "nom": "Compact EV",
@@ -8418,6 +8694,12 @@
   "cle": "96b90b067613bc4bb839260204252d15"
  },
  {
+  "nom": "Party Together",
+  "pieces": 4088,
+  "fichier": "party-together.webp",
+  "cle": "bedc01ad4c80e1b3dd5ac967667fff71"
+ },
+ {
   "nom": "Pride Superstar",
   "pieces": 4088,
   "fichier": "pride-superstar.webp",
@@ -8452,6 +8734,12 @@
   "pieces": 4500,
   "fichier": "your-concert.webp",
   "cle": "86c9c8fb5aa76488b075f139dd575dfe"
+ },
+ {
+  "nom": "Dressing Table",
+  "pieces": 4888,
+  "fichier": "dressing-table.webp",
+  "cle": "d167c3a212b31b1c0cae5d364c6d5eb9"
  },
  {
   "nom": "Dynamic Music",
@@ -8532,12 +8820,6 @@
   "cle": "7da49b39c026c1180435acac5955b304"
  },
  {
-  "nom": "Owl",
-  "pieces": 4999,
-  "fichier": "owl.webp",
-  "cle": "f46a532fa5d2bd4c58550f58a6ba86b6"
- },
- {
   "nom": "Pot of gold",
   "pieces": 4999,
   "fichier": "pot-of-gold.webp",
@@ -8602,6 +8884,12 @@
   "pieces": 5000,
   "fichier": "big-fandom.webp",
   "cle": "4eeae3f545047592943fea3fb67205f3"
+ },
+ {
+  "nom": "Bird Whisperer",
+  "pieces": 5000,
+  "fichier": "bird-whisperer.webp",
+  "cle": "0cd8a5adc3e8498aaca1af4c65820931"
  },
  {
   "nom": "Bolt's Lightning",
@@ -8688,6 +8976,12 @@
   "cle": "26dc658fc764e6bab4a92bd66a8e45c5"
  },
  {
+  "nom": "Doner",
+  "pieces": 5000,
+  "fichier": "doner.webp",
+  "cle": "0c1de469adb5920a3605a171d70b2881"
+ },
+ {
   "nom": "Ellie the Elephant",
   "pieces": 5000,
   "fichier": "ellie-the-elephant.webp",
@@ -8748,12 +9042,6 @@
   "cle": "46424078a24d511062215517b2ae20df"
  },
  {
-  "nom": "Pink Star Gun",
-  "pieces": 5000,
-  "fichier": "pink-star-gun.webp",
-  "cle": "2b961cd6505f1810d2b29433edb39441"
- },
- {
   "nom": "Record Booster",
   "pieces": 5000,
   "fichier": "record-booster.webp",
@@ -8764,6 +9052,12 @@
   "pieces": 5000,
   "fichier": "seaside-romance.webp",
   "cle": "f976e8cba226c450843392ff2e7d42b6"
+ },
+ {
+  "nom": "Turtle at the Lake",
+  "pieces": 5000,
+  "fichier": "turtle-at-the-lake.webp",
+  "cle": "1da4d3b213f84ec9059a46366ce68c70"
  },
  {
   "nom": "Unicorn Fantasy",
@@ -8782,12 +9076,6 @@
   "pieces": 5000,
   "fichier": "wanda-the-witch.webp",
   "cle": "87c0c33107b5038f3c6a92375bfcd624"
- },
- {
-  "nom": "Xmas Music Box",
-  "pieces": 5000,
-  "fichier": "xmas-music-box.webp",
-  "cle": "cccd83fe1f8e4d3005f4b91594b77cf9"
  },
  {
   "nom": "Yurt",
@@ -8844,10 +9132,10 @@
   "cle": "9b2cb57843cd3a063da36f717f4cef6f"
  },
  {
-  "nom": "Antalya Nights",
-  "pieces": 6000,
-  "fichier": "antalya-nights.webp",
-  "cle": "731eddb9994c5447892906accaa01fa2"
+  "nom": "Valley Festival",
+  "pieces": 5999,
+  "fichier": "valley-festival.webp",
+  "cle": "f71e047b000a96f589a7e5ec48152e29"
  },
  {
   "nom": "Chick Stampede",
@@ -8890,12 +9178,6 @@
   "pieces": 6000,
   "fichier": "lovely-to-have-you.webp",
   "cle": "fd04282f3b8f3612851fd1091e42f2a5"
- },
- {
-  "nom": "Master's Knight",
-  "pieces": 6000,
-  "fichier": "master-s-knight.webp",
-  "cle": "48ecf248d419aa69c04cda375c1fdc55"
  },
  {
   "nom": "Moonlight Pond",
@@ -8982,6 +9264,12 @@
   "cle": "0a7316f4403b05c8fc33071909521f02"
  },
  {
+  "nom": "Bosphorus New Year",
+  "pieces": 6999,
+  "fichier": "bosphorus-new-year.webp",
+  "cle": "0add40b534eb946375d948b5758c6c90"
+ },
+ {
   "nom": "Celebration Time",
   "pieces": 6999,
   "fichier": "celebration-time.webp",
@@ -9036,6 +9324,12 @@
   "cle": "e0add774b1f3d9a77acbd80eba782937"
  },
  {
+  "nom": "Aqua Spark Stage",
+  "pieces": 7000,
+  "fichier": "aqua-spark-stage.webp",
+  "cle": "87e04dc88df427296bcd20e9b2316416"
+ },
+ {
   "nom": "Black Swan",
   "pieces": 7000,
   "fichier": "black-swan.webp",
@@ -9048,10 +9342,22 @@
   "cle": "7d8146fc5f932ccc087d89f001b48f12"
  },
  {
+  "nom": "Mad Dash 2027",
+  "pieces": 7000,
+  "fichier": "mad-dash-2027.webp",
+  "cle": "e6b008931ca95162f5b6330d7426596e"
+ },
+ {
   "nom": "Nusantara Wonder",
   "pieces": 7000,
   "fichier": "nusantara-wonder.webp",
   "cle": "f1faef287e50b005fa7705877833953e"
+ },
+ {
+  "nom": "Off We Go",
+  "pieces": 7000,
+  "fichier": "off-we-go.webp",
+  "cle": "ca284871677529e65e2495963a790de9"
  },
  {
   "nom": "Rally Car",
@@ -9120,6 +9426,12 @@
   "cle": "708c737556381e66376dc76f7c289ecb"
  },
  {
+  "nom": "Monster Truck",
+  "pieces": 7999,
+  "fichier": "monster-truck.webp",
+  "cle": "4e2e21a390c4efc33c981a706410ff0a"
+ },
+ {
   "nom": "Star Throne",
   "pieces": 7999,
   "fichier": "star-throne.webp",
@@ -9136,6 +9448,12 @@
   "pieces": 8000,
   "fichier": "bird-of-paradise.webp",
   "cle": "6ac6a0d3e86061023a2638ba903edf09"
+ },
+ {
+  "nom": "Cover Shoot",
+  "pieces": 8000,
+  "fichier": "cover-shoot.webp",
+  "cle": "77f2b3fc4f0e6465995340b9ca4bf237"
  },
  {
   "nom": "Maiden Tower",
@@ -9168,6 +9486,12 @@
   "cle": "f5ef982688fa92144a23cfc419b3ca21"
  },
  {
+  "nom": "Wealth Haven",
+  "pieces": 9000,
+  "fichier": "wealth-haven.webp",
+  "cle": "775c894c381821a77a60a9b2ce8ea97a"
+ },
+ {
   "nom": "Leon and Lili",
   "pieces": 9699,
   "fichier": "leon-and-lili.webp",
@@ -9198,16 +9522,22 @@
   "cle": "1f8f98902b610c6e1b663856eaddd376"
  },
  {
+  "nom": "Santa's Here!",
+  "pieces": 9999,
+  "fichier": "santa-s-here-2.webp",
+  "cle": "1f8f98902b610c6e1b663856eaddd376"
+ },
+ {
   "nom": "Santa’s Here!",
   "pieces": 9999,
   "fichier": "santa-s-here.webp",
   "cle": "1f8f98902b610c6e1b663856eaddd376"
  },
  {
-  "nom": "Scorpio Star Sign",
+  "nom": "Sultan's Table",
   "pieces": 9999,
-  "fichier": "scorpio-star-sign.webp",
-  "cle": "4a9fec0420eda0fd072b8584c8466a9b"
+  "fichier": "sultan-s-table.webp",
+  "cle": "2629211946576c0c6815c8661f4a1dc2"
  },
  {
   "nom": "You Are Wanted!",
@@ -9342,10 +9672,10 @@
   "cle": "7e4f712d6841ada694fb786a0cbffb71"
  },
  {
-  "nom": "Breakthrough Superstar",
+  "nom": "Carriage",
   "pieces": 12000,
-  "fichier": "breakthrough-superstar.webp",
-  "cle": "b8f2f775b630719a55768cf222e0f90b"
+  "fichier": "carriage.webp",
+  "cle": "f0a7b7fd0f8c83235d37aae107fa56a5"
  },
  {
   "nom": "Convertible",
@@ -9426,12 +9756,6 @@
   "cle": "66b4d9acd62cab59e9d74311d096c828"
  },
  {
-  "nom": "Star Hunt",
-  "pieces": 12000,
-  "fichier": "star-hunt.webp",
-  "cle": "4fea92f12574779f4395fb4a78e31eb5"
- },
- {
   "nom": "Tiny Diny Show",
   "pieces": 12000,
   "fichier": "tiny-diny-show.webp",
@@ -9468,10 +9792,22 @@
   "cle": "52a09724bbe8d78227db67bc5fe78613"
  },
  {
+  "nom": "95 Fireworks",
+  "pieces": 13500,
+  "fichier": "95-fireworks.webp",
+  "cle": "9ebe1b7df8ac357598745b2a46d54dc2"
+ },
+ {
   "nom": "Kangaroo",
   "pieces": 13500,
   "fichier": "kangaroo.webp",
   "cle": "da4b62db0b94f617850981700ea79fcd"
+ },
+ {
+  "nom": "Love Fueled Launch",
+  "pieces": 13500,
+  "fichier": "love-fueled-launch.webp",
+  "cle": "71422c5f1194402be45aee0ab5ffd128"
  },
  {
   "nom": "Summer Pass XL",
@@ -9496,12 +9832,6 @@
   "pieces": 13999,
   "fichier": "spaceship.webp",
   "cle": "89dce7c74ec16de47d2bd66a799ceb30"
- },
- {
-  "nom": "Monster Truck",
-  "pieces": 14000,
-  "fichier": "monster-truck.webp",
-  "cle": "89d7ca2e4eb08930ccbd2d50704e2741"
  },
  {
   "nom": "Chrono Rewinder",
@@ -9546,6 +9876,12 @@
   "cle": "a7f1f50e578edd3c26cd2baf89014a95"
  },
  {
+  "nom": "LIVE ON TOP",
+  "pieces": 14999,
+  "fichier": "live-on-top.webp",
+  "cle": "b2566977022eacff45fa1c268f4bea91"
+ },
+ {
   "nom": "Lucky Crown",
   "pieces": 14999,
   "fichier": "lucky-crown.webp",
@@ -9588,6 +9924,12 @@
   "cle": "1e4d1b20bf401b52258459fe989471b1"
  },
  {
+  "nom": "2027 on the Run!",
+  "pieces": 15000,
+  "fichier": "2027-on-the-run.webp",
+  "cle": "4eb932431cdba70438ff335c57284459"
+ },
+ {
   "nom": "A Fun House",
   "pieces": 15000,
   "fichier": "a-fun-house.webp",
@@ -9598,6 +9940,12 @@
   "pieces": 15000,
   "fichier": "alpha-wolves-scepter.webp",
   "cle": "180c2a4ff7ece4b57e93f1a640e9ec98"
+ },
+ {
+  "nom": "Amethyst Tiger",
+  "pieces": 15000,
+  "fichier": "amethyst-tiger.webp",
+  "cle": "7385a548b3b52fe499c0b520592e551f"
  },
  {
   "nom": "Arabian Cheetah",
@@ -9652,12 +10000,6 @@
   "pieces": 15000,
   "fichier": "corgi-s-happy-chuseok.webp",
   "cle": "b1f28ef144fa97669e6660881cc02945"
- },
- {
-  "nom": "Crocodile",
-  "pieces": 15000,
-  "fichier": "crocodile.webp",
-  "cle": "68d0ab787e32a0d3229dcbf1cfe6e250"
  },
  {
   "nom": "Diamond Stage",
@@ -9742,6 +10084,12 @@
   "pieces": 15000,
   "fichier": "golden-gallop.webp",
   "cle": "ec26ec5a61ad0490b70e31d6dbe128bc"
+ },
+ {
+  "nom": "Grandest Adventure",
+  "pieces": 15000,
+  "fichier": "grandest-adventure.webp",
+  "cle": "635060607a47ece35cfe272b634c2e8e"
  },
  {
   "nom": "Great Barrier Reef",
@@ -9834,6 +10182,12 @@
   "cle": "c45505ece4a91d9c43e4ba98a000b006"
  },
  {
+  "nom": "peacock",
+  "pieces": 15000,
+  "fichier": "peacock.webp",
+  "cle": "5bd8a2c3013143f9816287d2edca22a3"
+ },
+ {
   "nom": "Philippine Eagle",
   "pieces": 15000,
   "fichier": "philippine-eagle.webp",
@@ -9850,6 +10204,12 @@
   "pieces": 15000,
   "fichier": "pyramids.webp",
   "cle": "9550df3089a6d20e06391df8d9b15392"
+ },
+ {
+  "nom": "Record Slayer",
+  "pieces": 15000,
+  "fichier": "record-slayer.webp",
+  "cle": "69849e9ddcf3429111e936d5d3cdbfca"
  },
  {
   "nom": "Riyadh",
@@ -9874,12 +10234,6 @@
   "pieces": 15000,
   "fichier": "royal-lions-scepter.webp",
   "cle": "a9a097ad8cfe65293e43e3cbade4d944"
- },
- {
-  "nom": "Singapore Skyline",
-  "pieces": 15000,
-  "fichier": "singapore-skyline.webp",
-  "cle": "7170717cb49a15cd8ad788f9626003fe"
  },
  {
   "nom": "Sneaky Jockey",
@@ -9934,6 +10288,12 @@
   "pieces": 15000,
   "fichier": "whitewind-kingdom.webp",
   "cle": "b4c1283ea96cdf6324d6c7ddff360559"
+ },
+ {
+  "nom": "Malayan Tiger",
+  "pieces": 15999,
+  "fichier": "malayan-tiger.webp",
+  "cle": "8dee8156c2d93a436688e9986f9cd889"
  },
  {
   "nom": "Racing Legend",
@@ -10026,6 +10386,12 @@
   "cle": "013ebb335b996fe6ed80ae862a2f3e38"
  },
  {
+  "nom": "Fiesta",
+  "pieces": 19999,
+  "fichier": "fiesta.webp",
+  "cle": "7625eef4d3939b8fe22105da401fa985"
+ },
+ {
   "nom": "Fly Love",
   "pieces": 19999,
   "fichier": "fly-love.webp",
@@ -10050,6 +10416,12 @@
   "cle": "4c0913ea8635fcceb9c99e12b903e408"
  },
  {
+  "nom": "TaiPei 101",
+  "pieces": 19999,
+  "fichier": "taipei-101.webp",
+  "cle": "2673352920e978172f1ccf5a7abe4381"
+ },
+ {
   "nom": "Winter Magic",
   "pieces": 19999,
   "fichier": "winter-magic.webp",
@@ -10060,12 +10432,6 @@
   "pieces": 20000,
   "fichier": "castle-fantasy.webp",
   "cle": "8173e9b07875cca37caa5219e4903a40"
- },
- {
-  "nom": "Checkmate",
-  "pieces": 20000,
-  "fichier": "checkmate.webp",
-  "cle": "55671b667799bd8a2a0921a77ddbda66"
  },
  {
   "nom": "Gyeongbokgung",
@@ -10080,6 +10446,12 @@
   "cle": "54da8248c6decdb12db4355044c81e69"
  },
  {
+  "nom": "Midnight Eagle",
+  "pieces": 20000,
+  "fichier": "midnight-eagle.webp",
+  "cle": "82786763a2cae510930287daafefbb23"
+ },
+ {
   "nom": "Premium Shuttle",
   "pieces": 20000,
   "fichier": "premium-shuttle.webp",
@@ -10090,6 +10462,12 @@
   "pieces": 20000,
   "fichier": "red-devil-corgi.webp",
   "cle": "28b39c9cbca8643bc31776dfed95ec94"
+ },
+ {
+  "nom": "SELECTION Runway",
+  "pieces": 20000,
+  "fichier": "selection-runway.webp",
+  "cle": "52eb1d1b921c1a19c99f1d61445c788f"
  },
  {
   "nom": "Spark",
@@ -10104,16 +10482,22 @@
   "cle": "8ef48feba8dd293a75ae9d4376fb17c9"
  },
  {
-  "nom": "Xmas Shopping",
+  "nom": "Viking Ship",
   "pieces": 20000,
-  "fichier": "xmas-shopping.webp",
-  "cle": "f74e6509a27abfbdb7bec06b12353605"
+  "fichier": "viking-ship.webp",
+  "cle": "42ffee4fc9e6ef2ed131c8629d4215bd"
  },
  {
   "nom": "Yacht",
   "pieces": 20000,
   "fichier": "yacht.webp",
   "cle": "e69e2626f6ff43d1c1f2b8ae5ea42514"
+ },
+ {
+  "nom": "Dragon Gate",
+  "pieces": 20888,
+  "fichier": "dragon-gate.webp",
+  "cle": "2c2e7f94901c2c4dfe63656638a8f361"
  },
  {
   "nom": "Legacy in Bloom",
@@ -10128,10 +10512,10 @@
   "cle": "40a5c7c1d1538dd92e4b96be3c6f71b8"
  },
  {
-  "nom": "Rookie Tiger",
+  "nom": "Throne of LIVE",
   "pieces": 21000,
-  "fichier": "rookie-tiger.webp",
-  "cle": "6ecd3add0ca531ef3e6aa71aab838834"
+  "fichier": "throne-of-live.webp",
+  "cle": "fa92ba6de998bdc17b55e970ed3bb1be"
  },
  {
   "nom": "Black Tiger",
@@ -10144,12 +10528,6 @@
   "pieces": 22500,
   "fichier": "siren-s-aria.webp",
   "cle": "042f07476338891c7a87fae9673cee52"
- },
- {
-  "nom": "The King of Stage",
-  "pieces": 23000,
-  "fichier": "the-king-of-stage.webp",
-  "cle": "77213780094fdfeef8e8eed338f48428"
  },
  {
   "nom": "Infinite Heart",

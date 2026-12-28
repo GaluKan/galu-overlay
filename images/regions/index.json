@@ -2,12 +2,12 @@
  {
   "code": "FR",
   "nom": "France",
-  "nb": 938
+  "nb": 881
  },
  {
   "code": "BE",
   "nom": "Belgique",
-  "nb": 920
+  "nb": 948
  },
  {
   "code": "CH",
@@ -17,17 +17,17 @@
  {
   "code": "CA",
   "nom": "Canada",
-  "nb": 808
+  "nb": 827
  },
  {
   "code": "MA",
   "nom": "Maroc",
-  "nb": 860
+  "nb": 881
  },
  {
   "code": "DZ",
   "nom": "Algérie",
-  "nb": 860
+  "nb": 881
  },
  {
   "code": "TN",
@@ -42,72 +42,72 @@
  {
   "code": "US",
   "nom": "États-Unis",
-  "nb": 840
+  "nb": 859
  },
  {
   "code": "GB",
   "nom": "Royaume-Uni",
-  "nb": 823
+  "nb": 958
  },
  {
   "code": "DE",
   "nom": "Allemagne",
-  "nb": 945
+  "nb": 971
  },
  {
   "code": "ES",
   "nom": "Espagne",
-  "nb": 921
+  "nb": 948
  },
  {
   "code": "IT",
   "nom": "Italie",
-  "nb": 928
+  "nb": 955
  },
  {
   "code": "PT",
   "nom": "Portugal",
-  "nb": 886
+  "nb": 913
  },
  {
   "code": "NL",
   "nom": "Pays-Bas",
-  "nb": 785
+  "nb": 932
  },
  {
   "code": "PL",
   "nom": "Pologne",
-  "nb": 877
+  "nb": 904
  },
  {
   "code": "RO",
   "nom": "Roumanie",
-  "nb": 930
+  "nb": 957
  },
  {
   "code": "TR",
   "nom": "Turquie",
-  "nb": 837
+  "nb": 856
  },
  {
   "code": "BR",
   "nom": "Brésil",
-  "nb": 805
+  "nb": 836
  },
  {
   "code": "MX",
   "nom": "Mexique",
-  "nb": 833
+  "nb": 866
  },
  {
   "code": "AR",
   "nom": "Argentine",
-  "nb": 832
+  "nb": 865
  },
  {
   "code": "SA",
   "nom": "Arabie saoudite",
-  "nb": 860
+  "nb": 881
  },
  {
   "code": "AE",
@@ -117,46 +117,46 @@
  {
   "code": "EG",
   "nom": "Égypte",
-  "nb": 860
+  "nb": 881
  },
  {
   "code": "JP",
   "nom": "Japon",
-  "nb": 828
+  "nb": 857
  },
  {
   "code": "KR",
   "nom": "Corée du Sud",
-  "nb": 802
+  "nb": 821
  },
  {
   "code": "ID",
   "nom": "Indonésie",
-  "nb": 819
+  "nb": 840
  },
  {
   "code": "TH",
   "nom": "Thaïlande",
-  "nb": 817
+  "nb": 841
  },
  {
   "code": "VN",
   "nom": "Viêt Nam",
-  "nb": 813
+  "nb": 825
  },
  {
   "code": "PH",
   "nom": "Philippines",
-  "nb": 832
+  "nb": 857
  },
  {
   "code": "AU",
   "nom": "Australie",
-  "nb": 850
+  "nb": 854
  },
  {
   "code": "UA",
   "nom": "Ukraine",
-  "nb": 820
+  "nb": 835
  }
 ]
